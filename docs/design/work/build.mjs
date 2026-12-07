@@ -2,7 +2,7 @@
 // 図ごとに: 高さを測る → キャンバス用の .dc.html（canvas/）と撮影用の .html（out/）を書く → 2 倍で PNG に撮る → ../images/ へ写す
 // Chrome の場所が違うときは環境変数 CHROME で指定する
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -43,7 +43,9 @@ return {};
 `;
 const chrome = args => execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
 
-const sizes = {};
+// 1 枚だけ作り直すときも、ほかの図の高さを残す（canvas-index.mjs が 8 枚ぶんを読むため）
+const sizesPath = join(out, 'sizes.json');
+const sizes = existsSync(sizesPath) ? JSON.parse(readFileSync(sizesPath, 'utf8')) : {};
 for (const [name, fig] of Object.entries(figures)) {
   if (only.length && !only.includes(name)) continue;
   const file = join(out, `${name}.html`);
@@ -59,4 +61,4 @@ for (const [name, fig] of Object.entries(figures)) {
   sizes[name] = { h: +h, title: fig.title, png: fig.png };
   console.log(name, h, fig.png);
 }
-writeFileSync(join(out, 'sizes.json'), JSON.stringify(sizes, null, 1));
+writeFileSync(sizesPath, JSON.stringify(sizes, null, 1));
