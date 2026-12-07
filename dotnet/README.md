@@ -12,7 +12,7 @@ and the field GF(4) (`MultiplyGalois`, `InverseGalois`, `DivideGalois`, `Conjuga
 dividing by `W` throws `DivideByZeroException`). Every table is in `docs/OPERATIONS.md` of the repository.
 
 ```csharp
-using Radiann.Logic;
+using RadianN.Logic;
 
 Quadit.X.And(Quadit.Y);                        // W: bit by bit (01 and 10)
 Quadit.X.Or(Quadit.Y);                         // Z

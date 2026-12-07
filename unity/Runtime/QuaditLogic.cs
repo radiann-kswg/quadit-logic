@@ -1,4 +1,4 @@
-namespace Radiann.Logic
+namespace RadianN.Logic
 {
     /// <summary>
     /// Four values as two bits: W 00, X 01, Y 10, Z 11. The high bit selects the pair (WX or YZ),

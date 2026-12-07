@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 $source = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $PSScriptRoot '../unity/Runtime/QuaditLogic.cs')
 Add-Type -TypeDefinition ($source + @'
-namespace Radiann.Logic
+namespace RadianN.Logic
 {
     public static class QuaditLogicTests
     {
@@ -171,5 +171,5 @@ namespace Radiann.Logic
     }
 }
 '@) -Language CSharp
-$count = [Radiann.Logic.QuaditLogicTests]::Run()
+$count = [RadianN.Logic.QuaditLogicTests]::Run()
 Write-Output "Passed all $count quadit cases."

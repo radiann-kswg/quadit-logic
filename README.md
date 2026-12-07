@@ -345,7 +345,7 @@ https://github.com/radiann-kswg/quadit-logic.git?path=/unity#v0.1.0
 ```
 
 ```csharp
-using Radiann.Logic;
+using RadianN.Logic;
 
 Quadit a = Quadit.X.And(Quadit.Y);                          // W（桁ごとの論理積）
 Quadit m = Quadit.X.Min(Quadit.Y);                          // X（一列の小さい方）

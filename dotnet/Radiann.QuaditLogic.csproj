@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <AssemblyName>Radiann.QuaditLogic</AssemblyName>
-    <RootNamespace>Radiann.Logic</RootNamespace>
+    <RootNamespace>RadianN.Logic</RootNamespace>
     <!-- The only source file is shared with the Unity package. -->
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
 

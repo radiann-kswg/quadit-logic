@@ -126,10 +126,10 @@ consensus(FALSE, TRUE); // 1 (NEITHER)
 
 ### C#（Unity / .NET 共通）
 
-Unity と素の .NET は同じソース `unity/Runtime/QuaditLogic.cs` を使う。名前空間は `Radiann.Logic`。
+Unity と素の .NET は同じソース `unity/Runtime/QuaditLogic.cs` を使う。名前空間は `RadianN.Logic`。
 
 ```csharp
-using Radiann.Logic;
+using RadianN.Logic;
 
 Quadit axis = Quadit.X.Xor(Quadit.Y);                               // Z
 int sign = Quadit.X.QuaternionSign(Quadit.Y);                       // +1
@@ -139,7 +139,7 @@ Quadit agreed = QuaditTruth.False.Consensus(QuaditTruth.True);      // X（Neith
 - 値は `enum Quadit { W, X, Y, Z }`（0〜3）。同じ値の別名は `QuaditTruth.False`・`Neither`・`Both`・`True` と `QuaditElement.Fire`・`Air`・`Water`・`Brick`（enum の外の定数。`ToString()` は W〜Z のまま）。拡張メソッドは JavaScript の関数名の先頭を大文字にしたもの（`Not`・`Nand`・`ImpliesLukasiewicz`・`NotBelnap`・`MultiplyGalois` など）。
 - `High`・`Low` は `Quadit`（W か X）を返し、`QuaternionSign` は `int`（+1 か −1）を返す。
 - `(Quadit)4` のような範囲外の値は `ArgumentOutOfRangeException`。`Quadit.W.InverseGalois()` と `W` での `DivideGalois` は `DivideByZeroException`。
-- 名前空間は trit-logic・quint-logic と同じ `Radiann.Logic`。クラス名が違うので併用できる。
+- 名前空間は trit-logic・quint-logic と同じ `RadianN.Logic`。クラス名が違うので併用できる。
 
 導入方法:
 
