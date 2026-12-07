@@ -1,6 +1,6 @@
 ---
 name: quadit-logic
-description: Four-valued logic over W, X, Y, Z (0..3) read as two bits (W 00, X 01, Y 10, Z 11) — the Boolean algebra 2×2 (NOT / AND / OR / XOR / NAND / NOR / XNOR / implication, partner, opposite), the chain W<X<Y<Z (min, max, Łukasiewicz Ł4, Gödel G4, median), arithmetic mod 4 (turn, add, subtract, negate, multiply), Belnap's FOUR (false / neither / both / true, notBelnap, conflate, consensus, gullibility), the field GF(4) (multiplyGalois, inverseGalois, divideGalois, conjugate) and, as example readings outside the logic, the quaternion units 1, i, j, k (axis = xor, sign = quaternionSign) and the four classical elements (fire, air, water, brick — form is the classical earth — in the order of Aristotle's cycle). Use when evaluating or explaining 4値論理・四値論理・WXYZ・quadit・quaternary logic・Belnap の四値論理・FDE・双束・Verilog の 0/1/x/z・四値の NAND/NOR/XOR/含意・GF(4)・mod 4・WX／YZ の二元性, the example readings of the four values (偽・どちらでもない・両方・真 / 四元数の基底の積 / 四元素 火・風・水・形 と熱冷・乾湿), building operation tables, or writing JavaScript / Unity C# / .NET C# code with the @radiann-kswg/quadit-logic npm package, the com.radiann-kswg.quadit-logic Unity package or the Radiann.QuaditLogic NuGet package.
+description: Four-valued logic over W, X, Y, Z (0..3) read as two bits (W 00, X 01, Y 10, Z 11) — the Boolean algebra 2×2 (NOT / AND / OR / XOR / NAND / NOR / XNOR / implication, partner, opposite), the chain W<X<Y<Z (min, max, Łukasiewicz Ł4, Gödel G4, median), arithmetic mod 4 (turn, add, subtract, negate, multiply), Belnap's FOUR (false / neither / both / true, notBelnap, conflate, consensus, gullibility), the field GF(4) (multiplyGalois, inverseGalois, divideGalois, conjugate) and, as example readings outside the logic, the quaternion units 1, i, j, k (axis = xor, sign = quaternionSign) and the four classical elements (fire, air, water, brick — form is the classical earth — in the order of Aristotle's cycle). Use when evaluating or explaining 4値論理・四値論理・WXYZ・quadit・quaternary logic・Belnap の四値論理・FDE・双束・Verilog の 0/1/x/z・四値の NAND/NOR/XOR/含意・GF(4)・mod 4・WX／YZ の二元性, the example readings of the four values (偽・どちらでもない・両方・真 / 四元数の基底の積 / 四元素 火・風・水・形 と熱冷・乾湿), building operation tables, or writing JavaScript / Unity C# / .NET C# code with the @radiann-kswg/quadit-logic npm package, the com.radiann-kswg.quadit-logic Unity package or the RadianN.QuaditLogic NuGet package.
 argument-hint: "[expression] [name=0..3|W..Z|false..true|fire..brick|火風水形 ...]"
 ---
 
@@ -143,8 +143,8 @@ Quadit agreed = QuaditTruth.False.Consensus(QuaditTruth.True);      // X（Neith
 
 導入方法:
 
-- **Unity**: Package Manager の **Install package from git URL** に `https://github.com/radiann-kswg/quadit-logic.git?path=/unity#v0.1.0` を入力する。アセンブリ定義は `Radiann.QuaditLogic`（`noEngineReferences: true`）。
-- **.NET（C#）**: `dotnet/Radiann.QuaditLogic.csproj`（.NET Standard 2.0、PackageId `Radiann.QuaditLogic`）を使う。リポジトリを手元に置いて `ProjectReference` で参照するか、`dotnet pack dotnet -c Release -o artifacts` で作った `.nupkg` をローカルソースとして `dotnet add package Radiann.QuaditLogic --source ./artifacts` で追加する。nuget.org への公開は、所有者が行うまでは前提にしない。
+- **Unity**: Package Manager の **Install package from git URL** に `https://github.com/radiann-kswg/quadit-logic.git?path=/unity#v0.1.0` を入力する。アセンブリ定義は `RadianN.QuaditLogic`（`noEngineReferences: true`）。
+- **.NET（C#）**: `dotnet/RadianN.QuaditLogic.csproj`（.NET Standard 2.0、PackageId `RadianN.QuaditLogic`）を使う。リポジトリを手元に置いて `ProjectReference` で参照するか、`dotnet pack dotnet -c Release -o artifacts` で作った `.nupkg` をローカルソースとして `dotnet add package RadianN.QuaditLogic --source ./artifacts` で追加する。nuget.org への公開は、所有者が行うまでは前提にしない。
 
 ## テスト
 

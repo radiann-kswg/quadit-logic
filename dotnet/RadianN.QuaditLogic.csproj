@@ -2,12 +2,12 @@
 
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
-    <AssemblyName>Radiann.QuaditLogic</AssemblyName>
+    <AssemblyName>RadianN.QuaditLogic</AssemblyName>
     <RootNamespace>RadianN.Logic</RootNamespace>
     <!-- The only source file is shared with the Unity package. -->
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
 
-    <PackageId>Radiann.QuaditLogic</PackageId>
+    <PackageId>RadianN.QuaditLogic</PackageId>
     <Version>0.1.0</Version>
     <Authors>radiann-kswg</Authors>
     <Description>Four-valued logic over W, X, Y, Z as two bits: Boolean 2x2, Belnap&apos;s FOUR, the chain, arithmetic mod 4, the field GF(4) and the quaternion axes.</Description>

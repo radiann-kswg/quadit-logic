@@ -357,14 +357,14 @@ Quadit g = Quadit.Y.MultiplyGalois(Quadit.Y);               // Z（体 GF(4) の
 
 #### C# (.NET)
 
-`dotnet/Radiann.QuaditLogic.csproj` は .NET Standard 2.0 向けのパッケージです。Unity 版と同じ `unity/Runtime/QuaditLogic.cs` をビルドするので、API は Unity 版と同じです。
+`dotnet/RadianN.QuaditLogic.csproj` は .NET Standard 2.0 向けのパッケージです。Unity 版と同じ `unity/Runtime/QuaditLogic.cs` をビルドするので、API は Unity 版と同じです。
 
 ```sh
 dotnet pack dotnet -c Release -o artifacts
-dotnet add package Radiann.QuaditLogic --source ./artifacts
+dotnet add package RadianN.QuaditLogic --source ./artifacts
 ```
 
-リポジトリを手元に置く場合は、`ProjectReference` で `dotnet/Radiann.QuaditLogic.csproj` を参照しても使えます。
+リポジトリを手元に置く場合は、`ProjectReference` で `dotnet/RadianN.QuaditLogic.csproj` を参照しても使えます。
 
 #### Claude Code プラグイン
 

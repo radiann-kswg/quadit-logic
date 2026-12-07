@@ -1,4 +1,4 @@
-# Radiann.QuaditLogic
+# RadianN.QuaditLogic
 
 Four-valued logic for plain C# / .NET. `Quadit` is an enum of four values (`W`, `X`, `Y`, `Z` = 0..3),
 read as two bits: W 00, X 01, Y 10, Z 11. The high bit selects the pair (WX or YZ) and the low bit
