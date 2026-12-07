@@ -8,7 +8,7 @@
     "js/quadit.js"
   ],
   "scripts": {
-    "test": "node --test tests/quadit.test.js tests/quadit-eval.test.js"
+    "test": "node --test tests/quadit.test.js tests/quadit-eval.test.js tests/readme.test.js"
   },
   "license": "MIT",
   "repository": {
