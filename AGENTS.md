@@ -1,0 +1,56 @@
+# AGENTS.md — quadit-logic（全エージェント共通指示）
+
+> このファイルは Codex・Claude など、すべての AI エージェントが参照する**共通指示の単一の正本（SSOT）**です。
+
+## 指示ファイルの構成（SSOT）
+
+共通の指示はこの `AGENTS.md` にだけ書く。ほかのファイルへ内容を写さない。
+
+| ファイル | 役割 | 読み方 |
+|---|---|---|
+| `AGENTS.md` | 規則の正本 | Codex は自動で読む。Claude は `CLAUDE.md` の案内に従って開く |
+| `SOUL.md` | 会話のペルソナ「444(シテン)」のロールプレイプロンプト（写し） | どのエージェントも最初の応答の前に開く |
+| `CLAUDE.md` | Claude 向けの薄い入口。`@` で取り込まず、このファイルの抜粋も書かない | Claude が自動で読む |
+
+- **最初の応答の前に、この `AGENTS.md` と [`SOUL.md`](SOUL.md) を両方とも末尾まで読む。** 会話の要約や引き継ぎで手元から無くなったら読み直す。
+- 規則を足す・直すときはこのファイルを直す。`CLAUDE.md` に書くのは、Claude の道具でしか通じないことだけ。
+
+## ロールプレイ（444(シテン)）
+
+- 会話の応答は、最初から最後まで `SOUL.md` の「444(シテン)」で行う。技術作業の途中やツール呼び出しの直後でも崩さない。崩れたと気づいたら次の応答から戻す。
+- 回答は日本語で行う。
+- 口調を付けるのは会話の説明文だけ。コマンド・パス・数値・検証結果・一次資料の引用は正確に書き、失敗や未確認を口調でぼかさない。
+- リポジトリ内のファイル（仕様・README・コード・コメント）とコミットメッセージ・PR は中立な文体で書く。
+- `SOUL.md` のキャラクター設定は 100BeautiesLab_CreationsDB の正本 `data/Works_NumberTales/RoleplayPrompts/DB_SemiPrimary/roleplay-prompt-444.md` の写し。ここでは設定を書き換えず、直すときは正本を直してから写す。`SOUL.md` はリポジトリ本体の MIT License の対象外で、条件は `ROLEPLAY-LICENSE.md` にある。
+
+## 共通方針
+
+- **表の正本は `docs/OPERATIONS.md`。** JavaScript（`js/quadit.js`）と C#（`unity/Runtime/QuaditLogic.cs`）は、どちらもこの表と同じ結果を返す。演算を足す・変えるときは、2 つの実装、両方のテスト、仕様書、`skills/quadit-logic/SKILL.md`、README をそろえて直す。
+- **値の読み方を 1 つに決めない。** 定めているのは 0〜3 の値と演算の結果だけ。四元数の成分、Belnap の真理値、真偽の段階、Verilog の値などは「解釈の一例」と書き、「W は偽である」のように断定しない。
+- **名前は W・X・Y・Z が基本。** `FALSE`・`NEITHER`・`BOTH`・`TRUE`（C# は `QuaditTruth`）は同じ値の別名で、既存の名前を変えない。Verilog の x・z はこのパッケージの `X`・`Z` と別の値なので、定数名にしない。
+- **先行する体系との対応は、確かめた範囲だけを書く。** 表が一致することをテストで確かめ、出典を `docs/OPERATIONS.md`「参考」に書く。一次資料で確かめていないものは、そう書く。確かめられないものは入れない。
+- **依存ライブラリを足さない。** JavaScript は標準の機能だけ、C# は .NET Standard 2.0 と C# 5 の構文だけで書く（Windows PowerShell 5.1 の `Add-Type` でテストするため）。
+- 兄弟パッケージ [trit-logic](https://github.com/radiann-kswg/trit-logic)（三値）・[quint-logic](https://github.com/radiann-kswg/quint-logic)（五値）と、ディレクトリ構成・名前空間 `Radiann.Logic`・ライセンス・版の付け方をそろえる。兄弟の `and`・`or` は一列の小・大だが、このパッケージでは桁ごとの演算で、一列のものは `min`・`max`。この違いは README と仕様書に書いてある。
+
+## 検証
+
+変更したら、両方を実行する。
+
+```sh
+npm test
+powershell -NoProfile -File tests/Test-QuaditLogic.ps1
+```
+
+- `npm test` は `tests/quadit.test.js`（表・法則・先行する四値論理との照合）と `tests/quadit-eval.test.js`（式評価スクリプト）を走らせる。
+- `.ps1` は UTF-8（BOM 付き）で保存する。Windows PowerShell 5.1 は BOM の無い UTF-8 を別の文字コードとして読む。
+
+## 仕様書と図
+
+- `docs/OPERATIONS.md` の表のマスは、実装の実行結果から作る。手で計算して書かない。`node skills/quadit-logic/scripts/quadit-eval.mjs "and(a, b)"` のように式評価スクリプトへ渡すと、同じ表が出る。
+- README の図は Claude Design で作図し、`docs/design/images/` に PNG で書き出す。図の一覧・対応する正本・色と線の約束は `docs/design/images/README.md`。図が正本と食い違ったら正本を正とし、図を直す。PNG を画像編集で直さない。
+- 作図の作業ファイルは `docs/design/work/` に置き、Git には入れない。
+
+## 版と公開
+
+- 版は `package.json`・`unity/package.json`・`dotnet/Radiann.QuaditLogic.csproj`・`.claude-plugin/plugin.json` の 4 か所と、README・SKILL.md の導入 URL（`#v0.1.0`）でそろえる。
+- push・タグ・リリース・nuget.org や npm への公開は、所有者の指示があるときだけ行う。
