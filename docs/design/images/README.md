@@ -1,6 +1,6 @@
 # 閲覧用の図
 
-四値論理の値と演算（2 つの桁、5 つの見方、Belnap の四値論理、輪と体の計算）と、論理の外の読み方（四元数の基底、四元素）を人が読み取るための図です。作図スクリプトで HTML を組み立て、PNG に書き出しました。同じ図を Claude Design のキャンバス「リポジトリ README 図解」の頁「quadit-logic」にも置いています。
+四値論理の値と演算（値と名前、2 つの桁、5 つの見方、Belnap の四値論理、輪と体の計算）と、論理の外の読み方（四元数の基底、四元素）を人が読み取るための図です。作図スクリプトで HTML を組み立て、PNG に書き出しました。同じ図を Claude Design のキャンバス「リポジトリ README 図解」の頁「quadit-logic」にも置いています。
 
 - 正本ではありません。内容の正本は下の表の「対応する箇所」です。食い違ったら正本を正とし、図を直します。
 - 図の中の表のマスと計算例は、作図時に `js/quadit.js` の関数を実行して得た値です。図に書いた文（「2 回で `not` になる」「256 個すべてが作れる」など）は、作図スクリプトの `assert` で確かめています。確かめに失敗すると図は書き出されません。
@@ -8,14 +8,17 @@
 
 | 図 | ファイル | アートボード | 内容 | 対応する箇所 |
 |---|---|---|---|---|
-| 1 | `two_bits.png` | QuaditPairs | 4 つの値を 2 つの桁で書いた配置。上の桁が組（WX・YZ）、下の桁が組の中の位置。値・2 桁・`high`・`low`・Belnap の名前の表 | `README.md`「4 つの値」、`docs/OPERATIONS.md`「4 つの値と 2 つの桁」 |
-| 2 | `six_views.png` | QuaditViews | 同じ 4 つの値の 5 つの見方（2×2・一列・輪・Belnap・体）と、それぞれに属する演算。6 枚目は読み方の一例である四元数の基底 | `README.md`「演算の 5 つの見方」、`docs/OPERATIONS.md`「5 つの見方」 |
+| 1 | `two_bits.png` | QuaditPairs | 4 つの値を 2 つの桁で書いた配置。上の桁が組（WX・YZ）、下の桁が組の中の位置。値・2 桁・`high`・`low`・Belnap の名前の表 | `README.md`「2 つの桁と 3 通りの組分け」、`docs/OPERATIONS.md`「4 つの値と 2 つの桁」 |
+| 2 | `six_views.png` | QuaditViews | 同じ 4 つの値の 5 つの見方（2×2・一列・輪・Belnap・体）と、それぞれに属する演算。6 枚目は読み方の一例である四元数の基底 | `README.md`「演算の早見表」、`docs/OPERATIONS.md`「5 つの見方」 |
 | 3 | `and_or.png` | QuaditBoolean | 1 つの値を取る演算（`partner`・`opposite`・`not`・`high`・`low`）の表と、桁ごとの `and`・`or`・`xor`、一列の `min`・`max` の表。`and` と `min`、`or` と `max` で結果が違うのは X と Y の組だけであること | `README.md`「2×2 の論理と、一列の論理」、`docs/OPERATIONS.md`「2×2 の演算」「一列の論理」 |
 | 4 | `belnap.png` | QuaditBelnap | Belnap の四値論理。真理の順序と情報の順序、3 つの否定、`consensus`・`gullibility` の表、Verilog の値との割り当て、三値論理が 2 通りに入ること | `README.md`「Belnap の四値論理」、`docs/OPERATIONS.md`「Belnap の四値論理」「先行する四値論理との対応」 |
 | 5 | `arithmetic.png` | QuaditArithmetic | 輪の和 `add` と体の和 `xor`、輪の積 `multiply` と体の積 `multiplyGalois`、体の商 `divideGalois` の表 | `README.md`「輪と体の計算」、`docs/OPERATIONS.md`「輪の演算」「体 GF(4)」 |
 | 6 | `only_four.png` | QuaditOnlyFour | 4 つの値だからこそ成り立つこと。3 通りの組分けとその四半回転、3 つの否定、演算の組から作れる 1 入力の関数の数 | `README.md`「4 つの値だからこそ」、`docs/OPERATIONS.md`「4 つの値だからこそ」 |
 | 7 | `quaternion.png` | QuaditQuaternion | 読み方の一例。値を四元数の基底 1・i・j・k と読んだときの、積の軸 `xor` と符号 `quaternionSign` の表、i・j・k を掛けたときの入れ替え | `README.md`「四元数の基底」、`docs/OPERATIONS.md`「四元数の基底」 |
 | 8 | `elements.png` | QuaditElements | 読み方の一例。行を熱と冷、列を乾と湿にした四元素（火・風・水・形）の配置、`turn` の巡回と対極、名前の定数の表 | `README.md`「四元素」、`docs/OPERATIONS.md`「四元素」 |
+| 9 | `names.png` | QuaditNames | 値と名前の早見表。4 つの値それぞれの 2 桁の書き方、JavaScript と C# の定数（基本の名前・Belnap の名前・四元素の名前）、式評価で書ける語。同じ演算の 3 つの書き方（JavaScript・C#・式評価）、式評価の記号と日本語名 | `README.md`「4 つの値」「値の名前と予約語」、`js/quadit.js`・`unity/Runtime/QuaditLogic.cs` の定数、`skills/quadit-logic/scripts/quadit-eval.mjs` |
+
+図の番号は作った順で、README に出てくる順ではありません（README の冒頭に置いているのは図 9 と図 2 です）。
 
 書き出し: 2026-12-07。v0.1.0 に対応。
 
@@ -24,16 +27,16 @@
 作図スクリプトは `docs/design/work/` にあります。Node.js 18 以上と Google Chrome が要ります（Chrome の場所が既定と違うときは環境変数 `CHROME` で指定します）。
 
 ```sh
-node docs/design/work/build.mjs quadit              # 8 枚すべて
+node docs/design/work/build.mjs quadit              # 9 枚すべて
 node docs/design/work/build.mjs quadit QuaditBelnap # 1 枚だけ
 ```
 
 | ファイル | 役割 |
 |---|---|
-| `work/quadit.mjs` | 8 枚の図の定義。`js/quadit.js` を実行して表を作り、図の文を `assert` で確かめる |
+| `work/quadit.mjs` | 9 枚の図の定義。`js/quadit.js` を実行して表を作り、図の文を `assert` で確かめる。図 9 の名前は C# の実装と式評価スクリプトとも照合する |
 | `work/lib.mjs` | 図の共通部品（書体、表、カード、矢印） |
 | `work/build.mjs` | 高さを測り、PNG を 2 倍の解像度で撮って `docs/design/images/` へ写す。キャンバス用の `.dc.html` を `work/canvas/` に、撮影用の HTML を `work/out/quadit/` に書く（どちらも Git には入れない） |
-| `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` に、頁「quadit-logic」と 8 枚の枠（高さと名前）を書き足す |
+| `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` に、頁「quadit-logic」と 9 枚の枠（高さと名前）を書き足す |
 | `work/operations.mjs` | `docs/OPERATIONS.md` を `js/quadit.js` の実行結果から組み立てる（図ではなく仕様書の生成） |
 
 キャンバスも直すときは、キャンバスの `project/canvas.json` を読み出して `node docs/design/work/canvas-index.mjs <読み出した canvas.json> <書き出し先>` に通し、書き出した索引と `work/canvas/Quadit*.dc.html` をキャンバスの `project/` へ送ります。

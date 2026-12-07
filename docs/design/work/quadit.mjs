@@ -1,7 +1,9 @@
 // node build.mjs quadit [図の名前...]
 // 図のマスと計算例は js/quadit.js を実行して作る。図に書く文は下の assert で確かめる。
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import * as Q from '../../../js/quadit.js';
+import { valueTable, label as evalLabel } from '../../../skills/quadit-logic/scripts/quadit-eval.mjs';
 import { code, h2, note, small, col, row, panel, card, page, serifH, svg, arrow, link, label, ngon, MONO, SERIF, SANS, SUB, INK, PANEL, RULE } from './lib.mjs';
 
 const V = [0, 1, 2, 3], N = 'WXYZ';
@@ -317,6 +319,57 @@ const onlyFour = page({
   foot: `ほかにも: 2 つの桁に分かれてブール代数になる（有限のブール代数の大きさは 2 のべき）。足し算が 2 種類ある（${code('add')} と ${code('xor')}）。4 で割った余りでは割り算ができないが、体はある。三値論理が 2 通りに入る。四元数の積が軸と符号に分かれる。`,
 });
 
+// ---- 図 値と名前の早見表 ----
+// 名前は実装（JavaScript・C#）と式評価スクリプトから確かめる
+const TRUTH = ['FALSE', 'NEITHER', 'BOTH', 'TRUE'], TRUTH_JA = ['偽', 'どちらでもない', '両方', '真'], ELEMENT = ['FIRE', 'AIR', 'WATER', 'BRICK'];
+const pascal = s => s[0].toUpperCase() + s.slice(1).toLowerCase();
+const evalWords = v => [String(v), N[v].toLowerCase(), TRUTH[v].toLowerCase(), ELEMENT[v].toLowerCase(), ELEM[v]];
+const results = src => valueTable(src).rows.map(r => r.result);
+const INFIX = [['~a', 'not(a)'], ['a & b', 'and(a, b)'], ['a ^ b', 'xor(a, b)'], ['a | b', 'or(a, b)'], ['a + b', 'add(a, b)'], ['a - b', 'subtract(a, b)'], ['a * b', 'multiply(a, b)']];
+const JA_FN = [['否定', 'not'], ['論理積', 'and'], ['論理和', 'or'], ['排他的論理和', 'xor'], ['含意', 'implies'], ['相手', 'partner'], ['向かい', 'opposite'], ['小', 'min'], ['大', 'max'], ['中央値', 'median'], ['和', 'add'], ['差', 'subtract'], ['積', 'multiply'], ['反数', 'negate'], ['共役', 'conjugate']];
+{ const cs = readFileSync(new URL('../../../unity/Runtime/QuaditLogic.cs', import.meta.url), 'utf8');
+  for (const v of V) {
+    assert.equal(Q[N[v]], v); assert.equal(Q[TRUTH[v]], v); assert.equal(Q[ELEMENT[v]], v);
+    for (const w of evalWords(v)) assert.deepEqual(results(w), [v]);
+    for (const name of [TRUTH[v], ELEMENT[v]]) assert.ok(cs.includes(`${pascal(name)} = Quadit.${N[v]};`), name);
+  }
+  // C# のメソッドは、JavaScript の関数名の先頭を大文字にしたもの
+  for (const [name, f] of Object.entries(Q)) if (typeof f === 'function') assert.ok(cs.includes(` ${name[0].toUpperCase()}${name.slice(1)}(this Quadit `), name);
+  for (const [a, b] of INFIX) assert.deepEqual(results(a), results(b));
+  for (const [ja, fn] of JA_FN) { const args = ['a', 'b', 'c'].slice(0, Q[fn].length).join(', '); assert.deepEqual(results(`${ja}(${args})`), results(`${fn}(${args})`)); }
+  assert.deepEqual(results('AND(X, y)'), [Q.and(X, Y)]); // 式評価は大文字と小文字を区別しない
+}
+const esc = s => s.replaceAll('&', '&amp;');
+function namesTable() {
+  const two = (top, bottom, bg, h = 60) => `<div style="height: ${h}px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: ${bg}">${top}${bottom}</div>`;
+  const head = (t, s) => two(`<span style="font-size: 14px; font-weight: 600; color: ${INK}">${t}</span>`, s ? headText(s) : '', PANEL, 52);
+  const js = (name, ja = '') => `<span style="display: inline-flex; align-items: baseline; gap: 8px">${mono(name, 16, INK, 700)}${ja ? `<span style="font-size: 13px; color: ${SUB}">${ja}</span>` : ''}</span>`;
+  let s = `<div style="display: grid; grid-template-columns: 84px 64px 190px 226px 226px 200px; gap: 2px; border-radius: 8px; overflow: hidden">`;
+  s += head('値') + head('2 桁') + head('基本の名前', 'JavaScript ／ C#') + head('Belnap の名前', 'JavaScript ／ C#') + head('四元素の名前', 'JavaScript ／ C#') + head('式評価で書ける語', '大文字でも小文字でも');
+  for (const v of V) s += cell(chip(v, { num: true, fs: 17 }), PANEL, 60)
+    + cell(`<span style="font-family: ${MONO}; font-size: 16px"><b style="color: ${C[v].dot}">${v >> 1}</b>${v & 1}</span>`, C[v].bg, 60)
+    + two(js(N[v]), mono(`Quadit.${N[v]}`, 13, SUB, 400), C[v].bg)
+    + two(js(TRUTH[v], TRUTH_JA[v]), mono(`QuaditTruth.${pascal(TRUTH[v])}`, 13, SUB, 400), '#ffffff')
+    + two(js(ELEMENT[v], ELEM[v]), mono(`QuaditElement.${pascal(ELEMENT[v])}`, 13, SUB, 400), '#ffffff')
+    + cell(`<span style="display: inline-flex; gap: 10px">${evalWords(v).map(w => mono(w, 14, INK, 600)).join('')}</span>`, '#ffffff', 60);
+  return s + '</div>';
+}
+function threeWays() {
+  const r = Q.and(X, Y), rowOf = (lang, expr, result) => cell(headText(lang), PANEL, 44) + `<div style="height: 44px; display: flex; align-items: center; padding-left: 14px; background: #ffffff">${mono(expr, 14, INK, 600)}</div>` + cell(mono(result, 14, C[r].fg, 700), C[r].bg, 44);
+  return `<div style="display: grid; grid-template-columns: 96px 1fr 92px; gap: 2px; border-radius: 8px; overflow: hidden">`
+    + rowOf('JavaScript', 'and(X, Y)', String(r)) + rowOf('C#', 'Quadit.X.And(Quadit.Y)', `Quadit.${N[r]}`) + rowOf('式評価', esc('and(x, y)　x & y　論理積(x, y)'), evalLabel(results('x & y')[0])) + '</div>';
+}
+const pairList = (pairs, gap = '6px 18px') => `<div style="display: flex; flex-wrap: wrap; gap: ${gap}">${pairs.map(([a, b]) => `<span style="white-space: nowrap">${mono(esc(a), 14, INK, 700)}<span style="margin-left: 6px; font-family: ${MONO}; font-size: 13px; color: ${SUB}">${b}</span></span>`).join('')}</div>`;
+const namesFig = page({
+  title: '値と名前の早見表',
+  sub: 'どの名前も同じ 0〜3 の整数で、混ぜて書ける。Belnap と四元素の名前は別名（解釈の一例）',
+  body: namesTable()
+    + rowS(20,
+      card(col(12, serifH('同じ演算の 3 つの書き方', 17), threeWays(), note(`C# のメソッドは、JavaScript の関数名の先頭を大文字にしたもの（${code('impliesGodel', 13)} → ${code('ImpliesGodel', 13)}）。式評価は関数名も値も、大文字と小文字を区別しない。`)), 490),
+      card(col(12, serifH('式評価だけの記号と日本語名', 17), pairList(INFIX.map(([a, b]) => [a, b.replace(/\(.*/, '')])), pairList(JA_FN, '6px 16px'), small('記号は * が最も強く、+ −、&amp;、^、| の順に弱くなる')), 490)),
+  foot: `値は整数そのもので、独自の型は足していない（C# は ${code('enum Quadit')}）。式評価では w・x・y・z を値として読むので、変数の名前には a・b・c などを使う。Verilog の x・z はこのパッケージの X・Z と別の値なので、名前にしていない。`,
+});
+
 export const figures = {
   QuaditPairs: { title: 'QuaditPairs', png: 'two_bits.png', html: pairs },
   QuaditViews: { title: 'QuaditViews', png: 'six_views.png', html: views() },
@@ -326,4 +379,5 @@ export const figures = {
   QuaditOnlyFour: { title: 'QuaditOnlyFour', png: 'only_four.png', html: onlyFour },
   QuaditQuaternion: { title: 'QuaditQuaternion', png: 'quaternion.png', html: quaternion },
   QuaditElements: { title: 'QuaditElements', png: 'elements.png', html: elements },
+  QuaditNames: { title: 'QuaditNames', png: 'names.png', html: namesFig },
 };

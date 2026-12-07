@@ -43,7 +43,7 @@ return {};
 `;
 const chrome = args => execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
 
-// 1 枚だけ作り直すときも、ほかの図の高さを残す（canvas-index.mjs が 8 枚ぶんを読むため）
+// 1 枚だけ作り直すときも、ほかの図の高さを残す（canvas-index.mjs が全部の図の高さを読むため）
 const sizesPath = join(out, 'sizes.json');
 const sizes = existsSync(sizesPath) ? JSON.parse(readFileSync(sizesPath, 'utf8')) : {};
 for (const [name, fig] of Object.entries(figures)) {

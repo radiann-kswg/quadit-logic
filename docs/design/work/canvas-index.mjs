@@ -1,4 +1,4 @@
-// キャンバス「リポジトリ README 図解」の project/canvas.json に、quadit-logic のページと 8 枚の図の枠を書き足す。
+// キャンバス「リポジトリ README 図解」の project/canvas.json に、quadit-logic のページと 9 枚の図の枠を書き足す。
 // 使い方: node canvas-index.mjs <読み出した canvas.json> <書き出し先の canvas.json>
 // 図の高さは out/quadit/sizes.json（node build.mjs quadit が書く）から取る。ほかのページの枠には触れない。
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -11,7 +11,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const sizes = JSON.parse(readFileSync(join(here, 'out', 'quadit', 'sizes.json'), 'utf8'));
 const index = JSON.parse(readFileSync(src, 'utf8'));
 
-// 枠の名前（キャンバスの枠の上に出る）。2 行に 4 枚ずつ並べる
+// 枠の名前（キャンバスの枠の上に出る）。1 行に 4 枚ずつ並べる
 const titles = {
   QuaditPairs: '4 つの値は、2 つの桁でできている',
   QuaditViews: '同じ 4 つの値の、5 つの見方と 1 つの読み方',
@@ -21,6 +21,7 @@ const titles = {
   QuaditOnlyFour: '4 つの値だからこそ',
   QuaditQuaternion: '論理の外の読み方（1）四元数の基底',
   QuaditElements: '論理の外の読み方（2）四元素',
+  QuaditNames: '値と名前の早見表',
 };
 const names = Object.keys(titles);
 for (const n of names) if (!sizes[n]) throw new Error(`sizes.json に ${n} が無い。先に node build.mjs quadit`);
