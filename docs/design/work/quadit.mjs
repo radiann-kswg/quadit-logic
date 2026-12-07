@@ -370,6 +370,69 @@ const namesFig = page({
   foot: `値は整数そのもので、独自の型は足していない（C# は ${code('enum Quadit')}）。式評価では w・x・y・z を値として読むので、変数の名前には a・b・c などを使う。Verilog の x・z はこのパッケージの X・Z と別の値なので、名前にしていない。`,
 });
 
+// ---- 図10 先行する四値論理との対応 ----
+// 体系ごとの、否定・連言と選言・含意・ほかの演算。README「先行する四値論理との対応」の表と同じ割り当て
+const PRIOR = [
+  ['Belnap・Dunn', 'FOUR、FDE', ['notBelnap'], ['and', 'or'], [], []],
+  ['双束 FOUR', 'Ginsberg、Fitting', ['notBelnap', 'conflate'], ['and', 'or'], [], ['consensus', 'gullibility']],
+  ['ブール代数', '2²', ['not'], ['and', 'or'], ['implies'], ['xor']],
+  ['Łukasiewicz', 'Ł₄', ['not'], ['min', 'max'], ['impliesLukasiewicz'], ['andLukasiewicz', 'orLukasiewicz']],
+  ['Gödel', 'G₄', ['impliesGodel(a, W)'], ['min', 'max'], ['impliesGodel'], []],
+  ['Post', 'P₄', ['turnBack'], ['max'], [], []],
+  ['Verilog', '0・1・x・z', ['notBelnap'], ['and', 'or'], [], ['gullibility']],
+];
+// 値ごとの、ほかの体系での書き方。添え字は値（W・X・Y・Z の順）
+const LUK4 = ['0', '⅓', '⅔', '1'], VERILOG = ['0', 'z', 'x', '1'];
+const impliesAll = [Q.implies, Q.impliesLukasiewicz, Q.impliesGodel];
+// 3 つの含意の結果がそろわないマス
+const impliesSplit = V.flatMap(a => V.filter(b => new Set(impliesAll.map(f => f(a, b))).size > 1).map(b => [a, b]));
+{
+  for (const [, , ...cols] of PRIOR) for (const name of cols.flat()) assert.equal(typeof Q[name.replace(/\(.*/, '')], 'function', name);
+  assert.deepEqual([Q.FALSE, Q.NEITHER, Q.BOTH, Q.TRUE], V);
+  assert.deepEqual(V.map(Q.not), [Z, Y, X, W]);
+  assert.deepEqual(V.map(Q.notBelnap), [Z, X, Y, W]);
+  assert.deepEqual(V.map(x => Q.impliesGodel(x, W)), [Z, W, W, W]);
+  assert.deepEqual(V.map(Q.turnBack), [Z, W, X, Y]);
+  // Verilog: 0 と 1 がぶつかると x、z は相手に譲る
+  assert.equal(VERILOG[Q.gullibility(VERILOG.indexOf('0'), VERILOG.indexOf('1'))], 'x');
+  for (const a of V) assert.equal(Q.gullibility(VERILOG.indexOf('z'), a), a);
+  // 3 つの含意は、a が b 以下のところ（a ≤ b）ではどれも Z。そろわないのは、a が X か Y の 4 マス
+  for (const a of V) for (const b of V) if (a <= b && Q.and(a, b) === a) for (const f of impliesAll) assert.equal(f(a, b), Z);
+  assert.deepEqual(impliesSplit, [[X, W], [X, Y], [Y, W], [Y, X]]);
+}
+function priorTable() {
+  const head = s => cell(headText(s), PANEL, 40);
+  const fns = xs => `<div style="min-height: 46px; display: flex; align-items: center; padding: 0 12px; background: #ffffff; white-space: nowrap">${xs.length ? xs.map(x => mono(x, 14)).join(`<span style="margin: 0 8px; color: ${SUB}">・</span>`) : `<span style="font-size: 14px; color: ${SUB}">—</span>`}</div>`;
+  let s = `<div style="display: grid; grid-template-columns: 228px 200px 118px 176px 1fr; gap: 2px; border-radius: 8px; overflow: hidden; background: ${RULE}; border: 1px solid ${RULE}">`;
+  s += head('体系') + head('否定') + head('連言・選言') + head('含意') + head('ほかの演算');
+  for (const [name, tag, ...cols] of PRIOR) s += `<div style="min-height: 46px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: ${PANEL}; white-space: nowrap"><b style="font-size: 14px">${name}</b><span style="font-size: 13px; color: ${SUB}">${tag}</span></div>` + cols.map(fns).join('');
+  return s + '</div>';
+}
+function readStrip() {
+  const lab = s => cell(`<span style="font-size: 13px; font-weight: 600">${s}</span>`, PANEL, 44);
+  let s = `<div style="display: grid; grid-template-columns: 158px repeat(4, 76px); gap: 2px; border-radius: 8px; overflow: hidden">`;
+  s += lab('このパッケージ') + V.map(v => cell(chip(v, { num: true }), C[v].bg, 44)).join('');
+  s += lab('Belnap') + V.map(v => cell(mono(TRUTH[v], 13), '#ffffff', 44)).join('');
+  s += lab('Łukasiewicz（Ł₄）') + LUK4.map(f => cell(`<span style="font-size: 17px; font-weight: 600">${f}</span>`, '#ffffff', 44)).join('');
+  s += lab('Verilog') + VERILOG.map(f => cell(mono(f, 16, INK, 700), '#ffffff', 44)).join('');
+  return s + '</div>';
+}
+const prior = page({
+  title: '先行する四値論理との対応',
+  sub: '先行する体系の演算が、このパッケージのどの関数にあたるか。値は、どの体系でも同じ W・X・Y・Z（0〜3）に読み替える。',
+  body: priorTable()
+    + row(60,
+      col(12, serifH('値の読み替え', 17), readStrip(), note(`Ł₄ の 0・⅓・⅔・1 は、3 倍して 0〜3 と数える。<br>Verilog の x・z は、このパッケージの ${code('X', 13)}・${code('Z', 13)} とは別の値。`, 470)),
+      col(12, serifH('否定は 4 通り', 17), strip([['not(x)', Q.not], ['notBelnap(x)', Q.notBelnap], ['impliesGodel(x, W)', x => Q.impliesGodel(x, W)], ['turnBack(x)', Q.turnBack]], { w: 68, h: 44, lw: 190 }), note(`<b>並びを裏返す、W と Z だけ入れ替える、W だけを Z にする、1 つ戻す。</b><br>2²・Ł₄ は ${code('not', 13)}、Belnap・Verilog は ${code('notBelnap', 13)}。<br>G₄ は W への含意、P₄ は巡回否定。`, 470)),
+    )
+    + row(68,
+      unit('implies', 'ブール代数 2²', Q.implies, `<b>or(not(a), b)。</b>桁ごとの含意。<br>X と Y は比べられないので、X → Y は Y。`, { ring: impliesSplit }),
+      unit('impliesLukasiewicz', 'Ł₄', Q.impliesLukasiewicz, `<b>a が b 以下なら Z。</b><br>足りない分だけ、Z から 1 段ずつ下がる。`, { ring: impliesSplit }),
+      unit('impliesGodel', 'G₄', Q.impliesGodel, `<b>a が b 以下なら Z。</b><br>そうでなければ b をそのまま返す。`, { ring: impliesSplit }),
+    ),
+  foot: `太枠は、3 つの含意の結果がそろわない 4 マス。Belnap の値の名前（${code('FALSE')}〜${code('TRUE')}）と Verilog の割り当ては解釈の一例。<br>Belnap の ∧・∨ の表とは、テストで 1 マスずつ照合している。「—」は、対応する関数が無いところ。`,
+});
+
 export const figures = {
   QuaditPairs: { title: 'QuaditPairs', png: 'two_bits.png', html: pairs },
   QuaditViews: { title: 'QuaditViews', png: 'six_views.png', html: views() },
@@ -380,4 +443,5 @@ export const figures = {
   QuaditQuaternion: { title: 'QuaditQuaternion', png: 'quaternion.png', html: quaternion },
   QuaditElements: { title: 'QuaditElements', png: 'elements.png', html: elements },
   QuaditNames: { title: 'QuaditNames', png: 'names.png', html: namesFig },
+  QuaditPrior: { title: 'QuaditPrior', png: 'prior.png', html: prior },
 };

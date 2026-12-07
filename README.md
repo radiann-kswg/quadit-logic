@@ -173,6 +173,8 @@ gullibility(FALSE, TRUE);  // 2 (BOTH): 告げられたことをすべて受け�
 <details>
 <summary><b>先行する四値論理との対応</b>　Belnap・Łukasiewicz・Gödel・Post・Verilog</summary>
 
+![先行する四値論理との対応。体系ごとの否定・連言と選言・含意にあたる関数の表、値の読み替え（Belnap・Ł₄・Verilog）、否定の 4 通り、含意の 3 通り（implies・impliesLukasiewicz・impliesGodel）の表](docs/design/images/prior.png)
+
 | 体系 | このパッケージでの書き方 |
 | --- | --- |
 | Belnap（FOUR）・Dunn、FDE | `and`・`or`・`notBelnap`。値は `FALSE`・`NEITHER`・`BOTH`・`TRUE` |
