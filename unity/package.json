@@ -1,6 +1,6 @@
 {
   "name": "com.radiann-kswg.quadit-logic",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "displayName": "Quadit Logic",
   "description": "Four-valued logic over W, X, Y, Z as two bits: Boolean 2x2, Belnap's FOUR, the chain, arithmetic mod 4, the field GF(4) and the quaternion axes.",
   "author": {

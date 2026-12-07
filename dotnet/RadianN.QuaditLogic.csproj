@@ -8,7 +8,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
 
     <PackageId>RadianN.QuaditLogic</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Authors>radiann-kswg</Authors>
     <Description>Four-valued logic over W, X, Y, Z as two bits: Boolean 2x2, Belnap&apos;s FOUR, the chain, arithmetic mod 4, the field GF(4) and the quaternion axes.</Description>
     <PackageTags>four-valued-logic;quaternary;quadit;belnap;gf4;quaternion</PackageTags>

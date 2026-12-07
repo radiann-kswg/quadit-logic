@@ -21,7 +21,7 @@ JavaScript・Unity C#・.NET C#・Claude Code プラグインで使えます。�
 ## まず試す
 
 ```sh
-npm install git+https://github.com/radiann-kswg/quadit-logic.git#v0.1.0
+npm install git+https://github.com/radiann-kswg/quadit-logic.git#v0.2.0
 ```
 
 ```js
@@ -323,7 +323,7 @@ not(FIRE);      // 3 (BRICK): 乾湿を保って、熱と冷を入れ替える
 #### JavaScript (ES modules)
 
 ```sh
-npm install git+https://github.com/radiann-kswg/quadit-logic.git#v0.1.0
+npm install git+https://github.com/radiann-kswg/quadit-logic.git#v0.2.0
 ```
 
 ```js
@@ -341,7 +341,7 @@ add(Y, 3);                // 1 (X): 2 + 3 = 5 → 1
 Package Manager の **Install package from git URL** に次を入力します（[Unity公式手順](https://docs.unity3d.com/jp/current/Manual/upm-git.html)）。
 
 ```text
-https://github.com/radiann-kswg/quadit-logic.git?path=/unity#v0.1.0
+https://github.com/radiann-kswg/quadit-logic.git?path=/unity#v0.2.0
 ```
 
 ```csharp
@@ -354,6 +354,7 @@ Quadit g = Quadit.Y.MultiplyGalois(Quadit.Y);               // Z（体 GF(4) の
 ```
 
 演算は `Quadit` の拡張メソッドで、名前は JavaScript の関数名の先頭を大文字にしたものです（`impliesGodel` → `ImpliesGodel`）。`QuaternionSign` だけ、戻り値が `int` です。
+名前空間は 0.2.0 で `Radiann.Logic` から `RadianN.Logic` に改めました。前の版から上げるときは `using` を書き換えてください。
 
 #### C# (.NET)
 
