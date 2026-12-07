@@ -1,33 +1,18 @@
 ---
 name: quadit-logic
-description: Four-valued logic over W, X, Y, Z (0..3) read as two bits (W 00, X 01, Y 10, Z 11) — the Boolean algebra 2×2 (NOT / AND / OR / XOR / NAND / NOR / XNOR / implication, partner, opposite), the chain W<X<Y<Z (min, max, Łukasiewicz Ł4, Gödel G4, median), arithmetic mod 4 (turn, add, subtract, negate, multiply), Belnap's FOUR (false / neither / both / true, notBelnap, conflate, consensus, gullibility), the field GF(4) (multiplyGalois, inverseGalois, divideGalois, conjugate) and the quaternion units 1, i, j, k (axis = xor, sign = quaternionSign). Use when evaluating or explaining 4値論理・四値論理・WXYZ・quadit・quaternary logic・Belnap の四値論理・FDE・双束・Verilog の 0/1/x/z・四値の NAND/NOR/XOR/含意・GF(4)・mod 4・四元数の基底の積, the example readings of the four values (四元数の成分 w, x, y, z と WX／YZ の二元性 / 偽・どちらでもない・両方・真 / 真偽の 4 段階), building operation tables, or writing JavaScript / Unity C# / .NET C# code with the @radiann-kswg/quadit-logic npm package, the com.radiann-kswg.quadit-logic Unity package or the Radiann.QuaditLogic NuGet package.
-argument-hint: "[expression] [name=0..3|W..Z|false|neither|both|true ...]"
+description: Four-valued logic over W, X, Y, Z (0..3) read as two bits (W 00, X 01, Y 10, Z 11) — the Boolean algebra 2×2 (NOT / AND / OR / XOR / NAND / NOR / XNOR / implication, partner, opposite), the chain W<X<Y<Z (min, max, Łukasiewicz Ł4, Gödel G4, median), arithmetic mod 4 (turn, add, subtract, negate, multiply), Belnap's FOUR (false / neither / both / true, notBelnap, conflate, consensus, gullibility), the field GF(4) (multiplyGalois, inverseGalois, divideGalois, conjugate) and, as example readings outside the logic, the quaternion units 1, i, j, k (axis = xor, sign = quaternionSign) and the four classical elements (earth, water, fire, air by hot/cold and moist/dry). Use when evaluating or explaining 4値論理・四値論理・WXYZ・quadit・quaternary logic・Belnap の四値論理・FDE・双束・Verilog の 0/1/x/z・四値の NAND/NOR/XOR/含意・GF(4)・mod 4・WX／YZ の二元性, the example readings of the four values (偽・どちらでもない・両方・真 / 四元数の基底の積 / 四元素 土・水・火・風 と熱冷・乾湿), building operation tables, or writing JavaScript / Unity C# / .NET C# code with the @radiann-kswg/quadit-logic npm package, the com.radiann-kswg.quadit-logic Unity package or the Radiann.QuaditLogic NuGet package.
+argument-hint: "[expression] [name=0..3|W..Z|false..true|earth..air|土水火風 ...]"
 ---
 
 # Quadit Logic（WXYZ の四値論理）
 
 このプラグインは、W・X・Y・Z の 4 つの値（0〜3）の論理演算です。4 つの値を 2 桁の二進数で読みます（W 00・X 01・Y 10・Z 11）。上の桁が「どちらの組か（WX か YZ か）」、下の桁が「組の中のどちらか」です。
 
-同じ 4 つの値を 6 通りに見ます。2×2（桁ごとの二値論理）、一列（`W<X<Y<Z`）、輪（4 で割った余り）、Belnap（真理の順序と情報の順序）、体（GF(4)）、四元数の基底です。表の正本はリポジトリの `docs/OPERATIONS.md` です。
+主役は四値論理そのもの（値・演算・先行する四値論理との対応）。同じ 4 つの値を、2×2（桁ごとの二値論理）、一列（`W<X<Y<Z`）、輪（4 で割った余り）、Belnap（真理の順序と情報の順序）、体（GF(4)）の 5 通りに見て、そのどれかの上で演算が決まる。四元数の基底・四元素などは、論理の外の読み方（解釈の一例）として最後に扱う。表の正本はリポジトリの `docs/OPERATIONS.md`。
 
-## 4 つの値の読み方（解釈の一例）
-
-パッケージが定めているのは、0〜3 の値と演算の結果だけ。4 つの値が何を表すかは 1 つに決めていない。次の読み方は、どれも解釈の一例として説明する（trit-logic の `null`、quint-logic の土と同じ扱い）。
-
-| 値 | 2 桁 | 四元数の成分 | Belnap | 真偽の段階 | 輪 |
-| --- | --- | --- | --- | --- | --- |
-| W 0 | 00 | w（実部。基底 1） | 偽 `FALSE` | 偽 | 0 |
-| X 1 | 01 | x（基底 i） | どちらでもない `NEITHER` | やや偽 | 1 |
-| Y 2 | 10 | y（基底 j） | 両方 `BOTH` | やや真 | 2 |
-| Z 3 | 11 | z（基底 k） | 真 `TRUE` | 真 | 3 |
-
-説明するときは、次の事実に結び付ける。
-
-- **WX／YZ の二元性。** 四元数 w + xi + yj + zk は、複素数 2 つの組 (w + xi) + (y + zi)j と書ける。上の桁 `high` が「どちらの複素数か」、下の桁 `low` が「実部か虚部か」。`partner` は組の中の相手（W↔X、Y↔Z）、`opposite` は向かいの組の同じ位置（W↔Y、X↔Z）、`not` は両方（W↔Z、X↔Y）。
-- **組分けは 3 通り。** WX｜YZ、WY｜XZ、WZ｜XY。`partner`・`opposite`・`not` がそれぞれの相手を返し、X・Y・Z との `xor` と同じ。四元数に i・j・k を掛けると、成分がこの 3 通りの組で入れ替わる（符号を除く）。
-- **四元数の基底の積。** 軸は `xor(a, b)`、符号は `quaternionSign(a, b)`。ij = k は `xor(X, Y) = Z` と `quaternionSign(X, Y) = +1`、ji = −k は `quaternionSign(Y, X) = −1`。
-- **Belnap。** 偽・どちらでもない・両方・真 に当てると、Belnap の ∧・∨ が `and`・`or` と同じ表になる。上の桁は「真だと告げられた」、下の桁は「偽だと告げられていない」。
-- 四元数の計算（成分が実数の積・回転）そのものは入っていない。あるのは基底 4 つの積の軸と符号だけ。
+- **WX／YZ の二元性。** 上の桁 `high` が組（WX か YZ か）、下の桁 `low` が組の中の位置。`partner` は組の中の相手（W↔X、Y↔Z）、`opposite` は向かいの組の同じ位置（W↔Y、X↔Z）、`not` は両方（W↔Z、X↔Y）。
+- **組分けは 3 通り。** WX｜YZ、WY｜XZ、WZ｜XY。`partner`・`opposite`・`not` がそれぞれの相手を返し、X・Y・Z との `xor` と同じ。
+- **Belnap の四値論理。** 偽・どちらでもない・両方・真（`FALSE`・`NEITHER`・`BOTH`・`TRUE`）に当てると、Belnap の ∧・∨ が `and`・`or` と同じ表になる。上の桁は「真だと告げられた」、下の桁は「偽だと告げられていない」。この割り当ても解釈の一例で、断定しない。
 
 ## 二値・三値・五値との違い
 
@@ -54,7 +39,7 @@ argument-hint: "[expression] [name=0..3|W..Z|false|neither|both|true ...]"
 | Belnap | `notBelnap` `conflate` | W↔Z・X↔Y |
 | Belnap | `consensus` `gullibility` | 情報の順序（X が下、Y が上）の下限・上限 |
 | 体 | `multiplyGalois` `inverseGalois` `divideGalois` `conjugate` | GF(4)。和と差は `xor`。W（0）では割れない |
-| 四元数 | `quaternionSign` | 基底の積の符号。+1 か −1（4 つの値のどれでもない） |
+| 四元数の基底（読み方） | `quaternionSign` | 基底の積の符号。+1 か −1（4 つの値のどれでもない） |
 
 ## 性質（説明するときの注意）
 
@@ -68,6 +53,21 @@ argument-hint: "[expression] [name=0..3|W..Z|false|neither|both|true ...]"
 - IEEE 1164（VHDL の std_logic）は 9 値で、このパッケージの対象ではない。SQL の `NULL` の論理は三値で、偽・どちらでもない・真 の 3 つに当たる。
 - 値の読み方を断定しない。「W は偽である」ではなく「Belnap の読み方では W を偽に当てる」と言う。
 
+## 論理の外の読み方（解釈の一例）
+
+ここに挙げるのは補足。説明の主役は上の論理で、読み方は質問されたときや例として添えるときに使う。
+
+| 値 | 四元数の基底 | 四元素（性質） | 塩基 |
+| --- | --- | --- | --- |
+| W 0 | 1（成分 w） | 土 `EARTH`（冷・乾） | A |
+| X 1 | i（成分 x） | 水 `WATER`（冷・湿） | C |
+| Y 2 | j（成分 y） | 火 `FIRE`（熱・乾） | G |
+| Z 3 | k（成分 z） | 風・空気 `AIR`（熱・湿） | T |
+
+- **四元数の基底。** 基底の積の軸は `xor(a, b)`、符号は `quaternionSign(a, b)`。ij = k は `xor(X, Y) = Z` と `quaternionSign(X, Y) = +1`、ji = −k は `quaternionSign(Y, X) = −1`。w + xi + yj + zk = (w + xi) + (y + zi)j と書くと、上の桁が「どちらの複素数か」、下の桁が「実部か虚部か」。i・j・k を掛けると成分が 3 通りの組分けで入れ替わる（符号を除く）。四元数そのもの（実数の成分の積・回転）の計算は入っていない。
+- **四元素。** アリストテレス『生成消滅論』第 2 巻の 火（熱・乾）・空気（熱・湿）・水（冷・湿）・土（冷・乾）を、上の桁＝熱、下の桁＝湿 で並べたもの。`partner` は乾湿、`opposite` は冷熱を入れ替え、`not` は対極（火↔水、風↔土。共通の性質が無い組）。WX（土・水）は中心へ、YZ（火・風）は外へ向かう組。性質を 1 つずつ変える巡回 火→風→水→土→火 は `conjugate(turnBack(conjugate(x)))` で、2 歩で対極になる。別名は JavaScript の `EARTH`・`WATER`・`FIRE`・`AIR`、C# の `QuaditElement.Earth` など。熱と湿のどちらを上の桁にするかは選び方の一つ。五行（quint-logic）とは別の体系で、占術上の意味は主張しない。
+- **塩基。** `not` が相補（A↔T、C↔G）、`opposite` がトランジション、`partner` が残りのトランスバージョン（木村の 3 置換型モデル）。
+
 ## 式を評価するとき
 
 手計算せず、同梱スクリプトで評価してから答える（ライブラリ本体の関数を使うので、パッケージと同じ結果になる）。Node.js 18 以上が必要。
@@ -76,7 +76,7 @@ argument-hint: "[expression] [name=0..3|W..Z|false|neither|both|true ...]"
 node "${CLAUDE_PLUGIN_ROOT}/skills/quadit-logic/scripts/quadit-eval.mjs" "<式>" [name=値 ...] [--json]
 ```
 
-- 値: `0`〜`3`、`W` `X` `Y` `Z`、`false` `neither` `both` `true`（大文字小文字を区別しない）。**w・x・y・z の 1 文字は値として読まれるので、変数の名前は `a`・`b`・`c` などにする。**
+- 値: `0`〜`3`、`W` `X` `Y` `Z`、`false` `neither` `both` `true`、`earth` `water` `fire` `air`、`土` `水` `火` `風`（大文字小文字を区別しない）。**w・x・y・z の 1 文字は値として読まれるので、変数の名前は `a`・`b`・`c` などにする。**
 - 関数: 上の表の関数すべて（大文字小文字を区別しない）。日本語の別名は `否定` `論理積` `論理和` `排他的論理和` `含意` `相手` `向かい` `小` `大` `中央値` `和` `差` `積` `反数` `共役`。
 - 中置演算子: `~`（`not`）、`*`（`multiply`）、`+`（`add`）、`-`（`subtract`）、`&`（`and`）、`^`（`xor`）、`|`（`or`）と括弧。先に計算する順に `~`、`*`、`+` `-`、`&`、`^`、`|`。`*` と `+` は 4 で割った余りの計算で、体の積は `multiplyGalois(a, b)` と書く。
 - 値を与えた変数はその値で評価し、値を与えなかった変数は W〜Z を総当たりして Markdown の表を出す（未割り当ての変数は 3 個まで）。
@@ -120,7 +120,7 @@ multiplyGalois(Y, Y);   // 3 (Z): 体
 consensus(FALSE, TRUE); // 1 (NEITHER)
 ```
 
-- 値は整数 `0`〜`3`。`W`〜`Z` はその定数。`FALSE`・`NEITHER`・`BOTH`・`TRUE` は同じ値の別名（Belnap の四値。解釈の一例）。それ以外（範囲外の数、小数、文字列、`null`、`undefined` など）は `RangeError`。`inverseGalois(W)` と `divideGalois(a, W)` も `RangeError`。
+- 値は整数 `0`〜`3`。`W`〜`Z` はその定数。`FALSE`・`NEITHER`・`BOTH`・`TRUE`（Belnap の四値）と `EARTH`・`WATER`・`FIRE`・`AIR`（四元素）は同じ値の別名（どちらも解釈の一例）。それ以外（範囲外の数、小数、文字列、`null`、`undefined` など）は `RangeError`。`inverseGalois(W)` と `divideGalois(a, W)` も `RangeError`。
 - 独自の型は追加しない。結果も整数 `0`〜`3`（`quaternionSign` だけは `1` か `-1`）。
 - JavaScript の `+` `-` `*` は 4 で割った余りにならないので、このパッケージの関数を使う。`&` `|` `^` は 0〜3 の整数なら `and`・`or`・`xor` と同じ結果になるが、範囲の検査はされない。
 
@@ -136,7 +136,7 @@ int sign = Quadit.X.QuaternionSign(Quadit.Y);                       // +1
 Quadit agreed = QuaditTruth.False.Consensus(QuaditTruth.True);      // X（Neither）
 ```
 
-- 値は `enum Quadit { W, X, Y, Z }`（0〜3）。同じ値の別名は `QuaditTruth.False`・`Neither`・`Both`・`True`（enum の外の定数。`ToString()` は W〜Z のまま）。拡張メソッドは JavaScript の関数名の先頭を大文字にしたもの（`Not`・`Nand`・`ImpliesLukasiewicz`・`NotBelnap`・`MultiplyGalois` など）。
+- 値は `enum Quadit { W, X, Y, Z }`（0〜3）。同じ値の別名は `QuaditTruth.False`・`Neither`・`Both`・`True` と `QuaditElement.Earth`・`Water`・`Fire`・`Air`（enum の外の定数。`ToString()` は W〜Z のまま）。拡張メソッドは JavaScript の関数名の先頭を大文字にしたもの（`Not`・`Nand`・`ImpliesLukasiewicz`・`NotBelnap`・`MultiplyGalois` など）。
 - `High`・`Low` は `Quadit`（W か X）を返し、`QuaternionSign` は `int`（+1 か −1）を返す。
 - `(Quadit)4` のような範囲外の値は `ArgumentOutOfRangeException`。`Quadit.W.InverseGalois()` と `W` での `DivideGalois` は `DivideByZeroException`。
 - 名前空間は trit-logic・quint-logic と同じ `Radiann.Logic`。クラス名が違うので併用できる。
