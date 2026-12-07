@@ -2,7 +2,7 @@
 
 **W・X・Y・Z（0〜3）の 4 つの値で、論理演算（否定・連言・選言・含意など）と、4 で割った余りの計算、4 つの元の体の四則を計算する、依存ライブラリなしの四値論理です。**
 
-JavaScript・Unity C#・.NET C#・Claude Code プラグインで使えます。三値論理の [trit-logic](https://github.com/radiann-kswg/trit-logic)、五値論理の [quint-logic](https://github.com/radiann-kswg/quint-logic) の兄弟パッケージです。
+JavaScript・Unity C#・.NET C#・Claude Code プラグインで使えます。三値論理の [trit-logic](https://github.com/radiann-kswg/trit-logic)、五値論理の [quint-logic](https://github.com/radiann-kswg/quint-logic)、六値論理の [sext-logic](https://github.com/radiann-kswg/sext-logic)、七値論理の [sept-logic](https://github.com/radiann-kswg/sept-logic)、平衡 n 進の算術の [balanced-radix](https://github.com/radiann-kswg/balanced-radix) の兄弟パッケージです。
 
 ## 4 つの値
 
