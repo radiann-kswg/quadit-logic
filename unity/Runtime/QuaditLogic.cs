@@ -24,6 +24,19 @@ namespace Radiann.Logic
         public const Quadit True = Quadit.Z;
     }
 
+    /// <summary>
+    /// Names of the four classical elements for the same four values, as one example reading:
+    /// earth (cold, dry), water (cold, moist), fire (hot, dry), air (hot, moist).
+    /// The high bit is hot and the low bit is moist.
+    /// </summary>
+    public static class QuaditElement
+    {
+        public const Quadit Earth = Quadit.W;
+        public const Quadit Water = Quadit.X;
+        public const Quadit Fire = Quadit.Y;
+        public const Quadit Air = Quadit.Z;
+    }
+
     public static class QuaditLogic
     {
         private static int Check(Quadit value, string name)

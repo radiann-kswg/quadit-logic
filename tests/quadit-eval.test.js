@@ -20,6 +20,8 @@ test('evaluates values, functions and infix operators', () => {
   equal(evaluate(parse('1 + 1 & 2')), 2);            // (1 + 1) & 2
   equal(evaluate(parse('and(neither, both)')), 0);
   equal(evaluate(parse('論理和(Neither, BOTH)')), 3);
+  equal(evaluate(parse('not(fire)')), 1);            // 火の対極は水
+  equal(evaluate(parse('相手(土) ^ 風')), 2);        // 水 xor 風 = 火
   equal(evaluate(parse('notBelnap(true) + NOT(false)')), 3);
   equal(evaluate(parse('partner(opposite(w))')), 3);
   equal(evaluate(parse('multiplyGalois(y, y) - multiply(y, y)')), 3);

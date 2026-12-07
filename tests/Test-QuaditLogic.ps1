@@ -92,6 +92,12 @@ namespace Radiann.Logic
                 || QuaditTruth.Neither.And(QuaditTruth.Both) != QuaditTruth.False
                 || Quadit.X.Xor(Quadit.Y) != Quadit.Z || Quadit.X.QuaternionSign(Quadit.Y) != 1)
                 throw new System.Exception("named values failed");
+            // Earth cold-dry, water cold-moist, fire hot-dry, air hot-moist: the high bit is hot, the low bit is moist.
+            if (QuaditElement.Earth != Quadit.W || QuaditElement.Water != Quadit.X
+                || QuaditElement.Fire != Quadit.Y || QuaditElement.Air != Quadit.Z
+                || QuaditElement.Fire.High() != Quadit.X || QuaditElement.Fire.Low() != Quadit.W
+                || QuaditElement.Fire.Not() != QuaditElement.Water || QuaditElement.Earth.Not() != QuaditElement.Air)
+                throw new System.Exception("element names failed");
             int tables = count;
             foreach (int bad in new[] { -1, 4 })
             {

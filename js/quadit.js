@@ -3,6 +3,8 @@
 export const W = 0, X = 1, Y = 2, Z = 3;
 // Belnap の四値論理での呼び名（解釈の一例）: 偽・どちらでもない・両方・真
 export const FALSE = 0, NEITHER = 1, BOTH = 2, TRUE = 3;
+// 四元素での呼び名（解釈の一例）: 土（冷・乾）・水（冷・湿）・火（熱・乾）・風（熱・湿）。上の桁が熱、下の桁が湿
+export const EARTH = 0, WATER = 1, FIRE = 2, AIR = 3;
 
 function quadit(value) {
   if (!Number.isInteger(value) || value < 0 || value > 3) {
