@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Evaluate a four-valued (W, X, Y, Z) expression with the package's own functions.
-// Usage: node quadit-eval.mjs "<expression>" [name=0..3|W..Z|false..true|fire..form|火風水形 ...] [--json]
+// Usage: node quadit-eval.mjs "<expression>" [name=0..3|W..Z|false..true|fire..brick|火風水形 ...] [--json]
 // Variables left unassigned are enumerated as a table over W X Y Z. The letters w, x, y, z are
 // values, so name variables a, b, c and so on.
 import { realpathSync } from 'node:fs';
@@ -12,7 +12,7 @@ const STATES = [0, 1, 2, 3];
 const LETTERS = 'WXYZ';
 const VALUES = Object.fromEntries(STATES.flatMap(x =>
   [[String(x), x], [LETTERS[x].toLowerCase(), x], [['false', 'neither', 'both', 'true'][x], x],
-    [['fire', 'air', 'water', 'form'][x], x], ['火風水形'[x], x]]));
+    [['fire', 'air', 'water', 'brick'][x], x], ['火風水形'[x], x]]));
 // Every function of the package by its own name (case-insensitive), plus the Japanese names.
 const FUNCTIONS = {
   ...Object.fromEntries(Object.keys(quadit).filter(name => typeof quadit[name] === 'function')

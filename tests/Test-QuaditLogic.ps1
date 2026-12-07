@@ -92,14 +92,14 @@ namespace Radiann.Logic
                 || QuaditTruth.Neither.And(QuaditTruth.Both) != QuaditTruth.False
                 || Quadit.X.Xor(Quadit.Y) != Quadit.Z || Quadit.X.QuaternionSign(Quadit.Y) != 1)
                 throw new System.Exception("named values failed");
-            // Fire hot-dry, air hot-moist, water cold-moist, form (earth) cold-dry: the high bit is cold,
+            // Fire hot-dry, air hot-moist, water cold-moist, brick (earth) cold-dry: the high bit is cold,
             // one Turn changes one quality, and Opposite is the contrary element.
             if (QuaditElement.Fire != Quadit.W || QuaditElement.Air != Quadit.X
-                || QuaditElement.Water != Quadit.Y || QuaditElement.Form != Quadit.Z
+                || QuaditElement.Water != Quadit.Y || QuaditElement.Brick != Quadit.Z
                 || QuaditElement.Fire.High() != Quadit.W || QuaditElement.Water.High() != Quadit.X
-                || QuaditElement.Fire.Turn() != QuaditElement.Air || QuaditElement.Form.Turn() != QuaditElement.Fire
-                || QuaditElement.Fire.Opposite() != QuaditElement.Water || QuaditElement.Air.Opposite() != QuaditElement.Form
-                || QuaditElement.Fire.Partner() != QuaditElement.Air || QuaditElement.Fire.Not() != QuaditElement.Form)
+                || QuaditElement.Fire.Turn() != QuaditElement.Air || QuaditElement.Brick.Turn() != QuaditElement.Fire
+                || QuaditElement.Fire.Opposite() != QuaditElement.Water || QuaditElement.Air.Opposite() != QuaditElement.Brick
+                || QuaditElement.Fire.Partner() != QuaditElement.Air || QuaditElement.Fire.Not() != QuaditElement.Brick)
                 throw new System.Exception("element names failed");
             int tables = count;
             foreach (int bad in new[] { -1, 4 })

@@ -141,7 +141,7 @@ turn(Z);              // 0 (W): 1 を足す
 | 0 W | 1 | 火 `FIRE`（熱・乾） | 無 | A |
 | 1 X | i | 風 `AIR`（熱・湿） | 非有非無 | C |
 | 2 Y | j | 水 `WATER`（冷・湿） | 亦有亦無 | G |
-| 3 Z | k | 形 `FORM`（冷・乾） | 有 | T |
+| 3 Z | k | 形 `BRICK`（冷・乾） | 有 | T |
 
 ### 四元数の基底
 
@@ -164,25 +164,25 @@ quaternionSign(Y, X); // -1: ji = −k
 
 アリストテレスは『生成消滅論』第 2 巻で、火・空気・水・土を、熱と冷、乾と湿の 2 組の性質の組み合わせとして説明し、性質を 1 つだけ変えて元素が移り変わる巡回（火→空気→水→土→火）を挙げています。この順に W・X・Y・Z を当てると、W が火、X が風（空気）、Y が水、Z が形です。
 
-「形」は、アリストテレスの四元素でいう土のことです。五行の土（quint-logic で真ん中に置く値）とは別のものなので、このパッケージでは「形」と書き、定数の名前も `FORM` にしています。
+「形」は、アリストテレスの四元素でいう土のことです。五行の土（quint-logic で真ん中に置く値）とは別のものなので、このパッケージでは「形」と書きます。定数の名前は `BRICK`（煉瓦）です。土を型で成形して焼き固めたものなので、形・乾・土を兼ねます。五行の土（Earth）とは別の語で、C# や JavaScript の既存の名前とも重なりません。
 
 ![図8　解釈の一例。行を熱と冷、列を乾と湿にした四元素の配置、turn の巡回と対極、名前の定数の表](docs/design/images/elements.png)
 
 ```js
-import { FIRE, AIR, WATER, FORM, turn, opposite, partner, not, high } from '@radiann-kswg/quadit-logic';
+import { FIRE, AIR, WATER, BRICK, turn, opposite, partner, not, high } from '@radiann-kswg/quadit-logic';
 turn(FIRE);     // 1 (AIR): 火→風→水→形→火 と巡る。1 歩で性質が 1 つ変わる
-turn(FORM);     // 0 (FIRE)
+turn(BRICK);     // 0 (FIRE)
 opposite(FIRE); // 2 (WATER): 2 歩先は対極
 high(WATER);    // 1: 上の桁は熱（0）と冷（1）
 partner(FIRE);  // 1 (AIR): 熱冷を保って、乾と湿を入れ替える
-not(FIRE);      // 3 (FORM): 乾湿を保って、熱と冷を入れ替える
+not(FIRE);      // 3 (BRICK): 乾湿を保って、熱と冷を入れ替える
 ```
 
 - `opposite` は共通の性質が無い組（火と水、風と形）を返します。アリストテレスが「反対のもの」とする組です。
 - WX の組（火・風）は外へ向かう元素、YZ の組（水・形）は中心へ向かう元素にあたります。一列 W < X < Y < Z は外から中心への順で、両端が火と形です。
 - 乾と湿は 1 つの桁にはなりません。2 つの桁が同じ値（W・Z）が乾、違う値（X・Y）が湿です。
 - この並びは選び方の一つです。五行（quint-logic の木・火・土・金・水）とは別の体系で、対応は付けていません。占術上の意味は主張しません。
-- C# では `QuaditElement.Fire`・`Air`・`Water`・`Form` という定数です。
+- C# では `QuaditElement.Fire`・`Air`・`Water`・`Brick` という定数です。
 
 四句分別（有・無・亦有亦無・非有非無）と DNA の塩基の読み方は、[docs/OPERATIONS.md](docs/OPERATIONS.md)「値の読み方（解釈の一例）」にあります。
 
@@ -231,7 +231,7 @@ consensus(TRUE, NEITHER); // 1 (NEITHER)
 add(Y, 3);                // 1 (X): 2 + 3 = 5 → 1
 ```
 
-値は整数 `0`〜`3` で、`W`・`X`・`Y`・`Z`、`FALSE`・`NEITHER`・`BOTH`・`TRUE`、`FIRE`・`AIR`・`WATER`・`FORM` はその定数です（どれも 0〜3 の順）。それ以外の値は `RangeError` になります。`inverseGalois(0)` と `divideGalois(a, 0)` も `RangeError` です。独自の型は追加しません。
+値は整数 `0`〜`3` で、`W`・`X`・`Y`・`Z`、`FALSE`・`NEITHER`・`BOTH`・`TRUE`、`FIRE`・`AIR`・`WATER`・`BRICK` はその定数です（どれも 0〜3 の順）。それ以外の値は `RangeError` になります。`inverseGalois(0)` と `divideGalois(a, 0)` も `RangeError` です。独自の型は追加しません。
 
 ### Unity C#
 
@@ -250,7 +250,7 @@ Quadit c = QuaditTruth.False.Consensus(QuaditTruth.True);   // X（Neither）
 Quadit g = Quadit.Y.MultiplyGalois(Quadit.Y);               // Z（体 GF(4) の積）
 ```
 
-値の型は `enum Quadit { W, X, Y, Z }`（0〜3）で、同じ値の定数 `QuaditTruth.False`・`Neither`・`Both`・`True` と `QuaditElement.Fire`・`Air`・`Water`・`Form` もあります。`Quadit` の拡張メソッドとして、2×2 の論理（`Not` / `And` / `Or` / `Xor` / `Nand` / `Nor` / `Xnor` / `Implies` / `High` / `Low` / `Partner` / `Opposite`）、一列の論理（`Min` / `Max` / `ImpliesLukasiewicz` / `AndLukasiewicz` / `OrLukasiewicz` / `ImpliesGodel` / `Median`）、輪の計算（`Turn` / `TurnBack` / `Add` / `Subtract` / `Negate` / `Multiply`）、Belnap の演算（`NotBelnap` / `Conflate` / `Consensus` / `Gullibility`）、体の計算（`MultiplyGalois` / `InverseGalois` / `DivideGalois` / `Conjugate`）、`QuaternionSign`（戻り値は `int`）を用意しています。範囲外の値は `ArgumentOutOfRangeException`、`W`（0）の逆数と W での割り算は `DivideByZeroException` になります。
+値の型は `enum Quadit { W, X, Y, Z }`（0〜3）で、同じ値の定数 `QuaditTruth.False`・`Neither`・`Both`・`True` と `QuaditElement.Fire`・`Air`・`Water`・`Brick` もあります。`Quadit` の拡張メソッドとして、2×2 の論理（`Not` / `And` / `Or` / `Xor` / `Nand` / `Nor` / `Xnor` / `Implies` / `High` / `Low` / `Partner` / `Opposite`）、一列の論理（`Min` / `Max` / `ImpliesLukasiewicz` / `AndLukasiewicz` / `OrLukasiewicz` / `ImpliesGodel` / `Median`）、輪の計算（`Turn` / `TurnBack` / `Add` / `Subtract` / `Negate` / `Multiply`）、Belnap の演算（`NotBelnap` / `Conflate` / `Consensus` / `Gullibility`）、体の計算（`MultiplyGalois` / `InverseGalois` / `DivideGalois` / `Conjugate`）、`QuaternionSign`（戻り値は `int`）を用意しています。範囲外の値は `ArgumentOutOfRangeException`、`W`（0）の逆数と W での割り算は `DivideByZeroException` になります。
 
 ### C# (.NET)
 
@@ -272,7 +272,7 @@ dotnet add package Radiann.QuaditLogic --source ./artifacts
 /plugin install quadit-logic@quadit-logic
 ```
 
-値は `0`〜`3`、`W`〜`Z`、`false`・`neither`・`both`・`true`、`fire`・`air`・`water`・`form`、`火`・`風`・`水`・`形` のどれで書いてもかまいません。入れた後は `/quadit-logic:quadit-logic and(a, b)` や `/quadit-logic:quadit-logic consensus(false, true)`、`/quadit-logic:quadit-logic opposite(fire)` のように式を渡すと、結果や表を出します。式の評価には同梱の `skills/quadit-logic/scripts/quadit-eval.mjs`（Node.js 18 以上）を使います。w・x・y・z は値として読むので、変数の名前には a・b・c などを使います。
+値は `0`〜`3`、`W`〜`Z`、`false`・`neither`・`both`・`true`、`fire`・`air`・`water`・`brick`、`火`・`風`・`水`・`形` のどれで書いてもかまいません。入れた後は `/quadit-logic:quadit-logic and(a, b)` や `/quadit-logic:quadit-logic consensus(false, true)`、`/quadit-logic:quadit-logic opposite(fire)` のように式を渡すと、結果や表を出します。式の評価には同梱の `skills/quadit-logic/scripts/quadit-eval.mjs`（Node.js 18 以上）を使います。w・x・y・z は値として読むので、変数の名前には a・b・c などを使います。
 
 ## テスト
 

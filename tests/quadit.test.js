@@ -1,7 +1,7 @@
 import { deepEqual, equal, notEqual, throws } from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  W, X, Y, Z, FALSE, NEITHER, BOTH, TRUE, FORM, WATER, FIRE, AIR,
+  W, X, Y, Z, FALSE, NEITHER, BOTH, TRUE, BRICK, WATER, FIRE, AIR,
   high, low, partner, opposite, not, and, or, xor, nand, nor, xnor, implies,
   min, max, impliesLukasiewicz, andLukasiewicz, orLukasiewicz, impliesGodel, median,
   turn, turnBack, add, subtract, negate, multiply,
@@ -15,11 +15,11 @@ const table = op => states.map(a => states.map(b => op(a, b)));
 test('names', () => {
   deepEqual([W, X, Y, Z], states);
   deepEqual([FALSE, NEITHER, BOTH, TRUE], states);
-  deepEqual([FIRE, AIR, WATER, FORM], states);
+  deepEqual([FIRE, AIR, WATER, BRICK], states);
 });
 
 // 四元素（解釈の一例）。Aristotle『生成消滅論』第 2 巻: 火は熱・乾、空気は熱・湿、水は冷・湿、土は冷・乾。
-// このパッケージでは土を形（FORM）と書き、五行の土と区別する
+// このパッケージでは土を形（BRICK）と書き、五行の土と区別する
 test('four elements: the ring changes one quality per step', () => {
   const hot = [FIRE, AIR], moist = [AIR, WATER];
   const shared = (a, b) => +(hot.includes(a) === hot.includes(b)) + +(moist.includes(a) === moist.includes(b));
@@ -34,13 +34,13 @@ test('four elements: the ring changes one quality per step', () => {
     equal(hot.includes(not(a)), !hot.includes(a));
   }
   // Aristotle の挙げる巡回 火→空気→水→形→火 は turn。逆回りの 形→水→風→火 は中心から外への順
-  deepEqual([FIRE, AIR, WATER, FORM].map(turn), [AIR, WATER, FORM, FIRE]);
-  deepEqual([FORM, WATER, AIR, FIRE].map(turnBack), [WATER, AIR, FIRE, FORM]);
-  deepEqual([opposite(FIRE), opposite(AIR)], [WATER, FORM]);   // 対極: 火と水、空気と形
-  deepEqual([partner(FIRE), partner(WATER)], [AIR, FORM]);
-  deepEqual([not(FIRE), not(AIR)], [FORM, WATER]);
+  deepEqual([FIRE, AIR, WATER, BRICK].map(turn), [AIR, WATER, BRICK, FIRE]);
+  deepEqual([BRICK, WATER, AIR, FIRE].map(turnBack), [WATER, AIR, FIRE, BRICK]);
+  deepEqual([opposite(FIRE), opposite(AIR)], [WATER, BRICK]);   // 対極: 火と水、空気と形
+  deepEqual([partner(FIRE), partner(WATER)], [AIR, BRICK]);
+  deepEqual([not(FIRE), not(AIR)], [BRICK, WATER]);
   // 一列では両端が火と形、間が空気と水（外から中心への順）
-  deepEqual([min(FIRE, FORM), max(AIR, WATER)], [FIRE, WATER]);
+  deepEqual([min(FIRE, BRICK), max(AIR, WATER)], [FIRE, WATER]);
 });
 
 // 以下の表は docs/OPERATIONS.md の表と同じもの（行が a、列が b）。実装とは別に定義から作った

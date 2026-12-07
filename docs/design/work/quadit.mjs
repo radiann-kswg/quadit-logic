@@ -278,7 +278,7 @@ function elementsSvg() {
   return svg(470, 320, '四元素を 2 行 2 列に置いた図。行が熱と冷、列が乾と湿。外周の矢印が turn の巡回 火→風→水→形→火、斜めの破線が対極', s);
 }
 function elemTable() {
-  const names = ['FIRE', 'AIR', 'WATER', 'FORM'];
+  const names = ['FIRE', 'AIR', 'WATER', 'BRICK'];
   let s = `<div style="display: grid; grid-template-columns: 72px 64px 84px 100px 168px; gap: 2px; border-radius: 8px; overflow: hidden">`;
   s += ['値', '元素', '性質', 'JavaScript', 'C#'].map(t => cell(headText(t), PANEL, 36)).join('');
   for (const v of V) s += cell(chip(v, { num: true }), PANEL, 42) + cell(`<span style="font-family: ${SERIF}; font-size: 17px; font-weight: 700; color: ${C[v].fg}">${ELEM[v]}</span>`, C[v].bg, 42) + cell(`<span style="font-size: 14px">${QUAL[v]}</span>`, C[v].bg, 42) + cell(mono(names[v], 13, INK, 600), '#ffffff', 42) + cell(mono(`QuaditElement.${names[v][0]}${names[v].slice(1).toLowerCase()}`, 12, INK, 400), '#ffffff', 42);
@@ -288,7 +288,7 @@ const elements = page({
   title: '論理の外の読み方（2）四元素',
   sub: '解釈の一例。アリストテレスが挙げる元素の巡回の順に W・X・Y・Z を当てると、輪の 1 歩が性質 1 つの移り変わりになる',
   body: row(28, elementsSvg(), col(18, elemTable(),
-    card(col(8, note(`${code('turn')} は性質を 1 つずつ変える巡回 火→風→水→形→火。${code('opposite')}（2 歩先）は対極で、共通の性質が無い（火↔水、風↔形）。`), note(`${code('partner')} は熱冷を保って乾湿を、${code('not')} は乾湿を保って熱冷を入れ替える。WX（火・風）は外へ、YZ（水・形）は中心へ向かう組で、一列 W &lt; X &lt; Y &lt; Z は外から中心への順。`), note('形は、アリストテレスの四元素でいう土。五行の土と区別して形と書く。')), 498))),
+    card(col(8, note(`${code('turn')} は性質を 1 つずつ変える巡回 火→風→水→形→火。${code('opposite')}（2 歩先）は対極で、共通の性質が無い（火↔水、風↔形）。`), note(`${code('partner')} は熱冷を保って乾湿を、${code('not')} は乾湿を保って熱冷を入れ替える。WX（火・風）は外へ、YZ（水・形）は中心へ向かう組で、一列 W &lt; X &lt; Y &lt; Z は外から中心への順。`), note(`形は、アリストテレスの四元素でいう土。五行の土と区別して形と書く。定数名の ${code('BRICK')}（煉瓦）は、土を型で成形して焼き固めたもので、形・乾・土を兼ねる。`)), 498))),
   foot: '出典: アリストテレス『生成消滅論』第 2 巻（元素と性質、反対の組、両端と中間、巡回）。上の桁が熱と冷で、乾と湿は 2 つの桁が同じか違うかで決まる。並びは選び方の一つ。五行（quint-logic）とは別の体系で、対応は付けていない。占術上の意味は主張しない。',
 });
 

@@ -22,7 +22,7 @@ test('evaluates values, functions and infix operators', () => {
   equal(evaluate(parse('論理和(Neither, BOTH)')), 3);
   equal(evaluate(parse('opposite(fire)')), 2);       // 火の対極は水
   equal(evaluate(parse('turn(形)')), 0);             // 形の次は火
-  equal(evaluate(parse('相手(水) ^ 風 | form')), 3); // (形 xor 風) or 形 = 水 or 形 = 形
+  equal(evaluate(parse('相手(水) ^ 風 | brick')), 3); // (形 xor 風) or 形 = 水 or 形 = 形
   equal(evaluate(parse('notBelnap(true) + NOT(false)')), 3);
   equal(evaluate(parse('partner(opposite(w))')), 3);
   equal(evaluate(parse('multiplyGalois(y, y) - multiply(y, y)')), 3);

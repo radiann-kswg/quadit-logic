@@ -5,8 +5,9 @@ export const W = 0, X = 1, Y = 2, Z = 3;
 export const FALSE = 0, NEITHER = 1, BOTH = 2, TRUE = 3;
 // 四元素での呼び名（解釈の一例）: 火（熱・乾）・風（熱・湿）・水（冷・湿）・形（冷・乾）。
 // 形はアリストテレスの四元素でいう土。五行の土と区別して形と書く。
+// 定数名の BRICK（煉瓦）は、土を型で成形して焼き固めたもので、形・乾・土を兼ねる。
 // 上の桁が冷。隣どうし（輪の 1 歩）は性質を 1 つ共有し、向かいどうし（2 歩）は対極
-export const FIRE = 0, AIR = 1, WATER = 2, FORM = 3;
+export const FIRE = 0, AIR = 1, WATER = 2, BRICK = 3;
 
 function quadit(value) {
   if (!Number.isInteger(value) || value < 0 || value > 3) {

@@ -28,7 +28,7 @@
 - **表の正本は `docs/OPERATIONS.md`。** JavaScript（`js/quadit.js`）と C#（`unity/Runtime/QuaditLogic.cs`）は、どちらもこの表と同じ結果を返す。演算を足す・変えるときは、2 つの実装、両方のテスト、仕様書、`skills/quadit-logic/SKILL.md`、README をそろえて直す。
 - **主役は四値論理。** 文書（README・仕様書・SKILL.md・パッケージの説明文）は、値・演算・先行する四値論理との対応を先に書く。四元数の基底・四元素・四句分別・塩基などの読み方は副で、後ろの「値の読み方（解釈の一例）」の節にまとめる。読み方を足しても、この並びを崩さない。
 - **値の読み方を 1 つに決めない。** 定めているのは 0〜3 の値と演算の結果だけ。四元数の成分、Belnap の真理値、四元素、真偽の段階、Verilog の値などは「解釈の一例」と書き、「W は偽である」のように断定しない。四元素は占術上の意味を主張しない。
-- **名前は W・X・Y・Z が基本。** `FALSE`・`NEITHER`・`BOTH`・`TRUE`（C# は `QuaditTruth`）と `FIRE`・`AIR`・`WATER`・`FORM`（C# は `QuaditElement`）は同じ値の別名で、既存の名前を変えない。四元素の土は「形」（`FORM`）と書き、五行の土と同じ字で呼ばない。Verilog の x・z はこのパッケージの `X`・`Z` と別の値なので、定数名にしない。
+- **名前は W・X・Y・Z が基本。** `FALSE`・`NEITHER`・`BOTH`・`TRUE`（C# は `QuaditTruth`）と `FIRE`・`AIR`・`WATER`・`BRICK`（C# は `QuaditElement`）は同じ値の別名で、既存の名前を変えない。四元素の土は「形」（`BRICK`。煉瓦＝土を型で成形して焼き固めたもので、形・乾・土を兼ねる）と書き、五行の土と同じ字で呼ばない。Verilog の x・z はこのパッケージの `X`・`Z` と別の値なので、定数名にしない。
 - **先行する体系との対応は、確かめた範囲だけを書く。** 表が一致することをテストで確かめ、出典を `docs/OPERATIONS.md`「参考」に書く。一次資料で確かめていないものは、そう書く。確かめられないものは入れない。
 - **依存ライブラリを足さない。** JavaScript は標準の機能だけ、C# は .NET Standard 2.0 と C# 5 の構文だけで書く（Windows PowerShell 5.1 の `Add-Type` でテストするため）。
 - 兄弟パッケージ [trit-logic](https://github.com/radiann-kswg/trit-logic)（三値）・[quint-logic](https://github.com/radiann-kswg/quint-logic)（五値）と、ディレクトリ構成・名前空間 `Radiann.Logic`・ライセンス・版の付け方をそろえる。兄弟の `and`・`or` は一列の小・大だが、このパッケージでは桁ごとの演算で、一列のものは `min`・`max`。この違いは README と仕様書に書いてある。
