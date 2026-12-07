@@ -26,8 +26,9 @@
 ## 共通方針
 
 - **表の正本は `docs/OPERATIONS.md`。** JavaScript（`js/quadit.js`）と C#（`unity/Runtime/QuaditLogic.cs`）は、どちらもこの表と同じ結果を返す。演算を足す・変えるときは、2 つの実装、両方のテスト、仕様書、`skills/quadit-logic/SKILL.md`、README をそろえて直す。
-- **値の読み方を 1 つに決めない。** 定めているのは 0〜3 の値と演算の結果だけ。四元数の成分、Belnap の真理値、真偽の段階、Verilog の値などは「解釈の一例」と書き、「W は偽である」のように断定しない。
-- **名前は W・X・Y・Z が基本。** `FALSE`・`NEITHER`・`BOTH`・`TRUE`（C# は `QuaditTruth`）は同じ値の別名で、既存の名前を変えない。Verilog の x・z はこのパッケージの `X`・`Z` と別の値なので、定数名にしない。
+- **主役は四値論理。** 文書（README・仕様書・SKILL.md・パッケージの説明文）は、値・演算・先行する四値論理との対応を先に書く。四元数の基底・四元素・四句分別・塩基などの読み方は副で、後ろの「値の読み方（解釈の一例）」の節にまとめる。読み方を足しても、この並びを崩さない。
+- **値の読み方を 1 つに決めない。** 定めているのは 0〜3 の値と演算の結果だけ。四元数の成分、Belnap の真理値、四元素、真偽の段階、Verilog の値などは「解釈の一例」と書き、「W は偽である」のように断定しない。四元素は占術上の意味を主張しない。
+- **名前は W・X・Y・Z が基本。** `FALSE`・`NEITHER`・`BOTH`・`TRUE`（C# は `QuaditTruth`）と `EARTH`・`WATER`・`FIRE`・`AIR`（C# は `QuaditElement`）は同じ値の別名で、既存の名前を変えない。Verilog の x・z はこのパッケージの `X`・`Z` と別の値なので、定数名にしない。
 - **先行する体系との対応は、確かめた範囲だけを書く。** 表が一致することをテストで確かめ、出典を `docs/OPERATIONS.md`「参考」に書く。一次資料で確かめていないものは、そう書く。確かめられないものは入れない。
 - **依存ライブラリを足さない。** JavaScript は標準の機能だけ、C# は .NET Standard 2.0 と C# 5 の構文だけで書く（Windows PowerShell 5.1 の `Add-Type` でテストするため）。
 - 兄弟パッケージ [trit-logic](https://github.com/radiann-kswg/trit-logic)（三値）・[quint-logic](https://github.com/radiann-kswg/quint-logic)（五値）と、ディレクトリ構成・名前空間 `Radiann.Logic`・ライセンス・版の付け方をそろえる。兄弟の `and`・`or` は一列の小・大だが、このパッケージでは桁ごとの演算で、一列のものは `min`・`max`。この違いは README と仕様書に書いてある。
@@ -46,9 +47,10 @@ powershell -NoProfile -File tests/Test-QuaditLogic.ps1
 
 ## 仕様書と図
 
-- `docs/OPERATIONS.md` の表のマスは、実装の実行結果から作る。手で計算して書かない。`node skills/quadit-logic/scripts/quadit-eval.mjs "and(a, b)"` のように式評価スクリプトへ渡すと、同じ表が出る。
-- README の図は Claude Design で作図し、`docs/design/images/` に PNG で書き出す。図の一覧・対応する正本・色と線の約束は `docs/design/images/README.md`。図が正本と食い違ったら正本を正とし、図を直す。PNG を画像編集で直さない。
-- 作図の作業ファイルは `docs/design/work/` に置き、Git には入れない。
+- `docs/OPERATIONS.md` は `node docs/design/work/operations.mjs` で組み立てる。表のマスは実装の実行結果から作り、手で計算して書かない。文を直すときは `operations.mjs` を直して組み立て直す（`docs/OPERATIONS.md` を直接直すと、次の組み立てで消える）。`node skills/quadit-logic/scripts/quadit-eval.mjs "and(a, b)"` のように式評価スクリプトへ渡すと、同じ表が出る。
+- README の図は `node docs/design/work/build.mjs quadit` で書き出す。図の定義は `docs/design/work/quadit.mjs` にあり、図に書く文は `assert` で確かめる。PNG は `docs/design/images/` に入る。図の一覧・対応する正本・直し方・色と線の約束は `docs/design/images/README.md`。図が正本と食い違ったら正本を正とし、図を直す。PNG を画像編集で直さない。
+- 同じ図を Claude Design のキャンバス「リポジトリ README 図解」の頁「quadit-logic」にも置く。図を直したら、キャンバスのアートボード（`project/Quadit*.dc.html`）も送り直す。手順は `docs/design/images/README.md`「図の直し方」。
+- 作図スクリプト（`docs/design/work/*.mjs`）は Git に入れる。生成物の `docs/design/work/canvas/` と `docs/design/work/out/` は入れない。
 
 ## 版と公開
 
