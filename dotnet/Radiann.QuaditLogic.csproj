@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyName>Radiann.QuaditLogic</AssemblyName>
+    <RootNamespace>Radiann.Logic</RootNamespace>
+    <!-- The only source file is shared with the Unity package. -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+
+    <PackageId>Radiann.QuaditLogic</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>radiann-kswg</Authors>
+    <Description>Four-valued logic over W, X, Y, Z as two bits: Boolean 2x2, Belnap&apos;s FOUR, the chain, arithmetic mod 4, the field GF(4) and the quaternion axes.</Description>
+    <PackageTags>four-valued-logic;quaternary;quadit;belnap;gf4;quaternion</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/radiann-kswg/quadit-logic</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/radiann-kswg/quadit-logic.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../unity/Runtime/QuaditLogic.cs" Link="QuaditLogic.cs" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+</Project>
