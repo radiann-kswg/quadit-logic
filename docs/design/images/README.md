@@ -15,7 +15,7 @@
 | 5 | `arithmetic.png` | QuaditArithmetic | 輪の和 `add` と体の和 `xor`、輪の積 `multiply` と体の積 `multiplyGalois`、体の商 `divideGalois` の表 | `README.md`「輪と体の計算」、`docs/OPERATIONS.md`「輪の演算」「体 GF(4)」 |
 | 6 | `only_four.png` | QuaditOnlyFour | 4 つの値だからこそ成り立つこと。3 通りの組分けとその四半回転、3 つの否定、演算の組から作れる 1 入力の関数の数 | `README.md`「4 つの値だからこそ」、`docs/OPERATIONS.md`「4 つの値だからこそ」 |
 | 7 | `quaternion.png` | QuaditQuaternion | 読み方の一例。値を四元数の基底 1・i・j・k と読んだときの、積の軸 `xor` と符号 `quaternionSign` の表、i・j・k を掛けたときの入れ替え | `README.md`「四元数の基底」、`docs/OPERATIONS.md`「四元数の基底」 |
-| 8 | `elements.png` | QuaditElements | 読み方の一例。熱と冷を上の桁、湿と乾を下の桁に当てた四元素（土・水・火・風）の配置と、名前の定数の表 | `README.md`「四元素」、`docs/OPERATIONS.md`「四元素」 |
+| 8 | `elements.png` | QuaditElements | 読み方の一例。行を熱と冷、列を乾と湿にした四元素（火・風・水・形）の配置、`turn` の巡回と対極、名前の定数の表 | `README.md`「四元素」、`docs/OPERATIONS.md`「四元素」 |
 
 書き出し: 2026-12-07。v0.1.0 に対応。
 
@@ -44,7 +44,8 @@ node docs/design/work/build.mjs quadit QuaditBelnap # 1 枚だけ
 - 2 入力の表は行が a、列が b です。マスの色と文字は結果の値です。
 - 太い輪郭のマスは、その図で比べている 2 つの表の結果が違うところです。「—」は値が無いマス（0 での割り算）です。
 - 灰色のマスは、4 つの値のどれでもない結果（`quaternionSign` の −1）です。
-- 実線の矢印は演算が値を写す向き、破線の矢印は対極（`not` で入れ替わる組）です。
+- 実線の矢印は演算が値を写す向き、破線の矢印は斜めに入れ替わる組です（図 1 は `not` の組、図 8 は対極になる `opposite` の組）。
 - Belnap・四元数・四元素などの名前は読み方の一例で、図の題か副題に「解釈の一例」と書いています。四元素の図は占術上の意味を主張しません。
+- 図 8 は値を 2 つの桁の配置（左上 W、右上 X、左下 Y、右下 Z）ではなく、行を熱と冷、列を乾と湿にして置いています（W から時計回りに X・Y・Z）。四元素の土は「形」と書きます。五行の土と区別するためです。
 - 文字は図の幅 1128 px に対して 13 px 以上です。
 - 書体は見出しが明朝（Noto Serif JP）、本文がゴシック（BIZ UDP ゴシック）、コードが等幅です。

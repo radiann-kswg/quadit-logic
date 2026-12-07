@@ -4,7 +4,7 @@
 
 JavaScript、Unity C#、.NET C# で使えます。三値論理の [trit-logic](https://github.com/radiann-kswg/trit-logic)、五値論理の [quint-logic](https://github.com/radiann-kswg/quint-logic) の兄弟パッケージです。
 
-4 つの値を 2 桁の二進数（W 00・X 01・Y 10・Z 11）で読み、NOT・AND・OR・XOR・NAND・NOR・含意を桁ごとの二値論理として持ちます。同じ値の上で、Belnap の四値論理、Łukasiewicz・Gödel の四値版、4 で割った余りの計算、体 GF(4) の四則も計算でき、先行する四値論理（Belnap）の真理値の名前でも書けます。四元数の基底や四元素（土・水・火・風）の名前でも読めますが、それらは値の読み方の一例で、後ろの節「値の読み方（解釈の一例）」にまとめています。
+4 つの値を 2 桁の二進数（W 00・X 01・Y 10・Z 11）で読み、NOT・AND・OR・XOR・NAND・NOR・含意を桁ごとの二値論理として持ちます。同じ値の上で、Belnap の四値論理、Łukasiewicz・Gödel の四値版、4 で割った余りの計算、体 GF(4) の四則も計算でき、先行する四値論理（Belnap）の真理値の名前でも書けます。四元数の基底や四元素（火・風・水・形）の名前でも読めますが、それらは値の読み方の一例で、後ろの節「値の読み方（解釈の一例）」にまとめています。
 
 ## 4 つの値
 
@@ -138,10 +138,10 @@ turn(Z);              // 0 (W): 1 を足す
 
 | 値 | 四元数の基底 | 四元素（性質） | 四句分別 | DNA の塩基 |
 | --- | --- | --- | --- | --- |
-| 0 W | 1 | 土 `EARTH`（冷・乾） | 無 | A |
-| 1 X | i | 水 `WATER`（冷・湿） | 非有非無 | C |
-| 2 Y | j | 火 `FIRE`（熱・乾） | 亦有亦無 | G |
-| 3 Z | k | 風 `AIR`（熱・湿） | 有 | T |
+| 0 W | 1 | 火 `FIRE`（熱・乾） | 無 | A |
+| 1 X | i | 風 `AIR`（熱・湿） | 非有非無 | C |
+| 2 Y | j | 水 `WATER`（冷・湿） | 亦有亦無 | G |
+| 3 Z | k | 形 `FORM`（冷・乾） | 有 | T |
 
 ### 四元数の基底
 
@@ -162,24 +162,27 @@ quaternionSign(Y, X); // -1: ji = −k
 
 ### 四元素
 
-アリストテレスは『生成消滅論』第 2 巻で、火・空気・水・土を、熱と冷、乾と湿の 2 組の性質の組み合わせとして説明しています。上の桁を熱（1）と冷（0）、下の桁を湿（1）と乾（0）にすると、W が土、X が水、Y が火、Z が風（空気）です。
+アリストテレスは『生成消滅論』第 2 巻で、火・空気・水・土を、熱と冷、乾と湿の 2 組の性質の組み合わせとして説明し、性質を 1 つだけ変えて元素が移り変わる巡回（火→空気→水→土→火）を挙げています。この順に W・X・Y・Z を当てると、W が火、X が風（空気）、Y が水、Z が形です。
 
-![図8　解釈の一例。熱と冷を上の桁、湿と乾を下の桁に当てた四元素の配置と、名前の定数の表](docs/design/images/elements.png)
+「形」は、アリストテレスの四元素でいう土のことです。五行の土（quint-logic で真ん中に置く値）とは別のものなので、このパッケージでは「形」と書き、定数の名前も `FORM` にしています。
+
+![図8　解釈の一例。行を熱と冷、列を乾と湿にした四元素の配置、turn の巡回と対極、名前の定数の表](docs/design/images/elements.png)
 
 ```js
-import { EARTH, WATER, FIRE, AIR, not, partner, opposite, high, low } from '@radiann-kswg/quadit-logic';
-high(FIRE);      // 1: 熱
-low(FIRE);       // 0: 乾
-partner(EARTH);  // 1 (WATER): 乾と湿を入れ替える
-opposite(EARTH); // 2 (FIRE): 冷と熱を入れ替える
-not(FIRE);       // 1 (WATER): 両方を入れ替えた対極
+import { FIRE, AIR, WATER, FORM, turn, opposite, partner, not, high } from '@radiann-kswg/quadit-logic';
+turn(FIRE);     // 1 (AIR): 火→風→水→形→火 と巡る。1 歩で性質が 1 つ変わる
+turn(FORM);     // 0 (FIRE)
+opposite(FIRE); // 2 (WATER): 2 歩先は対極
+high(WATER);    // 1: 上の桁は熱（0）と冷（1）
+partner(FIRE);  // 1 (AIR): 熱冷を保って、乾と湿を入れ替える
+not(FIRE);      // 3 (FORM): 乾湿を保って、熱と冷を入れ替える
 ```
 
-- `not` は共通の性質が無い組（火と水、風と土）を返します。アリストテレスが「反対のもの」とする組です。
-- WX の組（土・水）は中心へ向かう元素、YZ の組（火・風）は外へ向かう元素にあたります。
-- 性質を 1 つずつ変える巡回（火→風→水→土→火）は `conjugate(turnBack(conjugate(x)))` で、2 歩で対極になります。
-- 熱と湿のどちらを上の桁にするか、1 と 0 のどちらに当てるかは、ほかの選び方もあります。五行（quint-logic の木・火・土・金・水）とは別の体系で、対応は付けていません。占術上の意味は主張しません。
-- C# では `QuaditElement.Earth`・`Water`・`Fire`・`Air` という定数です。
+- `opposite` は共通の性質が無い組（火と水、風と形）を返します。アリストテレスが「反対のもの」とする組です。
+- WX の組（火・風）は外へ向かう元素、YZ の組（水・形）は中心へ向かう元素にあたります。一列 W < X < Y < Z は外から中心への順で、両端が火と形です。
+- 乾と湿は 1 つの桁にはなりません。2 つの桁が同じ値（W・Z）が乾、違う値（X・Y）が湿です。
+- この並びは選び方の一つです。五行（quint-logic の木・火・土・金・水）とは別の体系で、対応は付けていません。占術上の意味は主張しません。
+- C# では `QuaditElement.Fire`・`Air`・`Water`・`Form` という定数です。
 
 四句分別（有・無・亦有亦無・非有非無）と DNA の塩基の読み方は、[docs/OPERATIONS.md](docs/OPERATIONS.md)「値の読み方（解釈の一例）」にあります。
 
@@ -228,7 +231,7 @@ consensus(TRUE, NEITHER); // 1 (NEITHER)
 add(Y, 3);                // 1 (X): 2 + 3 = 5 → 1
 ```
 
-値は整数 `0`〜`3` で、`W`・`X`・`Y`・`Z`、`FALSE`・`NEITHER`・`BOTH`・`TRUE`、`EARTH`・`WATER`・`FIRE`・`AIR` はその定数です（どれも 0〜3 の順）。それ以外の値は `RangeError` になります。`inverseGalois(0)` と `divideGalois(a, 0)` も `RangeError` です。独自の型は追加しません。
+値は整数 `0`〜`3` で、`W`・`X`・`Y`・`Z`、`FALSE`・`NEITHER`・`BOTH`・`TRUE`、`FIRE`・`AIR`・`WATER`・`FORM` はその定数です（どれも 0〜3 の順）。それ以外の値は `RangeError` になります。`inverseGalois(0)` と `divideGalois(a, 0)` も `RangeError` です。独自の型は追加しません。
 
 ### Unity C#
 
@@ -247,7 +250,7 @@ Quadit c = QuaditTruth.False.Consensus(QuaditTruth.True);   // X（Neither）
 Quadit g = Quadit.Y.MultiplyGalois(Quadit.Y);               // Z（体 GF(4) の積）
 ```
 
-値の型は `enum Quadit { W, X, Y, Z }`（0〜3）で、同じ値の定数 `QuaditTruth.False`・`Neither`・`Both`・`True` と `QuaditElement.Earth`・`Water`・`Fire`・`Air` もあります。`Quadit` の拡張メソッドとして、2×2 の論理（`Not` / `And` / `Or` / `Xor` / `Nand` / `Nor` / `Xnor` / `Implies` / `High` / `Low` / `Partner` / `Opposite`）、一列の論理（`Min` / `Max` / `ImpliesLukasiewicz` / `AndLukasiewicz` / `OrLukasiewicz` / `ImpliesGodel` / `Median`）、輪の計算（`Turn` / `TurnBack` / `Add` / `Subtract` / `Negate` / `Multiply`）、Belnap の演算（`NotBelnap` / `Conflate` / `Consensus` / `Gullibility`）、体の計算（`MultiplyGalois` / `InverseGalois` / `DivideGalois` / `Conjugate`）、`QuaternionSign`（戻り値は `int`）を用意しています。範囲外の値は `ArgumentOutOfRangeException`、`W`（0）の逆数と W での割り算は `DivideByZeroException` になります。
+値の型は `enum Quadit { W, X, Y, Z }`（0〜3）で、同じ値の定数 `QuaditTruth.False`・`Neither`・`Both`・`True` と `QuaditElement.Fire`・`Air`・`Water`・`Form` もあります。`Quadit` の拡張メソッドとして、2×2 の論理（`Not` / `And` / `Or` / `Xor` / `Nand` / `Nor` / `Xnor` / `Implies` / `High` / `Low` / `Partner` / `Opposite`）、一列の論理（`Min` / `Max` / `ImpliesLukasiewicz` / `AndLukasiewicz` / `OrLukasiewicz` / `ImpliesGodel` / `Median`）、輪の計算（`Turn` / `TurnBack` / `Add` / `Subtract` / `Negate` / `Multiply`）、Belnap の演算（`NotBelnap` / `Conflate` / `Consensus` / `Gullibility`）、体の計算（`MultiplyGalois` / `InverseGalois` / `DivideGalois` / `Conjugate`）、`QuaternionSign`（戻り値は `int`）を用意しています。範囲外の値は `ArgumentOutOfRangeException`、`W`（0）の逆数と W での割り算は `DivideByZeroException` になります。
 
 ### C# (.NET)
 
@@ -269,7 +272,7 @@ dotnet add package Radiann.QuaditLogic --source ./artifacts
 /plugin install quadit-logic@quadit-logic
 ```
 
-値は `0`〜`3`、`W`〜`Z`、`false`・`neither`・`both`・`true`、`earth`・`water`・`fire`・`air`、`土`・`水`・`火`・`風` のどれで書いてもかまいません。入れた後は `/quadit-logic:quadit-logic and(a, b)` や `/quadit-logic:quadit-logic consensus(false, true)`、`/quadit-logic:quadit-logic not(fire)` のように式を渡すと、結果や表を出します。式の評価には同梱の `skills/quadit-logic/scripts/quadit-eval.mjs`（Node.js 18 以上）を使います。w・x・y・z は値として読むので、変数の名前には a・b・c などを使います。
+値は `0`〜`3`、`W`〜`Z`、`false`・`neither`・`both`・`true`、`fire`・`air`・`water`・`form`、`火`・`風`・`水`・`形` のどれで書いてもかまいません。入れた後は `/quadit-logic:quadit-logic and(a, b)` や `/quadit-logic:quadit-logic consensus(false, true)`、`/quadit-logic:quadit-logic opposite(fire)` のように式を渡すと、結果や表を出します。式の評価には同梱の `skills/quadit-logic/scripts/quadit-eval.mjs`（Node.js 18 以上）を使います。w・x・y・z は値として読むので、変数の名前には a・b・c などを使います。
 
 ## テスト
 

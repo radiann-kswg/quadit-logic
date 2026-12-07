@@ -249,28 +249,36 @@ const quaternion = page({
 });
 
 // ---- 図 四元素 ----
-const ELEM = ['土', '水', '火', '風'], QUAL = ['冷・乾', '冷・湿', '熱・乾', '熱・湿'];
-const elemOut = x => Q.conjugate(Q.turn(Q.conjugate(x))), elemArist = x => Q.conjugate(Q.turnBack(Q.conjugate(x)));
-assert.deepEqual([Y, Z, X, W].map(elemArist), [Z, X, W, Y]); // 火→風→水→土→火
-for (const a of V) { const d = Q.xor(a, elemArist(a)); assert.ok(d === X || d === Y); assert.equal(elemArist(elemArist(a)), Q.not(a)); }
+// 形はアリストテレスの四元素でいう土。五行の土と区別して形と書く
+const ELEM = ['火', '風', '水', '形'], QUAL = ['熱・乾', '熱・湿', '冷・湿', '冷・乾'];
+const HOT = [W, X], MOIST = [X, Y];
+const sharedQ = (a, b) => +(HOT.includes(a) === HOT.includes(b)) + +(MOIST.includes(a) === MOIST.includes(b));
+for (const a of V) {
+  assert.equal(Q.high(a), +!HOT.includes(a));                     // 上の桁が冷
+  assert.equal(Q.xor(Q.high(a), Q.low(a)), +MOIST.includes(a));   // 2 つの桁が違えば湿
+  assert.equal(sharedQ(a, Q.turn(a)), 1);                         // 輪の 1 歩は性質を 1 つだけ変える
+  assert.equal(sharedQ(a, Q.opposite(a)), 0);                     // 2 歩先は対極
+}
 function elementsSvg() {
-  const P = square(170, 96, 190, 150), r = 28;
+  // 行が熱と冷、列が乾と湿。W から時計回りに輪の順（左上 W、右上 X、右下 Y、左下 Z）
+  const [tl, tr, bl, br] = square(170, 96, 190, 150), P = [tl, tr, br, bl], r = 28;
   let s = `<rect x="104" y="52" width="322" height="88" rx="44" fill="${PANEL}"></rect><rect x="104" y="202" width="322" height="88" rx="44" fill="${PANEL}"></rect>`;
-  s += label('冷', 84, 101, { anchor: 'end', fs: 16, color: INK, weight: 600 }) + label('上の桁 0', 84, 120, { anchor: 'end' });
-  s += label('熱', 84, 251, { anchor: 'end', fs: 16, color: INK, weight: 600 }) + label('上の桁 1', 84, 270, { anchor: 'end' });
-  s += label('乾（下の桁 0）', 170, 34, { fs: 14, color: INK }) + label('湿（下の桁 1）', 360, 34, { fs: 14, color: INK });
-  s += swap(P[W], P[Z], r, { dash: true, color: '#7d858d' }) + swap(P[X], P[Y], r, { dash: true, color: '#7d858d' });
-  for (const v of [Y, Z, X, W]) s += link(P[v], P[elemArist(v)], r + 4);
+  s += label('熱', 84, 101, { anchor: 'end', fs: 16, color: INK, weight: 600 }) + label('上の桁 0', 84, 120, { anchor: 'end' });
+  s += label('冷', 84, 251, { anchor: 'end', fs: 16, color: INK, weight: 600 }) + label('上の桁 1', 84, 270, { anchor: 'end' });
+  s += label('乾（2 つの桁が同じ）', 170, 34, { fs: 14, color: INK }) + label('湿（2 つの桁が違う）', 360, 34, { fs: 14, color: INK });
+  s += swap(P[W], P[Y], r, { dash: true, color: '#7d858d' }) + swap(P[X], P[Z], r, { dash: true, color: '#7d858d' });
+  for (const v of V) s += link(P[v], P[Q.turn(v)], r + 4);
+  s += label('turn', 265, 86, { mono: true });
   s += `<rect x="241" y="158" width="48" height="26" rx="6" fill="#ffffff"></rect>` + label('対極', 265, 176, { color: INK, weight: 600 });
   for (const v of V) {
     s += node(v, ...P[v], r);
-    const [x, y] = P[v], right = v & 1;
+    const [x, y] = P[v], right = v === X || v === Y;
     s += label(ELEM[v], x + (right ? 40 : -40), y - 4, { anchor: right ? 'start' : 'end', fs: 20, color: C[v].fg, weight: 700 }) + label(QUAL[v], x + (right ? 40 : -40), y + 16, { anchor: right ? 'start' : 'end', fs: 12 });
   }
-  return svg(470, 320, '四元素を 2 行 2 列に置いた図。行が冷と熱、列が乾と湿。外周の矢印が 火→風→水→土→火 の巡回、斜めの破線が対極', s);
+  return svg(470, 320, '四元素を 2 行 2 列に置いた図。行が熱と冷、列が乾と湿。外周の矢印が turn の巡回 火→風→水→形→火、斜めの破線が対極', s);
 }
 function elemTable() {
-  const names = ['EARTH', 'WATER', 'FIRE', 'AIR'];
+  const names = ['FIRE', 'AIR', 'WATER', 'FORM'];
   let s = `<div style="display: grid; grid-template-columns: 72px 64px 84px 100px 168px; gap: 2px; border-radius: 8px; overflow: hidden">`;
   s += ['値', '元素', '性質', 'JavaScript', 'C#'].map(t => cell(headText(t), PANEL, 36)).join('');
   for (const v of V) s += cell(chip(v, { num: true }), PANEL, 42) + cell(`<span style="font-family: ${SERIF}; font-size: 17px; font-weight: 700; color: ${C[v].fg}">${ELEM[v]}</span>`, C[v].bg, 42) + cell(`<span style="font-size: 14px">${QUAL[v]}</span>`, C[v].bg, 42) + cell(mono(names[v], 13, INK, 600), '#ffffff', 42) + cell(mono(`QuaditElement.${names[v][0]}${names[v].slice(1).toLowerCase()}`, 12, INK, 400), '#ffffff', 42);
@@ -278,10 +286,10 @@ function elemTable() {
 }
 const elements = page({
   title: '論理の外の読み方（2）四元素',
-  sub: '解釈の一例。アリストテレスの 2 組の性質（熱と冷、湿と乾）を 2 つの桁に当てると、4 つの元素が 4 つの値に並ぶ',
+  sub: '解釈の一例。アリストテレスが挙げる元素の巡回の順に W・X・Y・Z を当てると、輪の 1 歩が性質 1 つの移り変わりになる',
   body: row(28, elementsSvg(), col(18, elemTable(),
-    card(col(8, note(`${code('partner')} は乾と湿、${code('opposite')} は冷と熱を入れ替え、${code('not')} は対極（火↔水、風↔土。共通の性質が無い組）を返す。WX（土・水）は中心へ、YZ（火・風）は外へ向かう組。`), note(`性質を 1 つずつ変える巡回 火→風→水→土→火 は ${code('conjugate(turnBack(conjugate(x)))')} で、2 歩で対極になる。`)), 498))),
-  foot: '出典: アリストテレス『生成消滅論』第 2 巻（元素と性質、反対の組、巡回）。熱と湿のどちらを上の桁にするかは選び方の一つ。五行（quint-logic）とは別の体系で、対応は付けていない。占術上の意味は主張しない。',
+    card(col(8, note(`${code('turn')} は性質を 1 つずつ変える巡回 火→風→水→形→火。${code('opposite')}（2 歩先）は対極で、共通の性質が無い（火↔水、風↔形）。`), note(`${code('partner')} は熱冷を保って乾湿を、${code('not')} は乾湿を保って熱冷を入れ替える。WX（火・風）は外へ、YZ（水・形）は中心へ向かう組で、一列 W &lt; X &lt; Y &lt; Z は外から中心への順。`), note('形は、アリストテレスの四元素でいう土。五行の土と区別して形と書く。')), 498))),
+  foot: '出典: アリストテレス『生成消滅論』第 2 巻（元素と性質、反対の組、両端と中間、巡回）。上の桁が熱と冷で、乾と湿は 2 つの桁が同じか違うかで決まる。並びは選び方の一つ。五行（quint-logic）とは別の体系で、対応は付けていない。占術上の意味は主張しない。',
 });
 
 // ---- 図7 4 つの値だからこそ ----

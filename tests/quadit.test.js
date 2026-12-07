@@ -1,7 +1,7 @@
 import { deepEqual, equal, notEqual, throws } from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  W, X, Y, Z, FALSE, NEITHER, BOTH, TRUE, EARTH, WATER, FIRE, AIR,
+  W, X, Y, Z, FALSE, NEITHER, BOTH, TRUE, FORM, WATER, FIRE, AIR,
   high, low, partner, opposite, not, and, or, xor, nand, nor, xnor, implies,
   min, max, impliesLukasiewicz, andLukasiewicz, orLukasiewicz, impliesGodel, median,
   turn, turnBack, add, subtract, negate, multiply,
@@ -15,28 +15,32 @@ const table = op => states.map(a => states.map(b => op(a, b)));
 test('names', () => {
   deepEqual([W, X, Y, Z], states);
   deepEqual([FALSE, NEITHER, BOTH, TRUE], states);
-  deepEqual([EARTH, WATER, FIRE, AIR], states);
+  deepEqual([FIRE, AIR, WATER, FORM], states);
 });
 
-// 四元素（解釈の一例）。Aristotle『生成消滅論』第 2 巻: 火は熱・乾、空気は熱・湿、水は冷・湿、土は冷・乾
-test('four elements: the high bit is hot, the low bit is moist', () => {
-  const hot = [FIRE, AIR], moist = [WATER, AIR];
+// 四元素（解釈の一例）。Aristotle『生成消滅論』第 2 巻: 火は熱・乾、空気は熱・湿、水は冷・湿、土は冷・乾。
+// このパッケージでは土を形（FORM）と書き、五行の土と区別する
+test('four elements: the ring changes one quality per step', () => {
+  const hot = [FIRE, AIR], moist = [AIR, WATER];
+  const shared = (a, b) => +(hot.includes(a) === hot.includes(b)) + +(moist.includes(a) === moist.includes(b));
   for (const a of states) {
-    equal(high(a), +hot.includes(a));
-    equal(low(a), +moist.includes(a));
+    equal(high(a), +!hot.includes(a));                 // 上の桁が冷
+    equal(xor(high(a), low(a)), +moist.includes(a));   // 2 つの桁が違えば湿、同じなら乾
+    equal(shared(a, turn(a)), 1);                      // 輪の 1 歩は性質を 1 つだけ変える
+    equal(shared(a, opposite(a)), 0);                  // 2 歩先は対極（共通の性質が無い）
+    equal(hot.includes(partner(a)), hot.includes(a));  // partner は熱冷を保ち、乾湿を入れ替える
+    equal(moist.includes(partner(a)), !moist.includes(a));
+    equal(moist.includes(not(a)), moist.includes(a));  // not は乾湿を保ち、熱冷を入れ替える
+    equal(hot.includes(not(a)), !hot.includes(a));
   }
-  deepEqual([partner(EARTH), partner(FIRE)], [WATER, AIR]);     // 乾と湿を入れ替える
-  deepEqual([opposite(EARTH), opposite(WATER)], [FIRE, AIR]);   // 冷と熱を入れ替える
-  deepEqual([not(FIRE), not(AIR)], [WATER, EARTH]);             // 対極（共通の性質が無い）: 火と水、空気と土
-  // 性質を 1 つずつ変える巡回。土→水→風→火は中心から外への順で、逆回りが Aristotle の挙げる 火→空気→水→土→火
-  const outward = x => conjugate(turn(conjugate(x)));
-  deepEqual([EARTH, WATER, AIR, FIRE].map(outward), [WATER, AIR, FIRE, EARTH]);
-  const aristotle = x => conjugate(turnBack(conjugate(x)));
-  deepEqual([FIRE, AIR, WATER, EARTH].map(aristotle), [AIR, WATER, EARTH, FIRE]);
-  for (const a of states) {
-    equal(xor(a, outward(a)) === X || xor(a, outward(a)) === Y, true); // 1 歩で変わる桁は 1 つ
-    equal(outward(outward(a)), not(a));                               // 2 歩で対極
-  }
+  // Aristotle の挙げる巡回 火→空気→水→形→火 は turn。逆回りの 形→水→風→火 は中心から外への順
+  deepEqual([FIRE, AIR, WATER, FORM].map(turn), [AIR, WATER, FORM, FIRE]);
+  deepEqual([FORM, WATER, AIR, FIRE].map(turnBack), [WATER, AIR, FIRE, FORM]);
+  deepEqual([opposite(FIRE), opposite(AIR)], [WATER, FORM]);   // 対極: 火と水、空気と形
+  deepEqual([partner(FIRE), partner(WATER)], [AIR, FORM]);
+  deepEqual([not(FIRE), not(AIR)], [FORM, WATER]);
+  // 一列では両端が火と形、間が空気と水（外から中心への順）
+  deepEqual([min(FIRE, FORM), max(AIR, WATER)], [FIRE, WATER]);
 });
 
 // 以下の表は docs/OPERATIONS.md の表と同じもの（行が a、列が b）。実装とは別に定義から作った

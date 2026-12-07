@@ -26,15 +26,17 @@ namespace Radiann.Logic
 
     /// <summary>
     /// Names of the four classical elements for the same four values, as one example reading:
-    /// earth (cold, dry), water (cold, moist), fire (hot, dry), air (hot, moist).
-    /// The high bit is hot and the low bit is moist.
+    /// fire (hot, dry), air (hot, moist), water (cold, moist), form (cold, dry).
+    /// Form is the classical element earth, named apart from the earth of the five phases.
+    /// The high bit is cold. Neighbours on the ring (one Turn) share one quality,
+    /// and the value two steps away (Opposite) is the contrary element.
     /// </summary>
     public static class QuaditElement
     {
-        public const Quadit Earth = Quadit.W;
-        public const Quadit Water = Quadit.X;
-        public const Quadit Fire = Quadit.Y;
-        public const Quadit Air = Quadit.Z;
+        public const Quadit Fire = Quadit.W;
+        public const Quadit Air = Quadit.X;
+        public const Quadit Water = Quadit.Y;
+        public const Quadit Form = Quadit.Z;
     }
 
     public static class QuaditLogic

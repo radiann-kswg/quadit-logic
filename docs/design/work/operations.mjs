@@ -37,7 +37,7 @@ quadit-logic が持つすべての演算の表です。値は 0〜3 の 4 つ（
 | 2 | \`Y\` | 10 | 1 | 0 | \`BOTH\` |
 | 3 | \`Z\` | 11 | 1 | 1 | \`TRUE\` |
 
-別名は同じ値の別の呼び名です。JavaScript では定数 \`FALSE\`・\`NEITHER\`・\`BOTH\`・\`TRUE\`、C# では \`QuaditTruth.False\`・\`Neither\`・\`Both\`・\`True\` です。割り当ての理由は「Belnap の四値論理」の節にあります。四元素の名前（\`EARTH\`・\`WATER\`・\`FIRE\`・\`AIR\`）も別名として使えます。こちらは論理の外の読み方で、「値の読み方（解釈の一例）」の節にあります。
+別名は同じ値の別の呼び名です。JavaScript では定数 \`FALSE\`・\`NEITHER\`・\`BOTH\`・\`TRUE\`、C# では \`QuaditTruth.False\`・\`Neither\`・\`Both\`・\`True\` です。割り当ての理由は「Belnap の四値論理」の節にあります。四元素の名前（\`FIRE\`・\`AIR\`・\`WATER\`・\`FORM\`）も別名として使えます。こちらは論理の外の読み方で、「値の読み方（解釈の一例）」の節にあります。
 
 ## 5 つの見方
 
@@ -233,10 +233,10 @@ Verilog（IEEE 1364）は、信号の値として 0・1・x・z の 4 つを使�
 
 | 値 | 2 桁 | Belnap | 四元数の基底 | 四元素（性質） | 四句分別 | 塩基 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0 W | 00 | 偽 | 1 | 土（冷・乾） | 無 | A |
-| 1 X | 01 | どちらでもない | i | 水（冷・湿） | 非有非無 | C |
-| 2 Y | 10 | 両方 | j | 火（熱・乾） | 亦有亦無 | G |
-| 3 Z | 11 | 真 | k | 風・空気（熱・湿） | 有 | T |
+| 0 W | 00 | 偽 | 1 | 火（熱・乾） | 無 | A |
+| 1 X | 01 | どちらでもない | i | 風・空気（熱・湿） | 非有非無 | C |
+| 2 Y | 10 | 両方 | j | 水（冷・湿） | 亦有亦無 | G |
+| 3 Z | 11 | 真 | k | 形（冷・乾） | 有 | T |
 
 ### 四元数の基底
 
@@ -253,22 +253,26 @@ ${binary('quaternionSign', sign)}
 
 ### 四元素
 
-アリストテレスは『生成消滅論』第 2 巻で、火・空気・水・土の 4 つを、熱と冷、乾と湿の 2 組の性質の組み合わせとして説明しています（火は熱・乾、空気は熱・湿、水は冷・湿、土は冷・乾）。2 組の性質を 2 つの桁に当てると、4 つの元素が 4 つの値に並びます。上の桁を熱（1）と冷（0）、下の桁を湿（1）と乾（0）にすると、W が土、X が水、Y が火、Z が風（空気）です。
+アリストテレスは『生成消滅論』第 2 巻で、火・空気・水・土の 4 つを、熱と冷、乾と湿の 2 組の性質の組み合わせとして説明しています（火は熱・乾、空気は熱・湿、水は冷・湿、土は冷・乾）。同じ巻は、性質を 1 つだけ変えて元素が移り変わる巡回（火→空気→水→土→火）も挙げています。この順に W・X・Y・Z を当てると、W が火、X が風（空気）、Y が水、Z が土です。
 
-| 値 | 元素 | 上の桁 | 下の桁 | JavaScript | C# |
+このパッケージでは、四元素の土を「形」と書きます。五行の土（[quint-logic](https://github.com/radiann-kswg/quint-logic) で真ん中に置く値）とは別のもので、同じ字で呼ぶと取り違えやすいためです。定数の名前も \`FORM\` です。以下、アリストテレスの言葉を引くところのほかは「形」と書きます。
+
+| 値 | 元素 | 熱と冷（上の桁） | 乾と湿 | JavaScript | C# |
 | --- | --- | --- | --- | --- | --- |
-| 0 W | 土 | 冷 | 乾 | \`EARTH\` | \`QuaditElement.Earth\` |
-| 1 X | 水 | 冷 | 湿 | \`WATER\` | \`QuaditElement.Water\` |
-| 2 Y | 火 | 熱 | 乾 | \`FIRE\` | \`QuaditElement.Fire\` |
-| 3 Z | 風（空気） | 熱 | 湿 | \`AIR\` | \`QuaditElement.Air\` |
+| 0 W | 火 | 熱（0） | 乾 | \`FIRE\` | \`QuaditElement.Fire\` |
+| 1 X | 風（空気） | 熱（0） | 湿 | \`AIR\` | \`QuaditElement.Air\` |
+| 2 Y | 水 | 冷（1） | 湿 | \`WATER\` | \`QuaditElement.Water\` |
+| 3 Z | 形（土） | 冷（1） | 乾 | \`FORM\` | \`QuaditElement.Form\` |
 
-- \`partner\` は乾と湿を入れ替えます（土↔水、火↔風）。\`opposite\` は冷と熱を入れ替えます（土↔火、水↔風）。
-- \`not\` は両方の性質を入れ替えます（火↔水、風↔土）。アリストテレスが「反対のもの」とする組（水と火、土と空気）で、共通の性質がありません。
-- 同じ箇所でアリストテレスは、火と空気を外（限界）へ向かうもの、土と水を中心へ向かうものとしています。この 2 つの組が、WX（土・水）と YZ（火・風）の組です。
-- アリストテレスは同じ巻で、性質を 1 つだけ変えて元素が移り変わる巡回（火→空気→水→土→火）を挙げています。これは \`conjugate(turnBack(conjugate(x)))\` で、逆回りの \`conjugate(turn(conjugate(x)))\`（土→水→風→火→土）は、日本語版 Wikipedia「四元素」が挙げる、中心から外への自然な位置の順です。どちらも 2 歩で対極（\`not\`）になります。
-- 元素の名前は、JavaScript の定数 \`EARTH\`・\`WATER\`・\`FIRE\`・\`AIR\`、C# の \`QuaditElement\`、式評価の \`earth\`・\`water\`・\`fire\`・\`air\`・\`土\`・\`水\`・\`火\`・\`風\` で使えます。どれも W〜Z の別名です。
-- 熱と湿のどちらを上の桁にするか、1 と 0 のどちらに当てるかは、ほかの選び方もあります。この割り当ては、熱を「外へ向かう組（YZ）」に、湿を 1 にしたものです。
-- 仏教の四大（地・水・火・風）も同じ 4 つを挙げますが、熱冷・乾湿の組み合わせはアリストテレスのものです。五行（[quint-logic](https://github.com/radiann-kswg/quint-logic) の木・火・土・金・水）とは別の体系で、対応は付けていません。占術上の意味は主張しません。
+- \`turn\` は、アリストテレスの挙げる巡回（火→空気→水→土→火）で、このパッケージの書き方では 火→風→水→形→火 です。1 歩ごとに性質が 1 つだけ変わり、隣どうしは性質を 1 つ共有します。逆回りの \`turnBack\`（形→水→風→火→形）は、日本語版 Wikipedia「四元素」が挙げる、中心から外への自然な位置の順です。
+- \`opposite\`（2 歩先）は対極を返します（火↔水、風↔形）。アリストテレスが「反対のもの」とする組（水と火、土と空気）で、共通の性質がありません。
+- 上の桁は熱（0）と冷（1）です。WX の組（火・風）と YZ の組（水・形）は、同じ箇所でアリストテレスが外（限界）へ向かうものと中心へ向かうものに分けている 2 組です。
+- 乾と湿は 1 つの桁にはなりません。2 つの桁が同じ値（W・Z）が乾、違う値（X・Y）が湿で、WZ｜XY の組分けにあたります。性質を 1 つずつ変える順に並べたためです。
+- \`partner\` は熱冷を保ったまま乾と湿を入れ替えます（火↔風、水↔形）。\`not\` は乾湿を保ったまま熱と冷を入れ替えます（火↔形、風↔水）。3 通りの組分け WX｜YZ・WZ｜XY・WY｜XZ が、熱冷・乾湿・対極にあたります。
+- 一列 W < X < Y < Z に並べると、両端が火と形、間が風と水です。アリストテレスは火と土を「両端で最も純粋なもの」、水と空気を「中間のもの」としています。
+- 元素の名前は、JavaScript の定数 \`FIRE\`・\`AIR\`・\`WATER\`・\`FORM\`、C# の \`QuaditElement\`、式評価の \`fire\`・\`air\`・\`water\`・\`form\`・\`火\`・\`風\`・\`水\`・\`形\` で使えます。どれも W〜Z の別名です。
+- この並びは選び方の一つです。2 組の性質をそのまま 2 つの桁に当てる置き方（たとえば上の桁を熱、下の桁を湿にした 形・水・火・風）もあり、その場合は対極が \`not\` になります。このパッケージは、輪の 1 歩が元素の移り変わりになる並びを採りました。
+- 仏教の四大（地・水・火・風）も同じ 4 つを挙げますが、熱冷・乾湿の組み合わせはアリストテレスのものです。五行（quint-logic の木・火・土・金・水）とは別の体系で、対応は付けていません。五行の土にあたる真ん中の値は、4 つの値にはありません。占術上の意味は主張しません。
 
 ### 四句分別
 
@@ -294,7 +298,7 @@ A・C・G・T を W・X・Y・Z に当てると、\`not\` は相補的な塩基�
 - "[Data Type: Nets](https://cloudian-sand.vercel.app/notes/system-verilog/language-concepts/nets)"（解説）: 複数の出力がつながった配線の解決の表
 - G. Priest, "[The Logic of the Catuskoti](https://scholarworks.sjsu.edu/comparativephilosophy/vol1/iss2/6)", *Comparative Philosophy* 1(2), 2010
 - M. Casanellas, J. Fernández-Sánchez, "[Geometry of the Kimura 3-parameter model](https://arxiv.org/pdf/math/0702834)", arXiv:math/0702834: 塩基と群 ℤ/2×ℤ/2
-- Aristotle, *[On Generation and Corruption](http://classics.mit.edu/Aristotle/gener_corr.2.ii.html)*, Book II（H. H. Joachim 訳）: 4 つの元素と熱冷・乾湿、反対の組、性質を 1 つずつ変える巡回
+- Aristotle, *[On Generation and Corruption](http://classics.mit.edu/Aristotle/gener_corr.2.ii.html)*, Book II（H. H. Joachim 訳）: 4 つの元素と熱冷・乾湿、反対の組、両端と中間、性質を 1 つずつ変える巡回
 - [Classical element](https://en.wikipedia.org/wiki/Classical_element)／[四元素](https://ja.wikipedia.org/wiki/%E5%9B%9B%E5%85%83%E7%B4%A0)（Wikipedia）: エンペドクレスの四根、元素の性質と自然な位置の順
 - [Mahābhūta](https://en.wikipedia.org/wiki/Mah%C4%81bh%C5%ABta)（Wikipedia）: 仏教の四大（地・水・火・風）
 - [Many-valued logic](https://en.wikipedia.org/wiki/Many-valued_logic)（Wikipedia）: Łukasiewicz、Gödel、Post の一般の式

@@ -30,9 +30,11 @@ What the four values stand for is not fixed by the package. `QuaditTruth.False`,
 
 - Quaternion units 1, i, j, k: the axis of a product is `Xor` and its sign is `QuaternionSign`
   (`Quadit.X.QuaternionSign(Quadit.Y)` is +1 for i * j = k, and -1 the other way round).
-- The four classical elements by Aristotle's qualities, with the high bit hot and the low bit moist:
-  `QuaditElement.Earth` (cold, dry), `Water` (cold, moist), `Fire` (hot, dry), `Air` (hot, moist).
-  `Not` gives the contrary element (fire and water, air and earth).
+- The four classical elements by Aristotle's qualities, in the order of his cycle:
+  `QuaditElement.Fire` (hot, dry), `Air` (hot, moist), `Water` (cold, moist), `Form` (cold, dry).
+  `Form` is the classical element earth, named apart from the earth of the five phases.
+  The high bit is cold, `Turn` changes one quality per step (fire, air, water, form, fire),
+  and `Opposite` gives the contrary element (fire and water, air and form).
 
 Targets .NET Standard 2.0, so it works on .NET Framework 4.6.1+, .NET Core 2.0+ and .NET 5+.
 The source file is shared with the Unity package (`unity/Runtime/QuaditLogic.cs`).
