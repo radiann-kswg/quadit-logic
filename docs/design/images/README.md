@@ -1,0 +1,50 @@
+# 閲覧用の図
+
+四値論理の値と演算（2 つの桁、5 つの見方、Belnap の四値論理、輪と体の計算）と、論理の外の読み方（四元数の基底、四元素）を人が読み取るための図です。作図スクリプトで HTML を組み立て、PNG に書き出しました。同じ図を Claude Design のキャンバス「リポジトリ README 図解」の頁「quadit-logic」にも置いています。
+
+- 正本ではありません。内容の正本は下の表の「対応する箇所」です。食い違ったら正本を正とし、図を直します。
+- 図の中の表のマスと計算例は、作図時に `js/quadit.js` の関数を実行して得た値です。図に書いた文（「2 回で `not` になる」「256 個すべてが作れる」など）は、作図スクリプトの `assert` で確かめています。確かめに失敗すると図は書き出されません。
+- 図を直すときは、作図スクリプトを直して書き出し直します。この PNG を画像編集で直しません。
+
+| 図 | ファイル | アートボード | 内容 | 対応する箇所 |
+|---|---|---|---|---|
+| 1 | `two_bits.png` | QuaditPairs | 4 つの値を 2 つの桁で書いた配置。上の桁が組（WX・YZ）、下の桁が組の中の位置。値・2 桁・`high`・`low`・Belnap の名前の表 | `README.md`「4 つの値」、`docs/OPERATIONS.md`「4 つの値と 2 つの桁」 |
+| 2 | `six_views.png` | QuaditViews | 同じ 4 つの値の 5 つの見方（2×2・一列・輪・Belnap・体）と、それぞれに属する演算。6 枚目は読み方の一例である四元数の基底 | `README.md`「演算の 5 つの見方」、`docs/OPERATIONS.md`「5 つの見方」 |
+| 3 | `and_or.png` | QuaditBoolean | 1 つの値を取る演算（`partner`・`opposite`・`not`・`high`・`low`）の表と、桁ごとの `and`・`or`・`xor`、一列の `min`・`max` の表。`and` と `min`、`or` と `max` で結果が違うのは X と Y の組だけであること | `README.md`「2×2 の論理と、一列の論理」、`docs/OPERATIONS.md`「2×2 の演算」「一列の論理」 |
+| 4 | `belnap.png` | QuaditBelnap | Belnap の四値論理。真理の順序と情報の順序、3 つの否定、`consensus`・`gullibility` の表、Verilog の値との割り当て、三値論理が 2 通りに入ること | `README.md`「Belnap の四値論理」、`docs/OPERATIONS.md`「Belnap の四値論理」「先行する四値論理との対応」 |
+| 5 | `arithmetic.png` | QuaditArithmetic | 輪の和 `add` と体の和 `xor`、輪の積 `multiply` と体の積 `multiplyGalois`、体の商 `divideGalois` の表 | `README.md`「輪と体の計算」、`docs/OPERATIONS.md`「輪の演算」「体 GF(4)」 |
+| 6 | `only_four.png` | QuaditOnlyFour | 4 つの値だからこそ成り立つこと。3 通りの組分けとその四半回転、3 つの否定、演算の組から作れる 1 入力の関数の数 | `README.md`「4 つの値だからこそ」、`docs/OPERATIONS.md`「4 つの値だからこそ」 |
+| 7 | `quaternion.png` | QuaditQuaternion | 読み方の一例。値を四元数の基底 1・i・j・k と読んだときの、積の軸 `xor` と符号 `quaternionSign` の表、i・j・k を掛けたときの入れ替え | `README.md`「四元数の基底」、`docs/OPERATIONS.md`「四元数の基底」 |
+| 8 | `elements.png` | QuaditElements | 読み方の一例。熱と冷を上の桁、湿と乾を下の桁に当てた四元素（土・水・火・風）の配置と、名前の定数の表 | `README.md`「四元素」、`docs/OPERATIONS.md`「四元素」 |
+
+書き出し: 2026-12-07。v0.1.0 に対応。
+
+## 図の直し方
+
+作図スクリプトは `docs/design/work/` にあります。Node.js 18 以上と Google Chrome が要ります（Chrome の場所が既定と違うときは環境変数 `CHROME` で指定します）。
+
+```sh
+node docs/design/work/build.mjs quadit              # 8 枚すべて
+node docs/design/work/build.mjs quadit QuaditBelnap # 1 枚だけ
+```
+
+| ファイル | 役割 |
+|---|---|
+| `work/quadit.mjs` | 8 枚の図の定義。`js/quadit.js` を実行して表を作り、図の文を `assert` で確かめる |
+| `work/lib.mjs` | 図の共通部品（書体、表、カード、矢印） |
+| `work/build.mjs` | 高さを測り、PNG を 2 倍の解像度で撮って `docs/design/images/` へ写す。キャンバス用の `.dc.html` を `work/canvas/` に、撮影用の HTML を `work/out/quadit/` に書く（どちらも Git には入れない） |
+| `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` に、頁「quadit-logic」と 8 枚の枠（高さと名前）を書き足す |
+| `work/operations.mjs` | `docs/OPERATIONS.md` を `js/quadit.js` の実行結果から組み立てる（図ではなく仕様書の生成） |
+
+キャンバスも直すときは、キャンバスの `project/canvas.json` を読み出して `node docs/design/work/canvas-index.mjs <読み出した canvas.json> <書き出し先>` に通し、書き出した索引と `work/canvas/Quadit*.dc.html` をキャンバスの `project/` へ送ります。
+
+## 図の約束
+
+- 色は上の桁（組）を表します。WX の組が緑 `#2f7d5a`、YZ の組が紫 `#6b4aa0` です。塗りは下の桁を表し、0（W・Y）は白抜き、1（X・Z）は塗りです。色だけに頼らず、どの値にも文字（W・X・Y・Z か数）を添えます。
+- 2 入力の表は行が a、列が b です。マスの色と文字は結果の値です。
+- 太い輪郭のマスは、その図で比べている 2 つの表の結果が違うところです。「—」は値が無いマス（0 での割り算）です。
+- 灰色のマスは、4 つの値のどれでもない結果（`quaternionSign` の −1）です。
+- 実線の矢印は演算が値を写す向き、破線の矢印は対極（`not` で入れ替わる組）です。
+- Belnap・四元数・四元素などの名前は読み方の一例で、図の題か副題に「解釈の一例」と書いています。四元素の図は占術上の意味を主張しません。
+- 文字は図の幅 1128 px に対して 13 px 以上です。
+- 書体は見出しが明朝（Noto Serif JP）、本文がゴシック（BIZ UDP ゴシック）、コードが等幅です。
