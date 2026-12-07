@@ -1,0 +1,15 @@
+{
+  "name": "quadit-logic",
+  "description": "Four-valued (W, X, Y, Z) logic plugin by radiann-kswg",
+  "owner": {
+    "name": "radiann-kswg",
+    "url": "https://github.com/radiann-kswg"
+  },
+  "plugins": [
+    {
+      "name": "quadit-logic",
+      "source": "./",
+      "description": "Four-valued logic over W, X, Y, Z as two bits: Boolean 2x2, Belnap's FOUR, the chain, arithmetic mod 4, the field GF(4) and the quaternion axes, for JavaScript, Unity C# and .NET C#."
+    }
+  ]
+}
