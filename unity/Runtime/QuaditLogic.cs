@@ -114,6 +114,14 @@ namespace RadianN.Logic
         {
             return Check(left, "left") <= Check(right, "right") ? Quadit.Z : right;
         }
+        /// <summary>
+        /// Implication of the four-element Sugihara chain (-2, -1, 1, 2 counted as 0..3):
+        /// max(Not(left), right) when left is at most right, otherwise min(Not(left), right).
+        /// </summary>
+        public static Quadit ImpliesSugihara(this Quadit left, Quadit right)
+        {
+            return Check(left, "left") <= Check(right, "right") ? left.Not().Max(right) : left.Not().Min(right);
+        }
         /// <summary>The middle of three values by the numeric order.</summary>
         public static Quadit Median(this Quadit a, Quadit b, Quadit c)
         {

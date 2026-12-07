@@ -21,7 +21,7 @@ JavaScript・Unity C#・.NET C#・Claude Code プラグインで使えます。�
 ## まず試す
 
 ```sh
-npm install git+https://github.com/radiann-kswg/quadit-logic.git#v0.2.0
+npm install git+https://github.com/radiann-kswg/quadit-logic.git#v0.3.0
 ```
 
 ```js
@@ -42,7 +42,7 @@ Unity C#・.NET・Claude Code プラグインでの入れ方は、下の「使�
 | 見方 | 決め手 | 演算 |
 | --- | --- | --- |
 | 2×2 | 2 つの桁をそれぞれ二値として扱う | `not`・`and`・`or`・`xor`・`nand`・`nor`・`xnor`・`implies`・`high`・`low`・`partner`・`opposite` |
-| 一列 | W < X < Y < Z の大小 | `min`・`max`・`median`・`impliesLukasiewicz`・`andLukasiewicz`・`orLukasiewicz`・`impliesGodel` |
+| 一列 | W < X < Y < Z の大小 | `min`・`max`・`median`・`impliesLukasiewicz`・`andLukasiewicz`・`orLukasiewicz`・`impliesGodel`・`impliesSugihara` |
 | Belnap | 真理の順序と、情報の順序 | `notBelnap`・`conflate`・`consensus`・`gullibility` |
 | 輪 | 4 で割った余り | `turn`・`turnBack`・`add`・`subtract`・`negate`・`multiply` |
 | 体 | 4 つの元の体 GF(4) の四則 | `multiplyGalois`・`inverseGalois`・`divideGalois`・`conjugate` |
@@ -139,7 +139,7 @@ implies(Y, X); // 1 (X): or(not(Y), X)
 - `and` と `min`、`or` と `max` で結果が違うのは、X と Y の組だけです。2×2 では X と Y を比べられないので、下限は W、上限は Z になります。
 - `not`・`and`・`or` はブール代数になります。排中律 `or(a, not(a)) = Z` と矛盾律 `and(a, not(a)) = W` も成り立ちます。
 - `not` で動かない値はありません。三値の `null`、五値の 2 のような、否定で動かない真ん中の値が無いのが、四値の特徴です。
-- 一列の論理には、Łukasiewicz の四値版（`impliesLukasiewicz`・`andLukasiewicz`・`orLukasiewicz`）、Gödel の四値版（`impliesGodel`）、3 つの値の真ん中 `median` もあります。否定は `not` です。
+- 一列の論理には、Łukasiewicz の四値版（`impliesLukasiewicz`・`andLukasiewicz`・`orLukasiewicz`）、Gödel の四値版（`impliesGodel`）、4 要素の Sugihara 鎖の含意（`impliesSugihara`）、3 つの値の真ん中 `median` もあります。否定は `not` です。
 
 </details>
 
@@ -171,9 +171,9 @@ gullibility(FALSE, TRUE);  // 2 (BOTH): 告げられたことをすべて受け�
 </details>
 
 <details>
-<summary><b>先行する四値論理との対応</b>　Belnap・Łukasiewicz・Gödel・Post・Verilog</summary>
+<summary><b>先行する四値論理との対応</b>　Belnap・Łukasiewicz・Gödel・Sugihara・Post・Verilog</summary>
 
-![先行する四値論理との対応。体系ごとの否定・連言と選言・含意にあたる関数の表、値の読み替え（Belnap・Ł₄・Verilog）、否定の 4 通り、含意の 3 通り（implies・impliesLukasiewicz・impliesGodel）の表](docs/design/images/prior.png)
+![先行する四値論理との対応。体系ごとの否定・連言と選言・含意にあたる関数の表、値の読み替え（Belnap・Ł₄・Verilog）、否定の 4 通り、含意の 4 通り（implies・impliesLukasiewicz・impliesGodel・impliesSugihara）の表](docs/design/images/prior.png)
 
 | 体系 | このパッケージでの書き方 |
 | --- | --- |
@@ -182,6 +182,7 @@ gullibility(FALSE, TRUE);  // 2 (BOTH): 告げられたことをすべて受け�
 | ブール代数 2² | `not`・`and`・`or`・`xor`・`implies` |
 | Łukasiewicz（Ł₄） | `not`・`min`・`max`・`impliesLukasiewicz`・`andLukasiewicz`・`orLukasiewicz` |
 | Gödel（G₄） | `min`・`max`・`impliesGodel` |
+| Sugihara（4 要素の鎖） | `not`・`min`・`max`・`impliesSugihara` |
 | Post（P₄） | 巡回否定が `turnBack`、選言が `max` |
 | Verilog（IEEE 1364）の 0・1・x・z | 配線の解決が `gullibility`。ゲートは入力の z を x と読んだうえで `and`・`or`・`notBelnap` |
 
@@ -304,6 +305,7 @@ not(FIRE);      // 3 (BRICK): 乾湿を保って、熱と冷を入れ替える
 | `impliesLukasiewicz` | `min(3, 3−a+b)` | Łukasiewicz（Ł₄）の含意 |
 | `andLukasiewicz`／`orLukasiewicz` | `max(0, a+b−3)`／`min(3, a+b)` | Ł₄ の強い連言・選言。選言は 3 で止まる足し算 |
 | `impliesGodel` | `a≤b` なら 3、ほかは `b` | Gödel（G₄）の含意 |
+| `impliesSugihara` | `a≤b` なら `max(3−a, b)`、ほかは `min(3−a, b)` | 4 要素の Sugihara 鎖の含意 |
 | `median` | | 3 つの値の真ん中 |
 | `turn`／`turnBack` | `x+1`／`x+3` | 輪の四半回転とその逆 |
 | `add`／`subtract`／`negate` | `a+b`／`a−b`／`−x` | 4 で割った余りの和・差・反数 |
@@ -325,7 +327,7 @@ not(FIRE);      // 3 (BRICK): 乾湿を保って、熱と冷を入れ替える
 #### JavaScript (ES modules)
 
 ```sh
-npm install git+https://github.com/radiann-kswg/quadit-logic.git#v0.2.0
+npm install git+https://github.com/radiann-kswg/quadit-logic.git#v0.3.0
 ```
 
 ```js
@@ -343,7 +345,7 @@ add(Y, 3);                // 1 (X): 2 + 3 = 5 → 1
 Package Manager の **Install package from git URL** に次を入力します（[Unity公式手順](https://docs.unity3d.com/jp/current/Manual/upm-git.html)）。
 
 ```text
-https://github.com/radiann-kswg/quadit-logic.git?path=/unity#v0.2.0
+https://github.com/radiann-kswg/quadit-logic.git?path=/unity#v0.3.0
 ```
 
 ```csharp

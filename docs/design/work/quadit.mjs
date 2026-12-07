@@ -167,7 +167,7 @@ function views() {
     sub: '並べ方を変えると、その上で決まる演算が変わる。最後の四元数の基底は、論理の外の読み方（解釈の一例）',
     body: rowS(20,
       one('2×2', '桁ごとの二値', 'W を下、Z を上、X と Y を左右に置いた菱形', g.hasse, ['not', 'and', 'or', 'xor', 'nand', 'nor', 'xnor', 'implies', 'high', 'low', 'partner', 'opposite'], 'X と Y は比べられない'),
-      one('一列', '大小', 'W、X、Y、Z を小さい順に一列に並べた図', g.chain, ['min', 'max', 'median', 'impliesLukasiewicz', 'andLukasiewicz', 'orLukasiewicz', 'impliesGodel'], '否定は not（3 − x）'),
+      one('一列', '大小', 'W、X、Y、Z を小さい順に一列に並べた図', g.chain, ['min', 'max', 'median', 'impliesLukasiewicz', 'andLukasiewicz', 'orLukasiewicz', 'impliesGodel', 'impliesSugihara'], '否定は not（3 − x）'),
       one('輪', '4 で割った余り', 'W、X、Y、Z を輪に並べ、1 つ先へ進む矢印を描いた図', g.ring, ['turn', 'turnBack', 'add', 'subtract', 'negate', 'multiply'], '半回転は opposite'))
       + rowS(20,
       one('Belnap', '2 つの順序', '縦が真理の順序、横が情報の順序の菱形', g.belnap, ['notBelnap', 'conflate', 'consensus', 'gullibility'], '∧・∨ は and・or'),
@@ -378,13 +378,14 @@ const PRIOR = [
   ['ブール代数', '2²', ['not'], ['and', 'or'], ['implies'], ['xor']],
   ['Łukasiewicz', 'Ł₄', ['not'], ['min', 'max'], ['impliesLukasiewicz'], ['andLukasiewicz', 'orLukasiewicz']],
   ['Gödel', 'G₄', ['impliesGodel(a, W)'], ['min', 'max'], ['impliesGodel'], []],
+  ['Sugihara', '4 要素の鎖', ['not'], ['min', 'max'], ['impliesSugihara'], []],
   ['Post', 'P₄', ['turnBack'], ['max'], [], []],
   ['Verilog', '0・1・x・z', ['notBelnap'], ['and', 'or'], [], ['gullibility']],
 ];
 // 値ごとの、ほかの体系での書き方。添え字は値（W・X・Y・Z の順）
 const LUK4 = ['0', '⅓', '⅔', '1'], VERILOG = ['0', 'z', 'x', '1'];
 const impliesAll = [Q.implies, Q.impliesLukasiewicz, Q.impliesGodel];
-// 3 つの含意の結果がそろわないマス
+// 左の 3 つの含意（2²・Ł₄・G₄）の結果がそろわないマス。impliesSugihara は別に扱う（a ≤ b でも Z とは限らないため）
 const impliesSplit = V.flatMap(a => V.filter(b => new Set(impliesAll.map(f => f(a, b))).size > 1).map(b => [a, b]));
 {
   for (const [, , ...cols] of PRIOR) for (const name of cols.flat()) assert.equal(typeof Q[name.replace(/\(.*/, '')], 'function', name);
@@ -399,6 +400,12 @@ const impliesSplit = V.flatMap(a => V.filter(b => new Set(impliesAll.map(f => f(
   // 3 つの含意は、a が b 以下のところ（a ≤ b）ではどれも Z。そろわないのは、a が X か Y の 4 マス
   for (const a of V) for (const b of V) if (a <= b && Q.and(a, b) === a) for (const f of impliesAll) assert.equal(f(a, b), Z);
   assert.deepEqual(impliesSplit, [[X, W], [X, Y], [Y, W], [Y, X]]);
+  // Sugihara の 4 要素の鎖: a ≤ b なら max(not(a), b)、ほかは min(not(a), b)。Y 以上になるのは a ≤ b のときだけ
+  for (const a of V) for (const b of V) {
+    assert.equal(Q.impliesSugihara(a, b), a <= b ? Q.max(Q.not(a), b) : Q.min(Q.not(a), b));
+    assert.equal(Q.impliesSugihara(a, b) >= Y, a <= b);
+  }
+  assert.deepEqual([Q.impliesSugihara(X, X), Q.impliesSugihara(Y, Y)], [Y, Y]);
 }
 function priorTable() {
   const head = s => cell(headText(s), PANEL, 40);
@@ -423,14 +430,15 @@ const prior = page({
   body: priorTable()
     + row(60,
       col(12, serifH('値の読み替え', 17), readStrip(), note(`Ł₄ の 0・⅓・⅔・1 は、3 倍して 0〜3 と数える。<br>Verilog の x・z は、このパッケージの ${code('X', 13)}・${code('Z', 13)} とは別の値。`, 470)),
-      col(12, serifH('否定は 4 通り', 17), strip([['not(x)', Q.not], ['notBelnap(x)', Q.notBelnap], ['impliesGodel(x, W)', x => Q.impliesGodel(x, W)], ['turnBack(x)', Q.turnBack]], { w: 68, h: 44, lw: 190 }), note(`<b>並びを裏返す、W と Z だけ入れ替える、W だけを Z にする、1 つ戻す。</b><br>2²・Ł₄ は ${code('not', 13)}、Belnap・Verilog は ${code('notBelnap', 13)}。<br>G₄ は W への含意、P₄ は巡回否定。`, 470)),
+      col(12, serifH('否定は 4 通り', 17), strip([['not(x)', Q.not], ['notBelnap(x)', Q.notBelnap], ['impliesGodel(x, W)', x => Q.impliesGodel(x, W)], ['turnBack(x)', Q.turnBack]], { w: 68, h: 44, lw: 190 }), note(`<b>並びを裏返す、W と Z だけ入れ替える、W だけを Z にする、1 つ戻す。</b><br>2²・Ł₄・Sugihara の鎖は ${code('not', 13)}、Belnap・Verilog は ${code('notBelnap', 13)}。<br>G₄ は W への含意、P₄ は巡回否定。`, 470)),
     )
-    + row(68,
-      unit('implies', 'ブール代数 2²', Q.implies, `<b>or(not(a), b)。</b>桁ごとの含意。<br>X と Y は比べられないので、X → Y は Y。`, { ring: impliesSplit }),
-      unit('impliesLukasiewicz', 'Ł₄', Q.impliesLukasiewicz, `<b>a が b 以下なら Z。</b><br>足りない分だけ、Z から 1 段ずつ下がる。`, { ring: impliesSplit }),
-      unit('impliesGodel', 'G₄', Q.impliesGodel, `<b>a が b 以下なら Z。</b><br>そうでなければ b をそのまま返す。`, { ring: impliesSplit }),
+    + row(16,
+      unit('implies', 'ブール代数 2²', Q.implies, `<b>or(not(a), b)。</b>桁ごとの含意。<br>X と Y は比べられないので、<br>X → Y は Y。`, { ring: impliesSplit, w: 46 }),
+      unit('impliesLukasiewicz', 'Ł₄', Q.impliesLukasiewicz, `<b>a が b 以下なら Z。</b><br>足りない分だけ、<br>Z から 1 段ずつ下がる。`, { ring: impliesSplit, w: 46 }),
+      unit('impliesGodel', 'G₄', Q.impliesGodel, `<b>a が b 以下なら Z。</b><br>そうでなければ、<br>b をそのまま返す。`, { ring: impliesSplit, w: 46 }),
+      unit('impliesSugihara', '4 要素の鎖', Q.impliesSugihara, `<b>a が b 以下のときだけ Y 以上。</b><br>a ≤ b なら max(not(a), b)、<br>ほかは min(not(a), b)。`, { w: 46 }),
     ),
-  foot: `太枠は、3 つの含意の結果がそろわない 4 マス。Belnap の値の名前（${code('FALSE')}〜${code('TRUE')}）と Verilog の割り当ては解釈の一例。<br>Belnap の ∧・∨ の表とは、テストで 1 マスずつ照合している。「—」は、対応する関数が無いところ。`,
+  foot: `太枠は、左の 3 つの含意の結果がそろわない 4 マス。${code('impliesSugihara')} は、X → X と Y → Y が Z ではなく Y になる。<br>Belnap の値の名前（${code('FALSE')}〜${code('TRUE')}）と Verilog の割り当ては解釈の一例。Belnap の ∧・∨ の表とは、テストで 1 マスずつ照合している。<br>「—」は、対応する関数が無いところ。`,
 });
 
 export const figures = {

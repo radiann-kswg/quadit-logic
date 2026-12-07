@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import {
   W, X, Y, Z, FALSE, NEITHER, BOTH, TRUE, BRICK, WATER, FIRE, AIR,
   high, low, partner, opposite, not, and, or, xor, nand, nor, xnor, implies,
-  min, max, impliesLukasiewicz, andLukasiewicz, orLukasiewicz, impliesGodel, median,
+  min, max, impliesLukasiewicz, andLukasiewicz, orLukasiewicz, impliesGodel, impliesSugihara, median,
   turn, turnBack, add, subtract, negate, multiply,
   notBelnap, conflate, consensus, gullibility,
   multiplyGalois, inverseGalois, divideGalois, conjugate, quaternionSign,
@@ -71,6 +71,7 @@ const binaryTables = {
   andLukasiewicz: [andLukasiewicz, [[0, 0, 0, 0], [0, 0, 0, 1], [0, 0, 1, 2], [0, 1, 2, 3]]],
   orLukasiewicz: [orLukasiewicz, [[0, 1, 2, 3], [1, 2, 3, 3], [2, 3, 3, 3], [3, 3, 3, 3]]],
   impliesGodel: [impliesGodel, [[3, 3, 3, 3], [0, 3, 3, 3], [0, 1, 3, 3], [0, 1, 2, 3]]],
+  impliesSugihara: [impliesSugihara, [[3, 3, 3, 3], [0, 2, 2, 3], [0, 1, 2, 3], [0, 0, 0, 3]]],
   add: [add, [[0, 1, 2, 3], [1, 2, 3, 0], [2, 3, 0, 1], [3, 0, 1, 2]]],
   subtract: [subtract, [[0, 3, 2, 1], [1, 0, 3, 2], [2, 1, 0, 3], [3, 2, 1, 0]]],
   multiply: [multiply, [[0, 0, 0, 0], [0, 1, 2, 3], [0, 2, 0, 2], [0, 3, 2, 1]]],
@@ -83,7 +84,7 @@ test('unary tables (44 cases)', () => {
   for (const [name, [op, expected]] of Object.entries(unaryTables)) deepEqual(states.map(op), expected, name);
 });
 
-test('binary tables (304 cases)', () => {
+test('binary tables (320 cases)', () => {
   for (const [name, [op, expected]] of Object.entries(binaryTables)) deepEqual(table(op), expected, name);
 });
 
@@ -136,6 +137,22 @@ test('and, or, not form a Boolean algebra', () => {
   // W と X、W と Z、W と Y は、それぞれ 2 つだけで二値論理の and・or になる
   for (const one of [X, Y, Z]) {
     deepEqual([and(W, one), and(one, one), or(W, W), or(W, one)], [W, one, W, one]);
+  }
+});
+
+// Fussner・Galatos (2019) 例 2.6〜2.8: 整数の上の Sugihara モノイドの、0 を除いた 4 要素の部分代数
+test('impliesSugihara is the implication of the 4-element Sugihara chain', () => {
+  const z = [-2, -1, 1, 2];                                                // 値 u に当たる整数
+  const fusion = (x, y) => (Math.abs(x) === Math.abs(y) ? Math.min(x, y) : Math.abs(x) < Math.abs(y) ? y : x);
+  const arrow = (x, y) => (x <= y ? Math.max(-x, y) : Math.min(-x, y));
+  for (const a of states) {
+    equal(z[not(a)], -z[a]);
+    for (const b of states) {
+      equal(z[impliesSugihara(a, b)], arrow(z[a], z[b]));
+      equal(impliesSugihara(a, b) >= Y, a <= b);                           // 指定値（単位元 1 以上）は a ≤ b のときだけ
+      for (const c of states) equal(fusion(z[a], z[b]) <= z[c], z[a] <= arrow(z[b], z[c])); // 随伴
+    }
+    equal(fusion(z[a], 1), z[a]);                                          // 単位元は 1（値 Y）
   }
 });
 

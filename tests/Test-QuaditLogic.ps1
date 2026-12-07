@@ -33,6 +33,7 @@ namespace RadianN.Logic
             int[,] andLukasiewicz = { { 0, 0, 0, 0 }, { 0, 0, 0, 1 }, { 0, 0, 1, 2 }, { 0, 1, 2, 3 } };
             int[,] orLukasiewicz = { { 0, 1, 2, 3 }, { 1, 2, 3, 3 }, { 2, 3, 3, 3 }, { 3, 3, 3, 3 } };
             int[,] impliesGodel = { { 3, 3, 3, 3 }, { 0, 3, 3, 3 }, { 0, 1, 3, 3 }, { 0, 1, 2, 3 } };
+            int[,] impliesSugihara = { { 3, 3, 3, 3 }, { 0, 2, 2, 3 }, { 0, 1, 2, 3 }, { 0, 0, 0, 3 } };
             int[,] add = { { 0, 1, 2, 3 }, { 1, 2, 3, 0 }, { 2, 3, 0, 1 }, { 3, 0, 1, 2 } };
             int[,] subtract = { { 0, 3, 2, 1 }, { 1, 0, 3, 2 }, { 2, 1, 0, 3 }, { 3, 2, 1, 0 } };
             int[,] multiply = { { 0, 0, 0, 0 }, { 0, 1, 2, 3 }, { 0, 2, 0, 2 }, { 0, 3, 2, 1 } };
@@ -73,6 +74,7 @@ namespace RadianN.Logic
                     Check("AndLukasiewicz", i, j, a.AndLukasiewicz(b), andLukasiewicz[i, j]);
                     Check("OrLukasiewicz", i, j, a.OrLukasiewicz(b), orLukasiewicz[i, j]);
                     Check("ImpliesGodel", i, j, a.ImpliesGodel(b), impliesGodel[i, j]);
+                    Check("ImpliesSugihara", i, j, a.ImpliesSugihara(b), impliesSugihara[i, j]);
                     Check("Add", i, j, a.Add(b), add[i, j]);
                     Check("Subtract", i, j, a.Subtract(b), subtract[i, j]);
                     Check("Multiply", i, j, a.Multiply(b), multiply[i, j]);
@@ -129,6 +131,8 @@ namespace RadianN.Logic
                 Rejects(delegate { Quadit.X.AndLukasiewicz((Quadit)bad); });
                 Rejects(delegate { ((Quadit)bad).OrLukasiewicz(Quadit.X); });
                 Rejects(delegate { Quadit.X.ImpliesGodel((Quadit)bad); });
+                Rejects(delegate { ((Quadit)bad).ImpliesSugihara(Quadit.X); });
+                Rejects(delegate { Quadit.X.ImpliesSugihara((Quadit)bad); });
                 Rejects(delegate { Quadit.X.Median(Quadit.X, (Quadit)bad); });
                 Rejects(delegate { ((Quadit)bad).Add(Quadit.X); });
                 Rejects(delegate { Quadit.X.Subtract((Quadit)bad); });

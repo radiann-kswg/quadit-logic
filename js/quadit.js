@@ -47,6 +47,11 @@ export function impliesGodel(a, b) {
   const x = quadit(a), y = quadit(b);
   return x <= y ? 3 : y;
 }
+// Sugihara の 4 要素の鎖（−2・−1・1・2 を 0〜3 と数える。0 を含まない）。RM の含意
+export function impliesSugihara(a, b) {
+  const x = quadit(a), y = quadit(b);
+  return x <= y ? Math.max(3 - x, y) : Math.min(3 - x, y);
+}
 // 3 つの値の真ん中
 export function median(a, b, c) { return [quadit(a), quadit(b), quadit(c)].sort()[1]; }
 

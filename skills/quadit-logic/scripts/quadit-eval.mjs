@@ -147,7 +147,7 @@ function main(argv) {
     console.log('Infix: ~ (not), * + - (mod 4), & (and), ^ (xor), | (or), parentheses. * binds tightest, | loosest.');
     console.log('Functions: not 否定, and 論理積, or 論理和, xor 排他的論理和, nand, nor, xnor, implies 含意,');
     console.log('           high, low, partner 相手, opposite 向かい, min 小, max 大, median 中央値,');
-    console.log('           impliesLukasiewicz, andLukasiewicz, orLukasiewicz, impliesGodel,');
+    console.log('           impliesLukasiewicz, andLukasiewicz, orLukasiewicz, impliesGodel, impliesSugihara,');
     console.log('           turn, turnBack, add 和, subtract 差, negate 反数, multiply 積,');
     console.log('           notBelnap, conflate, consensus, gullibility,');
     console.log('           multiplyGalois, inverseGalois, divideGalois (— where undefined), conjugate 共役,');

@@ -19,6 +19,7 @@ test('evaluates values, functions and infix operators', () => {
   equal(evaluate(parse('~~x')), 1);
   equal(evaluate(parse('1 + 1 & 2')), 2);            // (1 + 1) & 2
   equal(evaluate(parse('and(neither, both)')), 0);
+  equal(evaluate(parse('impliesSugihara(X, X) + impliesSugihara(Y, X)')), 3);
   equal(evaluate(parse('論理和(Neither, BOTH)')), 3);
   equal(evaluate(parse('opposite(fire)')), 2);       // 火の対極は水
   equal(evaluate(parse('turn(形)')), 0);             // 形の次は火

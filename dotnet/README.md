@@ -6,7 +6,7 @@ the position inside the pair.
 
 The operations fall into five views of the same four values: two by two (`Not`, `And`, `Or`, `Xor`,
 `Nand`, `Nor`, `Xnor`, `Implies`, `High`, `Low`, `Partner`, `Opposite`), the chain (`Min`, `Max`, the
-Lukasiewicz and Goedel connectives, `Median`), the ring mod 4 (`Turn`, `TurnBack`, `Add`, `Subtract`,
+Lukasiewicz, Goedel and Sugihara connectives, `Median`), the ring mod 4 (`Turn`, `TurnBack`, `Add`, `Subtract`,
 `Negate`, `Multiply`), Belnap's four-valued logic (`NotBelnap`, `Conflate`, `Consensus`, `Gullibility`)
 and the field GF(4) (`MultiplyGalois`, `InverseGalois`, `DivideGalois`, `Conjugate`; the sum is `Xor`;
 dividing by `W` throws `DivideByZeroException`). Every table is in `docs/OPERATIONS.md` of the repository.

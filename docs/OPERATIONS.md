@@ -26,7 +26,7 @@ quadit-logic が持つすべての演算の表です。値は 0〜3 の 4 つ（
 | 見方 | 並べ方 | 演算 |
 | --- | --- | --- |
 | 2×2 | 2 つの桁をそれぞれ二値として扱う。W が下、Z が上で、X と Y は比べられない | `not` `and` `or` `xor` `nand` `nor` `xnor` `implies` `high` `low` `partner` `opposite` |
-| 一列 | W < X < Y < Z と一列にする | `min` `max` `impliesLukasiewicz` `andLukasiewicz` `orLukasiewicz` `impliesGodel` `median`（否定は `not`） |
+| 一列 | W < X < Y < Z と一列にする | `min` `max` `impliesLukasiewicz` `andLukasiewicz` `orLukasiewicz` `impliesGodel` `impliesSugihara` `median`（否定は `not`） |
 | 輪 | W→X→Y→Z→W と輪にする。4 で割った余りの計算 | `turn` `turnBack` `add` `subtract` `negate` `multiply`（半回転は `opposite`） |
 | Belnap | 真理の順序（2×2 と同じ）と、情報の順序 X < W, Z < Y の 2 つ | `notBelnap` `conflate` `consensus` `gullibility`（∧・∨ は `and`・`or`） |
 | 体 | 4 つの元の体 GF(4) の四則 | `multiplyGalois` `inverseGalois` `divideGalois` `conjugate`（和と差は `xor`） |
@@ -50,6 +50,7 @@ quadit-logic が持つすべての演算の表です。値は 0〜3 の 4 つ（
 | `impliesLukasiewicz` | `min(3, 3−a+b)` | Łukasiewicz（Ł₄）の含意 |
 | `andLukasiewicz`／`orLukasiewicz` | `max(0, a+b−3)`／`min(3, a+b)` | Ł₄ の強い連言・強い選言。3 で止まる足し算と、その裏返し |
 | `impliesGodel` | `a ≤ b` なら 3、そうでなければ `b` | Gödel（G₄）の含意 |
+| `impliesSugihara` | `a ≤ b` なら `max(not(a), b)`、そうでなければ `min(not(a), b)` | 4 要素の Sugihara 鎖の含意 |
 | `median` | 3 つの値の真ん中 | |
 | `turn`／`turnBack` | `x+1`／`x+3` | 四半回転とその逆 |
 | `add`／`subtract`／`negate` | `a+b`／`a−b`／`−x` | 4 で割った余りの和・差・反数 |
@@ -190,6 +191,19 @@ quadit-logic が持つすべての演算の表です。値は 0〜3 の 4 つ（
 
 `min`・`max` はそのまま使い、含意に `impliesGodel` を使います。否定は `impliesGodel(a, W)` で、W のとき Z、ほかは W になります。
 
+### Sugihara の鎖
+
+Sugihara 鎖は、整数の上で否定を符号の反転、含意を「`x ≤ y` なら `max(−x, y)`、そうでなければ `min(−x, y)`」と定める代数です。4 要素の鎖は −2・−1・1・2（0 を含まない）で、これを小さい順に W・X・Y・Z と数えたものが `impliesSugihara` です。否定・連言・選言は `not`・`min`・`max` です（2×2 の `and`・`or` ではありません）。
+
+| `impliesSugihara(a, b)` | 0 W | 1 X | 2 Y | 3 Z |
+| --- | --- | --- | --- | --- |
+| **0 W** | 3 | 3 | 3 | 3 |
+| **1 X** | 0 | 2 | 2 | 3 |
+| **2 Y** | 0 | 1 | 2 | 3 |
+| **3 Z** | 0 | 0 | 0 | 3 |
+
+結果が Y 以上（鎖の正の側）になるのは、`a ≤ b` のときだけです。`impliesSugihara(X, X)` と `impliesSugihara(Y, Y)` は Z ではなく Y です。定義は Fussner・Galatos（2019）の例 2.6〜2.8 によります。3 要素の鎖は trit-logic の `impliesRM3`、5 要素の鎖は quint-logic、6 要素の鎖は sext-logic、7 要素の鎖は sept-logic にあります。
+
 ### 3 つの値の真ん中
 
 `median(a, b, c)` は、3 つの値を小さい順に並べたときの 2 番目を返します。`median(a, b, W) = min(a, b)`、`median(a, b, Z) = max(a, b)` です。
@@ -317,6 +331,7 @@ N. Belnap の四値論理（"A Useful Four-Valued Logic", 1977）は、複数の
 | ブール代数 2² | `not`・`and`・`or`・`xor`・`implies` |
 | Łukasiewicz（Ł₄） | `not`・`min`・`max`・`impliesLukasiewicz`・`andLukasiewicz`・`orLukasiewicz`。値 0・⅓・⅔・1 を 0〜3 と数える |
 | Gödel（G₄） | `min`・`max`・`impliesGodel`。否定は `impliesGodel(a, W)` |
+| Sugihara（4 要素の鎖） | `not`・`min`・`max`・`impliesSugihara`。値 −2・−1・1・2 を 0〜3 と数える |
 | Post（P₄） | 巡回否定が `turnBack`、選言が `max` |
 | Verilog（IEEE 1364）の 0・1・x・z | 下の割り当てで、配線の解決が `gullibility`。ゲートは入力の z を x と読んだうえで `and`・`or`・`notBelnap` |
 | SQL の三値論理 | `FALSE`・`NEITHER`・`TRUE` の 3 つと `and`・`or`・`notBelnap`（trit-logic と同じ表） |
@@ -413,7 +428,7 @@ A・C・G・T を W・X・Y・Z に当てると、`not` は相補的な塩基（
 ## trit-logic・quint-logic との対応
 
 - [trit-logic](https://github.com/radiann-kswg/trit-logic): 偽・X・真、または 偽・Y・真 の 3 つと `and`・`or`・`notBelnap` が、`false`・`null`・`true` の `and`・`or`・`not` と同じ表です。`consensus` は、偽・どちらでもない・真 の上で trit-logic の `consensus`（同じならその値、違えば `null`）と同じ表です。
-- [quint-logic](https://github.com/radiann-kswg/quint-logic): 一列の論理（`min`・`max`・Łukasiewicz・Gödel）は、同じ式を 5 段階から 4 段階にしたものです。quint-logic の仕様書が「4 つの値では割り算ができない」と書いているのは 4 で割った余りの計算（`multiply`）のことで、`multiplyGalois` はそれとは別の掛け算です。
+- [quint-logic](https://github.com/radiann-kswg/quint-logic): 一列の論理（`min`・`max`・Łukasiewicz・Gödel・Sugihara）は、同じ式を 5 段階から 4 段階にしたものです。quint-logic の仕様書が「4 つの値では割り算ができない」と書いているのは 4 で割った余りの計算（`multiply`）のことで、`multiplyGalois` はそれとは別の掛け算です。
 
 ## 参考
 
@@ -430,3 +445,4 @@ A・C・G・T を W・X・Y・Z に当てると、`not` は相補的な塩基（
 - [Classical element](https://en.wikipedia.org/wiki/Classical_element)／[四元素](https://ja.wikipedia.org/wiki/%E5%9B%9B%E5%85%83%E7%B4%A0)（Wikipedia）: エンペドクレスの四根、元素の性質と自然な位置の順
 - [Mahābhūta](https://en.wikipedia.org/wiki/Mah%C4%81bh%C5%ABta)（Wikipedia）: 仏教の四大（地・水・火・風）
 - [Many-valued logic](https://en.wikipedia.org/wiki/Many-valued_logic)（Wikipedia）: Łukasiewicz、Gödel、Post の一般の式
+- W. Fussner, N. Galatos, "[Categories of models of R-mingle](https://cs.du.edu/~ngalatos/research/31-R-mingle%20Fussner%20Gaatos.pdf)", Annals of Pure and Applied Logic, 2019（例 2.6〜2.8）: Sugihara 鎖

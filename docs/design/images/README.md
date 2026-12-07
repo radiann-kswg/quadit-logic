@@ -17,11 +17,11 @@
 | 7 | `quaternion.png` | QuaditQuaternion | 読み方の一例。値を四元数の基底 1・i・j・k と読んだときの、積の軸 `xor` と符号 `quaternionSign` の表、i・j・k を掛けたときの入れ替え | `README.md`「四元数の基底」、`docs/OPERATIONS.md`「四元数の基底」 |
 | 8 | `elements.png` | QuaditElements | 読み方の一例。行を熱と冷、列を乾と湿にした四元素（火・風・水・形）の配置、`turn` の巡回と対極、名前の定数の表 | `README.md`「四元素」、`docs/OPERATIONS.md`「四元素」 |
 | 9 | `names.png` | QuaditNames | 値と名前の早見表。4 つの値それぞれの 2 桁の書き方、JavaScript と C# の定数（基本の名前・Belnap の名前・四元素の名前）、式評価で書ける語。同じ演算の 3 つの書き方（JavaScript・C#・式評価）、式評価の記号と日本語名 | `README.md`「4 つの値」「値の名前と予約語」、`js/quadit.js`・`unity/Runtime/QuaditLogic.cs` の定数、`skills/quadit-logic/scripts/quadit-eval.mjs` |
-| 10 | `prior.png` | QuaditPrior | 先行する四値論理との対応。体系（Belnap・双束 FOUR・ブール代数 2²・Ł₄・G₄・P₄・Verilog）ごとの否定・連言と選言・含意にあたる関数、値の読み替え、否定の 4 通り、含意の 3 通り（`implies`・`impliesLukasiewicz`・`impliesGodel`）の表 | `README.md`「先行する四値論理との対応」、`docs/OPERATIONS.md`「先行する四値論理との対応」「一列の論理」 |
+| 10 | `prior.png` | QuaditPrior | 先行する四値論理との対応。体系（Belnap・双束 FOUR・ブール代数 2²・Ł₄・G₄・Sugihara の鎖・P₄・Verilog）ごとの否定・連言と選言・含意にあたる関数、値の読み替え、否定の 4 通り、含意の 4 通り（`implies`・`impliesLukasiewicz`・`impliesGodel`・`impliesSugihara`）の表 | `README.md`「先行する四値論理との対応」、`docs/OPERATIONS.md`「先行する四値論理との対応」「一列の論理」 |
 
-図の番号は作った順で、README に出てくる順ではありません（README の冒頭に置いているのは図 9 と図 2 です）。図 10 は、「詳しく」の章のうち図が無かった「先行する四値論理との対応」に足しました。
+図の番号は作った順で、README に出てくる順ではありません（README の冒頭に置いているのは図 9 と図 2 です）。図 10 は、「詳しく」の章のうち図が無かった「先行する四値論理との対応」に足しました。0.3.0 で `impliesSugihara` を足したときに、図 2（一列の演算に 1 つ追加）と図 10（体系の表に Sugihara の行、含意の表を 3 つから 4 つに）を出し直しました。
 
-書き出し: 2026-12-07。v0.1.0 に対応。
+書き出し: 2026-12-07。図 2・10 は v0.3.0、ほかは v0.1.0 に対応（0.2.0 では演算を変えていません）。
 
 ## 図の直し方
 
@@ -46,7 +46,7 @@ node docs/design/work/build.mjs quadit QuaditBelnap # 1 枚だけ
 
 - 色は上の桁（組）を表します。WX の組が緑 `#2f7d5a`、YZ の組が紫 `#6b4aa0` です。塗りは下の桁を表し、0（W・Y）は白抜き、1（X・Z）は塗りです。色だけに頼らず、どの値にも文字（W・X・Y・Z か数）を添えます。
 - 2 入力の表は行が a、列が b です。マスの色と文字は結果の値です。
-- 太い輪郭のマスは、その図で比べている表の結果が違うところです（図 10 は、3 つの含意の結果がそろわないマス）。「—」は値が無いマス（0 での割り算）です。
+- 太い輪郭のマスは、その図で比べている表の結果が違うところです（図 10 は、左の 3 つの含意 `implies`・`impliesLukasiewicz`・`impliesGodel` の結果がそろわないマス）。「—」は値が無いマス（0 での割り算）です。
 - 灰色のマスは、4 つの値のどれでもない結果（`quaternionSign` の −1）です。
 - 実線の矢印は演算が値を写す向き、破線の矢印は斜めに入れ替わる組です（図 1 は `not` の組、図 8 は対極になる `opposite` の組）。
 - Belnap・四元数・四元素などの名前は読み方の一例で、図の題か副題に「解釈の一例」と書いています。四元素の図は占術上の意味を主張しません。
