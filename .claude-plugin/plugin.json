@@ -1,7 +1,7 @@
 {
   "name": "quadit-logic",
   "displayName": "Quadit Logic",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Four-valued logic over W, X, Y, Z as two bits (Boolean 2x2, Belnap's FOUR, the chain, arithmetic mod 4, the field GF(4), the quaternion axes): operation tables, an expression evaluator, and usage of the JavaScript, Unity C# and .NET C# packages.",
   "author": {
     "name": "radiann-kswg",
