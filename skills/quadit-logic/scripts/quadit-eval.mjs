@@ -103,11 +103,17 @@ export function variables(tree, found = new Set()) {
   return [...found];
 }
 
+function requireAssignedValue(name, value) {
+  if (!STATES.includes(value)) throw new QuaditSyntaxError(`Invalid assignment for ${name}: expected an integer from 0 (W) to 3 (Z)`);
+}
+
 export function evaluate(tree, env = {}) {
   if ('value' in tree) return tree.value;
   if ('name' in tree) {
     if (!Object.hasOwn(env, tree.name)) throw new QuaditSyntaxError(`Variable ${tree.name} has no value`);
-    return env[tree.name];
+    const value = env[tree.name];
+    requireAssignedValue(tree.name, value);
+    return value;
   }
   return tree.fn(...tree.args.map(arg => evaluate(arg, env)));
 }
@@ -118,6 +124,8 @@ export function valueTable(source, assigned = {}) {
   if (free.length > MAX_FREE_VARIABLES) {
     throw new QuaditSyntaxError(`Too many unassigned variables (${free.length} > ${MAX_FREE_VARIABLES})`);
   }
+  const inputs = { ...assigned };
+  for (const [name, value] of Object.entries(inputs)) requireAssignedValue(name, value);
   const rows = [];
   const walk = (index, env) => {
     if (index === free.length) {
@@ -128,7 +136,7 @@ export function valueTable(source, assigned = {}) {
     }
     for (const state of STATES) walk(index + 1, { ...env, [free[index]]: state });
   };
-  walk(0, { ...assigned });
+  walk(0, inputs);
   return { variables: free, rows, sign: tree.fn === quadit.quaternionSign };
 }
 

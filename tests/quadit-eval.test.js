@@ -44,6 +44,13 @@ test('enumerates unassigned variables over W to Z', () => {
   equal(valueTable('a').sign, false);
 });
 
+test('imported evaluators reject invalid assignments and preserve undefined operations', () => {
+  throws(() => evaluate(parse('a'), { a: 42 }), QuaditSyntaxError);
+  throws(() => valueTable('not(a)', { a: 42 }), QuaditSyntaxError);
+  throws(() => valueTable('0', { a: '1' }), QuaditSyntaxError);
+  equal(valueTable('inverseGalois(a)', { a: 0 }).rows[0].result, null);
+});
+
 test('rejects malformed input', () => {
   for (const source of ['', 'a +', '(a', 'a b', 'a % b', '4', '12', 'foo(a)', 'add(a)', 'not(a, b)', 'constructor(a)',
     'TRUE(a)', 'median(a, b)', 'quaternionSign(a, b) + 1', 'not(quaternionSign(a, b))', '~']) {
