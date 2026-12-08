@@ -31,6 +31,9 @@ const INFIX = {
 };
 
 export class QuaditSyntaxError extends Error {}
+// V8 reports a stack overflow as a RangeError. An expression too long or nested too deep for the stack
+// is an input error: it must not be read as a row without a value, nor end as a crash.
+const tooDeep = error => error instanceof RangeError && /call stack/i.test(error.message);
 
 // null marks a result that does not exist (a division by W). A sign is the result of quaternionSign.
 export const label = (x, sign = false) => (x === null ? '—' : sign ? (x > 0 ? '+1' : '−1') : `${x} ${LETTERS[x]}`);
@@ -119,7 +122,7 @@ export function valueTable(source, assigned = {}) {
   const walk = (index, env) => {
     if (index === free.length) {
       let result = null;
-      try { result = evaluate(tree, env); } catch (error) { if (!(error instanceof RangeError)) throw error; }
+      try { result = evaluate(tree, env); } catch (error) { if (!(error instanceof RangeError) || tooDeep(error)) throw error; }
       rows.push({ inputs: { ...env }, result });
       return;
     }
@@ -160,10 +163,10 @@ function main(argv) {
     if (json) {
       console.log(JSON.stringify({ expression: args[0], assigned, ...table }));
     } else if (table.variables.length === 0) {
-      if (table.rows[0].result === null) throw new QuaditSyntaxError('The expression divides by 0 (W) and has no value');
-      console.log(label(table.rows[0].result, table.sign));
+      if (table.rows[0].result !== null) console.log(label(table.rows[0].result, table.sign));
     } else {
-      const header = [...table.variables, args[0].replaceAll('|', '\\|')];
+      // A line break in the expression would break the table.
+      const header = [...table.variables, args[0].replace(/\s*[\r\n]+\s*/g, ' ').replaceAll('|', '\\|')];
       console.log(`| ${header.join(' | ')} |`);
       console.log(`|${header.map(() => ' --- |').join('')}`);
       for (const row of table.rows) {
@@ -171,8 +174,11 @@ function main(argv) {
         console.log(`| ${cells.join(' | ')} |`);
       }
     }
+    // A closed expression without a value ends with exit code 2 in either format. JSON has printed its row (result: null).
+    if (table.variables.length === 0 && table.rows[0].result === null) throw new QuaditSyntaxError('The expression divides by 0 (W) and has no value');
     return 0;
   } catch (error) {
+    if (tooDeep(error)) error = new QuaditSyntaxError('The expression is too long or nested too deep');
     if (!(error instanceof QuaditSyntaxError)) throw error;
     console.error(`quadit-eval: ${error.message}`);
     return 2;

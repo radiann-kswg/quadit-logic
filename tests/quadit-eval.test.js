@@ -70,3 +70,29 @@ test('CLI prints a result, a table, JSON and exit codes', () => {
   equal(run().status, 2);
   equal(run('--help').status, 0);
 });
+
+test('CLI: a closed expression without a value exits with 2 in both formats, and JSON keeps its row', () => {
+  const plain = run('divideGalois(X, W)'), json = run('divideGalois(X, W)', '--json');
+  deepEqual([plain.status, plain.stdout], [2, '']);
+  equal(json.status, 2);
+  deepEqual(JSON.parse(json.stdout).rows, [{ inputs: {}, result: null }]);
+  equal(run('divideGalois(X, a)', 'a=0', '--json').status, 2); // 変数に値を与えて決まった式も同じ
+  // 変数が残る表は、値の無いマスがあっても 0。値のある式も 0
+  for (const args of [['divideGalois(X, a)'], ['divideGalois(X, a)', '--json'], ['divideGalois(X, Y)'], ['divideGalois(X, Y)', '--json']]) equal(run(...args).status, 0, args.join(' '));
+});
+
+test('CLI: a line break in the expression does not break the table', () => {
+  equal(run('a\n+ b').stdout.split(/\r?\n/)[0], '| a | b | a + b |');
+  equal(JSON.parse(run('a\n+ b', '--json').stdout).expression, 'a\n+ b'); // JSON は入力のまま
+});
+
+test('CLI: an expression too long or nested too deep for the stack is an input error', () => {
+  const deep = run('('.repeat(15000) + '1' + ')'.repeat(15000));
+  deepEqual([deep.status, /too long or nested too deep/.test(deep.stderr)], [2, true]);
+  // 長い連鎖は、正しい値か入力エラーのどちらか（スタックあふれを「値が無い」と読まない）
+  for (const n of [3000, 4500]) {
+    const r = run(Array(n).fill('1').join('+'));
+    if (r.status === 0) equal(r.stdout.split(' ')[0], String(n % 4), `${n} terms`);
+    else deepEqual([r.status, /too long or nested too deep/.test(r.stderr)], [2, true], `${n} terms`);
+  }
+});
