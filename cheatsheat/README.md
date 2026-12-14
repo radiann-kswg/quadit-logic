@@ -1,6 +1,6 @@
-# 4進の応用例を試す
+# 4 進の応用例を試す
 
-[本体の値と演算](../README.md)では、W・X・Y・Z は 0〜3。`and(1,2)=0` はビットごとの連言で、`min(1,2)=1` と異なる。`multiply(2,2)=0` は法4。`multiplyGalois` / `divideGalois` は GF(4) 上の演算。 [実装](../js/quadit.js)と[演算表](../docs/OPERATIONS.md)も参照。上位桁を保った多桁整数の乗除算は独立に計算する。
+0〜3 の値を 4 進の桁として使う、6 つの用途の計算式と全数テスト。
 
 ## まず試す
 
@@ -11,7 +11,9 @@ node cheatsheat/examples/demo.mjs
 node --test cheatsheat/tests/radix.test.mjs
 ```
 
-[デモ](examples/demo.mjs)と[計算式](examples/radix.mjs)は単独で動く。[テスト](tests/radix.test.mjs)だけが本体の JavaScript も読み、上記の違いを確認する（リポジトリ直下の `npm test` にも含まれる）。値は BigInt、添字と桁数は小さい整数（Number）。範囲外の値、BigInt 以外の桁、穴のある配列は `RangeError` になる。すべて二値 CPU 上で行う本調査のデモで、物理的な4値信号の実験や速度測定は含まない。
+**本体の演算との違い**　[本体](../README.md)の W・X・Y・Z も 0〜3 だが、`and(1, 2) = 0` は桁ごとの連言で `min(1, 2) = 1` と異なり、`multiply(2, 2) = 0` は 4 で割った余り、`multiplyGalois`・`divideGalois` は GF(4) の演算。ここでは本体の演算を使わず、多桁の整数を BigInt で計算する（[実装](../js/quadit.js)・[演算表](../docs/OPERATIONS.md)）。
+
+[デモ](examples/demo.mjs)と[計算式](examples/radix.mjs)は単独で動く。[テスト](tests/radix.test.mjs)だけが本体の JavaScript も読み、上記の違いを確認する（リポジトリ直下の `npm test` にも含まれる）。値は BigInt、添字と桁数は小さい整数（Number）。範囲外の値、BigInt 以外の桁、穴のある配列は `RangeError` になる。すべて二値 CPU 上で行う bit-logic-cheatsheat の調査のデモで、物理的な 4 値信号の実験や速度測定は含まない。
 
 [C# 版](csharp/QuaditRadix.cs)（`RadianN.Cheatsheat.QuaditRadix`）は、同じ計算を Unity と .NET で使える形にした見本で、パッケージには入れていない。関数は JavaScript と 1 対 1（`high` → `High` など）。値は `System.Numerics.BigInteger`、位置と長さは `int`。範囲外は `ArgumentOutOfRangeException`、null は `ArgumentNullException`、長さの違いは `ArgumentException` になる。[C# のテスト](tests/QuaditRadixTests.cs)は JavaScript のテストと同じ 12 項目を照合し、Windows PowerShell と .NET のどちらでも走る。
 
@@ -20,15 +22,15 @@ powershell -NoProfile -File cheatsheat/tests/Test-QuaditRadix.ps1
 dotnet run --project cheatsheat/tests/QuaditRadix.Tests.csproj
 ```
 
-## 1. 11（4進）で割る商を、積の左 1 桁から読む
+## 1. 5（4 進で 11）で割る商を、積の上位 1 桁から読む
 
 式の定数は十進。符号なし 2 桁、`n = 0…15`、`y = 5`。各桁は 0〜3。平衡桁や 1-of-4 符号への変換は行わない。
 
-1. `B = 4^3 = 64`、`x = ceil(B/y) = 13` とする。`n×x` を丸めず 4 桁確保する（コード中の積の桁数 `W = 4` は、値の名前の W とは別）。
-2. 右 3 桁を落とし、残りを商 q とする。`e = xy−B = 1` なので `Ne = 15 < 64`。誤差 `ne/(yB)` は次の整数までの最小距離 `1/y` より小さい。補正は不要。
-3. 余りは `r = n−qy`。同じ条件なら下位桁 L だけでも `floor(Ly/B) = r` となる。実際 `Ly = rB + ne`。最近整数へは `2r ≥ y` のときだけ 1 を足す（丁度半分は上）。定数 `11`（4進）倍なら 1 桁左へ送り元の数を足す。最大入力を幅 2 桁のまま処理すると桁があふれる。
+1. 入力の最大値を `N = 15` とし、`B = 4^3 = 64`、`x = ceil(B/y) = 13` とする。`n×x` を丸めず 4 桁確保する（コード中の積の桁数 `W = 4` は、値の名前の W とは別）。
+2. 下位 3 桁を落とし、残りを商 q とする。乗数の誤差を `e = xy−B = 1` とすると `Ne = 15 < 64`。誤差 `ne/(yB)` は次の整数までの最小距離 `1/y` より小さい。補正は不要。
+3. 余りは `r = n−qy`。同じ条件なら下位 3 桁 L だけでも `floor(Ly/B) = r` となる。実際 `Ly = rB + ne`。最近整数へは `2r ≥ y` のときだけ 1 を足す（丁度半分は上）。定数 `11`（4 進）倍なら 1 桁左へ送り元の数を足す。最大入力を幅 2 桁のまま処理すると桁があふれる。
 
-10 × 31 と 11 × 31 の間で商が 0 から 1 に変わる。下表は中央列だけが4進。`│` は読み取り位置を示す。
+10 × 31 と 11 × 31 の間で商が 0 から 1 に変わる。下表は中央列だけが 4 進。`│` は読み取り位置を示す。
 
 | n | 入力 × 乗数 = 上位│下位 | 商 | 余り |
 |---:|:---|---:|---:|
@@ -53,18 +55,18 @@ dotnet run --project cheatsheat/tests/QuaditRadix.Tests.csproj
 | 用途 | 計算例と線形走査との違い | 境界と確認方法 |
 |---|---|---|
 | 2 多重集合 | 要素別に最大 3 個まで数える。個数 3 と 1 の共通は 1、差は 2、前者の上限に対する補は 0。計数列 `301` の総数は 4。個々のコピーを並べず min・引き算で求める。 | 16 対をコピーの列挙と比較。任意の部分集合には 16 状態が要るため、4 状態の 1 桁には入らない。 |
-| 3 ワード内並列 | 1 桁に 2 ビットとガード 1 ビット。各ガードを立てた X から Y を引き、ガードが残る桁が X≥Y。Y を各桁 1 にして非ゼロを数える。`301` と `111` の比較は真・偽・真。 | ガードなしでは下位の 0−1 が上位に借りる。2 ビットの未使用符号はなし。3 レーン全 4096 対を比較。 |
+| 3 ワード内並列 | 1 桁に 2 ビットと借り止め 1 ビット。各桁の借り止めビットを立てた X から Y を引き、借り止めビットが残る桁が X≥Y。Y を各桁 1 にして非ゼロを数える。`301` と `111` の比較は真・偽・真。 | 借り止めなしでは下位の 0−1 が上位に借りる。2 ビットの未使用符号はなし。3 レーン全 4096 対を比較。 |
 | 4 反射 Gray | 上位で確定した Gray 桁の和が奇数なら次桁を 3−a に反転。`301` → `331`。3 桁全 64 語を再帰生成と突き合わせて復号。 | 連続する 63 対は 1 桁が ±1。末尾 `300` から先頭 `000` へは 1 桁が 3 変わる。通常の差で ±1 にはならない。 |
 | 4 Morton 順 | x の桁を下から偶数位、y を奇数位へ。4×4 区画を各段で x+b·y の順に選ぶ。座標 (01,10) は 1001。 | 2 桁座標 256 点で往復。最下位区画で (3,0) の次は (0,1)。格子上で常に隣接するとは限らない。 |
 | 5 記号列 | 4 種の記号ごとに位置列を作る。`301` の rank(1,3)=1、select(1,0)=2。前者は [0,i) の個数を二分探索し、後者は 0 始まりの出現番号で直接参照。 | 該当しなければ select は −1。空列と 3 桁全列で線形走査に照合。位置列には木を使わず、記憶は二値。 |
 | 5 トライ | 1 桁を枝とする最大 4 分岐の木。01・02・10 のうち先頭が 0 の語は 2 個。接頭辞の長さだけ枝をたどり、節点の通過数を返す。 | 空接頭辞は全件、重複はその回数だけ数える。枝がなければ 0。全接頭辞を線形走査と比較。 |
-| 6 先読み加算 | 局所和 s が 4 以上なら生成 G、3 なら伝播 P。上位 H と下位 L を `(GH ∨ PH·GL, PH·PL)` で結合。`333 + 000 + 1 = 1000`。 | 2 項と 0/1 の入力キャリーで全 8192 件をリップル・整数和と比較。冗長桁、3 項加算、GF(2) 多項式積には適用しない。 |
+| 6 先読み加算 | 局所和 s が 4 以上なら生成 G、3 なら伝播 P。上位 H と下位 L を `(GH ∨ PH·GL, PH·PL)` で結合。`333 + 000 + 1 = 1000`。 | 2 項と 0/1 の入る桁上げで全 8192 件をリップル・整数和と比較。冗長桁、3 項加算、GF(2) 多項式積には適用しない。 |
 
 ![2 桁の Gray 符号 16 語を上の桁を行、下の桁を列に置いたマス目と、16 × 16 の座標を Morton 順に結んだ折れ線。Gray 符号は隣のマスにしか進まず、Morton 順は 4 × 4 の区画を回り切ってから次の区画へ進む](../docs/design/images/cheatsheet_gray_morton.png)
 
 ![123 + 213 を先読み加算で求める図。桁ごとの和 3・3・6 から P・P・G を作り、1 桁先、2 桁先と合成すると 2 段で全桁の桁上げが決まり、答えは 1002。(G, P) の合成の式と、段数が桁数の対数になること](../docs/design/images/cheatsheet_prefix_add.png)
 
-[2〜7進の比較表と調査資料](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) に他基数での検査と採用例をまとめた。
+[2〜7 進の比較表と調査資料](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) に他基数での検査と採用例をまとめた。
 
 ## 4 進の先行例
 
@@ -74,7 +76,7 @@ dotnet run --project cheatsheat/tests/QuaditRadix.Tests.csproj
 |---|---|---|---|
 | 1 整数乗除算 | 案 | [Etiemble §III-A](https://arxiv.org/pdf/2206.03252#page=2)（四値 CNTFET 乗算器） | 表 II の左半分に、`A=1, B=0` で `QS=1` という整数積と合わない行がある。訂正・別版は未確認。上位桁で割る定数除算を採用した 4 値回路は未確認 |
 | 2 多重集合 | 式 | Girish・John §2（上限付き多重集合） | 専用ハードは未確認 |
-| 3 ワード内並列 | 実装 | [BWA v0.7.17 の `__occ_aux`](https://github.com/lh3/bwa/blob/v0.7.17/bwt.c#L87-L116)（2 ビット記号の数え上げ） | ガード付き比較そのものを採用した実装は未確認。BWA は二値の 64 ビット語 |
+| 3 ワード内並列 | 実装 | [BWA v0.7.17 の `__occ_aux`](https://github.com/lh3/bwa/blob/v0.7.17/bwt.c#L87-L116)（2 ビット記号の数え上げ） | 借り止め付き比較そのものを採用した実装は未確認。BWA は二値の 64 ビット語 |
 | 4 Gray・Morton | 式 | Bouyuklieva ほか 表 2（4 進 2 桁）、Dick §2.3 | Er の 1984 年論文は本文未確認。4 進の格子をこの桁順で扱う既成の空間索引は未確認 |
 | 5 記号列 | 報告 | Gottlieb・Reinert 表 2（4 記号を含む rank の実験） | 記憶は二値のビット面。4 値の物理記憶は対象外 |
 | 6 先読み加算 | 案 | [Borgström ほか §4.1](https://www.sjalander.com/research/pdf/sjalander-cf2016.pdf#page=3)（Kogge–Stone 型、局所和 3 で伝播。誤り注入の機能モデル） | 製造した回路の測定ではない。4 値信号で動く先読み加算器の実測は未確認 |
@@ -87,6 +89,6 @@ dotnet run --project cheatsheat/tests/QuaditRadix.Tests.csproj
 
 - 整数は [Lemire ほか §4.1–4.2（arXiv v3）](https://arxiv.org/pdf/2012.12369v3#page=6) の商と余りの条件を参照。シフト加算と丸めは位取りと余りから導出。
 - 集合は [Girish & John §2](https://www.uav.ro/jour/index.php/tamcs/article/download/2146/1930#page=3) の上限付き多重集合、ワードは [Vigna §4](https://vigna.di.unimi.it/ftp/papers/Broadword.pdf) の二進フィールド比較を参照。
-- [Bouyuklieva ほか §2・Algorithm 7](https://www.mdpi.com/1999-4893/17/7/311) の反射 Gray と [Dick §2.3](https://arxiv.org/pdf/1007.0842v4#page=10) の桁交互配置を参照。格子の読み方は本調査の一般化。
+- [Bouyuklieva ほか §2・Algorithm 7](https://www.mdpi.com/1999-4893/17/7/311) の反射 Gray と [Dick §2.3](https://arxiv.org/pdf/1007.0842v4#page=10) の桁交互配置を参照。格子の読み方は bit-logic-cheatsheat の調査での一般化。
 - [Ferragina ほか §3.1–3.2](https://www.cs.helsinki.fi/u/vmakinen/papers/talg07.pdf) の多記号列への問い合わせを、ここでは位置列で実装。論文の圧縮木は実装していない。トライは [Sedgewick・Wayne §5.2 の TrieST](https://github.com/kevin-wayne/algs4/blob/master/src/main/java/edu/princeton/cs/algs4/TrieST.java#L47-L162) の256分岐と keysWithPrefix を参考に、キーを桁列に変え、接頭辞に一致する語数を保持する。
 - [Weinberger の米国特許 US3983382A](https://patents.google.com/patent/US3983382A/en) の基数 r の出力キャリーの式と、[Brent & Kung §§3–4](https://maths-people.anu.edu.au/brent/pd/rpb060.pdf) の結合的な演算子 (G, P) を参照。`prefix` の段の組み方は、各段ですべての位置が前段を読む Kogge–Stone 型で、Brent–Kung の木ではない。ここでは区間長を倍にする論理シミュレーションを行い、特定回路の配線や遅延は再現しない。
