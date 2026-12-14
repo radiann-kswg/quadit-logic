@@ -291,6 +291,35 @@ not(FIRE);      // 3 (BRICK): 乾湿を保って、熱と冷を入れ替える
 </details>
 
 <details>
+<summary><b>応用例</b>　0〜3 の桁で、割り算・集合・ビット欄・符号・記号列・加算</summary>
+
+![0〜3 の桁の 6 通りの使い方。整数の乗除算、多重集合、ワード内並列、Gray 符号と Morton 順、記号列とトライ、先読み加算の計算例と、全数照合の件数、4 進の先行例の区分](docs/design/images/cheatsheet_applications.png)
+
+[cheatsheat/](cheatsheat/README.md) には、0〜3 の値を 4 進の桁として使う応用例 6 つの計算式と全数テストがあります。本体の演算（桁ごとの `and`、4 で割った余りの `multiply` など）とは別に、多桁の整数を BigInt で計算します。
+
+| 用途 | 桁の読み方 | 計算例 | 全数照合 |
+| --- | --- | --- | --- |
+| 1 整数の乗除算 | 4 進の数 | 15 ÷ 5 は `33 × 31 = 3│003` の上位 1 桁で 3 | 16 入力の商と余り |
+| 2 多重集合 | 上限 3 の個数 | 個数 3 と 1 の共通は 1、差は 2、補は 0 | 16 対 |
+| 3 ワード内並列 | 2 ビット＋借り止め 1 ビット | `301 ≥ 111` は桁ごとに真・偽・真 | 3 レーンの 4096 対 |
+| 4 Gray 符号・Morton 順 | 符号語・座標 | `301` の Gray 符号は `331`、座標 (01, 10) の Morton 番号は `1001` | 3 桁 64 語、2 桁座標 256 点 |
+| 5 記号列とトライ | 4 種の記号 | `301` で rank(1, 3) = 1、select(1, 0) = 2 | 空を含む 65 列と全接頭辞 |
+| 6 先読み加算 | 加算の桁 | `333 + 000 + 1 = 1000`（桁の和 4 以上で生成、3 で伝播） | 3 桁 × キャリー 2 通りの 8192 件 |
+
+![4 進 2 桁の n に 13（4 進 31）を掛け、積の上位 1 桁を 5 で割った商として読む表。補正なしで合う条件、余りを下位 3 桁から読む式、範囲を変えて崩れる例](docs/design/images/cheatsheet_division.png)
+
+```sh
+node cheatsheat/examples/demo.mjs
+node --test cheatsheat/tests/radix.test.mjs
+```
+
+- このテストは `npm test` に含まれていません。上のコマンドで別に実行します。
+- デモはすべて二値 CPU 上の JavaScript です。4 値の物理信号で動く回路と、処理速度は確かめていません。
+- 4 進の先行例の区分（実装・報告・案・式）と、一次資料で確かめていない点は [cheatsheat/README.md](cheatsheat/README.md) の「4 進の先行例」に、2〜7 進の比較は [bit-logic-cheatsheat の比較表](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) にあります。
+
+</details>
+
+<details>
 <summary><b>演算の一覧</b>　すべての演算の式と内容</summary>
 
 | 演算 | 式 | 内容 |
@@ -393,7 +422,7 @@ dotnet add package RadianN.QuaditLogic --source ./artifacts
 <details>
 <summary><b>テストと図</b>　確かめ方、図の作り方</summary>
 
-- テスト: `npm test`（式評価スクリプトと、この README の例の確認を含む）と、Windows で `powershell -NoProfile -File tests/Test-QuaditLogic.ps1` を実行します。
+- テスト: `npm test`（式評価スクリプトと、この README の例の確認を含む）と、Windows で `powershell -NoProfile -File tests/Test-QuaditLogic.ps1` を実行します。応用例のテストは `node --test cheatsheat/tests/radix.test.mjs` で別に実行します。
 - 図: 作図スクリプト（`docs/design/work/`）で組み立てて PNG に書き出したもので、同じ図を Claude Design のキャンバスにも置いています。表のマスは `js/quadit.js` の実行結果です。図の一覧、対応する正本、直し方、色と線の約束は [docs/design/images/README.md](docs/design/images/README.md) にあります。
 
 </details>
