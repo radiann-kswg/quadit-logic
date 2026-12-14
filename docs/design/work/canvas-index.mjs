@@ -27,13 +27,15 @@ const titles = {
   QuaditPrior: '先行する四値論理との対応',
   QuaditDivision: '応用例（1）積の上位 1 桁が、5 で割った商になる',
   QuaditApplications: '応用例（2）同じ 0〜3 の桁を、6 通りに使う',
+  QuaditGrayMorton: '応用例（3）1 歩ずつ巡る順と、区画ごとに巡る順',
+  QuaditPrefixAdd: '応用例（4）桁上げを 2 段で決める先読み加算',
 };
 const names = Object.keys(titles);
 for (const n of names) if (!sizes[n]) throw new Error(`sizes.json に ${n} が無い。先に node build.mjs quadit`);
 
 // 新しい枠を置く頁。書いていない図は 'quadit'
 const pages = { quadit: 'quadit-logic', 'quadit-apps': 'quadit-logic：応用例' };
-const pageOf = { QuaditDivision: 'quadit-apps', QuaditApplications: 'quadit-apps' };
+const pageOf = { QuaditDivision: 'quadit-apps', QuaditApplications: 'quadit-apps', QuaditGrayMorton: 'quadit-apps', QuaditPrefixAdd: 'quadit-apps' };
 const W = 1128, GAP_X = 80, GAP_Y = 120, PER_ROW = 4;
 const fresh = names.filter(n => !index.boards[`${n}.dc.html`]);
 for (const id of new Set(fresh.map(n => pageOf[n] ?? 'quadit'))) {

@@ -308,6 +308,10 @@ not(FIRE);      // 3 (BRICK): 乾湿を保って、熱と冷を入れ替える
 
 ![4 進 2 桁の n に 13（4 進 31）を掛け、積の上位 1 桁を 5 で割った商として読む表。補正なしで合う条件、余りを下位 3 桁から読む式、範囲を変えて崩れる例](docs/design/images/cheatsheet_division.png)
 
+![2 桁の Gray 符号 16 語を上の桁を行、下の桁を列に置いたマス目と、16 × 16 の座標を Morton 順に結んだ折れ線。Gray 符号は隣のマスにしか進まず、Morton 順は 4 × 4 の区画を回り切ってから次の区画へ進む](docs/design/images/cheatsheet_gray_morton.png)
+
+![123 + 213 を先読み加算で求める図。桁ごとの和 3・3・6 から P・P・G を作り、1 桁先、2 桁先と合成すると 2 段で全桁の桁上げが決まり、答えは 1002。(G, P) の合成の式と、段数が桁数の対数になること](docs/design/images/cheatsheet_prefix_add.png)
+
 ```sh
 node cheatsheat/examples/demo.mjs
 node --test cheatsheat/tests/radix.test.mjs

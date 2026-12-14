@@ -527,6 +527,144 @@ const applications = page({
   foot: `区分は、関連する先行例がどこまで進んでいるか（bit-logic-cheatsheat の docs/radix.md、2026-12-14 確認）。このデモがそのまま製品に使われているという意味ではない。<br>デモはすべて二値 CPU 上の JavaScript。4 値の物理信号で動く回路と、処理速度は確かめていない。`,
 });
 
+// ---- 図13・14 応用例（cheatsheat/）の続き ----
+// 図13: Gray 符号と Morton 順。並べ方は A.gray・A.morton を実行して作る
+const ACC = '#c2410c'; // 例と飛び越しの強調
+const sq = (x, y, s, fill, extra = '') => `<rect x="${f1(x)}" y="${f1(y)}" width="${s}" height="${s}" rx="6" fill="${fill}"${extra}></rect>`;
+// SVG の中の 4 進の桁（色は本体の W〜Z と同じ）
+const sdg = (s, cx, cy, fs = 14) => {
+  const w = fs - 1, gap = 2, x0 = cx - (s.length * (w + gap) - gap) / 2;
+  return [...s].map((d, i) => `<rect x="${f1(x0 + i * (w + gap))}" y="${f1(cy - fs * 0.72)}" width="${w}" height="${f1(fs * 1.44)}" rx="3" fill="${C[+d].bg}"></rect>`
+    + label(d, x0 + i * (w + gap) + w / 2, cy + fs * 0.36, { fs, mono: true, weight: 700, color: C[+d].fg })).join('');
+};
+const two = n => [BigInt(n >> 2), BigInt(n & 3)];
+const codes16 = Array.from({ length: 16 }, (_, k) => A.gray(two(k)).map(Number));
+{
+  // 隣り合う語は 1 桁だけ ±1。最後から最初へは 1 桁が 3 変わる（偶数基数の反射 Gray は閉路にならない）
+  codes16.forEach((g, k) => { if (k) assert.equal(Math.abs(g[0] - codes16[k - 1][0]) + Math.abs(g[1] - codes16[k - 1][1]), 1); });
+  assert.deepEqual(codes16[15], [3, 0]);
+  assert.equal(A.gray([3n, 0n, 1n]).join(''), '331');
+  for (let k = 0; k < 16; k++) assert.deepEqual(A.gray(A.gray(two(k)), true), two(k));
+}
+function graySvg() {
+  const s = 64, g = 10, ox = 36, oy = 30, at = (r, c) => [ox + c * (s + g) + s / 2, oy + r * (s + g) + s / 2];
+  let inner = '';
+  for (let r = 0; r < 4; r++) inner += label(String(r), ox - 16, at(r, 0)[1] + 5, { fs: 13, mono: true }) + label(String(r), at(0, r)[0], oy - 12, { fs: 13, mono: true });
+  const pos = codes16.map(([a, c]) => at(a, c));
+  for (let k = 0; k < 16; k++) { const [a, c] = codes16[k]; inner += sq(pos[k][0] - s / 2, pos[k][1] - s / 2, s, k % 2 ? '#f7f8f9' : '#ffffff', ` stroke="${RULE}"`); }
+  for (let k = 1; k < 16; k++) inner += link(pos[k - 1], pos[k], 15, { color: SUB, width: 1.5 });
+  codes16.forEach(([a, c], k) => {
+    inner += sdg(`${a}${c}`, pos[k][0], pos[k][1] + 4, 14);
+    inner += label(`#${k}`, pos[k][0] - s / 2 + 6, pos[k][1] - s / 2 + 14, { fs: 11, color: SUB, mono: true, anchor: 'start' });
+  });
+  return svg(ox + 4 * (s + g), oy + 4 * (s + g), '2 桁の Gray 符号 16 語を、上の桁を行、下の桁を列にして置いたマス目。0 番から 15 番まで、隣のマスへ 1 つずつ進む蛇行の道になる', inner);
+}
+// Morton: 座標 (x, y) は 4 進 2 桁ずつ。番号は y0 x0 y1 x1 の 4 桁
+const mval = (x, y) => Number(A.morton(two(x), two(y)).reduce((n, a) => n * 4n + a, 0n));
+const morder = [];
+for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) morder[mval(x, y)] = [x, y];
+{
+  assert.equal(morder.filter(Boolean).length, 256);
+  assert.equal(A.morton([0n, 1n], [1n, 0n]).join(''), '1001'); assert.equal(mval(1, 4), 65);
+  assert.deepEqual([morder[3], morder[4], morder[15], morder[16]], [[3, 0], [0, 1], [3, 3], [4, 0]]);
+  for (let x = 0; x < 16; x++) for (let y = 0; y < 16; y++) assert.deepEqual(A.split(A.morton(two(x), two(y))).map(w => Number(w[0] * 4n + w[1])), [x, y]);
+}
+function mortonSvg() {
+  const s = 22, ox = 44, oy = 30, at = ([x, y]) => [ox + x * s + s / 2, oy + y * s + s / 2];
+  let inner = '';
+  for (let Y = 0; Y < 4; Y++) for (let X = 0; X < 4; X++) inner += `<rect x="${ox + X * 4 * s}" y="${oy + Y * 4 * s}" width="${4 * s}" height="${4 * s}" fill="${(X + Y) % 2 ? '#f3f4f6' : '#ffffff'}" stroke="${RULE}"></rect>`;
+  for (let v = 0; v < 4; v++) {
+    inner += label(`${v}0`, ox + v * 4 * s + 2 * s, oy - 12, { fs: 12, mono: true }) + label(`${v}0`, ox - 22, oy + v * 4 * s + 2 * s + 4, { fs: 12, mono: true });
+  }
+  inner += label('x →', ox + 16 * s + 6, oy - 12, { fs: 12, anchor: 'start' }) + label('y ↓', ox - 22, oy + 16 * s + 20, { fs: 12 });
+  inner += `<path d="${morder.map((p, i) => `${i ? 'L' : 'M'} ${at(p).map(f1).join(' ')}`).join(' ')}" fill="none" stroke="${SUB}" stroke-width="1.2" stroke-linejoin="round"></path>`;
+  inner += morder.map(p => `<circle cx="${f1(at(p)[0])}" cy="${f1(at(p)[1])}" r="2.2" fill="${INK}"></circle>`).join('');
+  inner += line(at(morder[3]), at(morder[4]), 0, ACC).replace('stroke-width="2"', 'stroke-width="3"');
+  inner += arrow(...at(morder[15]), ...at(morder[16]), { color: ACC, width: 2.5, dash: true });
+  const e = at([1, 4]);
+  inner += `<circle cx="${f1(e[0])}" cy="${f1(e[1])}" r="7" fill="none" stroke="${ACC}" stroke-width="2.5"></circle>`;
+  return svg(ox + 16 * s + 34, oy + 16 * s + 30, '座標 0〜15 の 16 × 16 の点を Morton 順に結んだ折れ線。4 × 4 の区画を 1 つ回り切ってから次の区画へ進み、区画の中も同じ形で回る', inner);
+}
+const grayMorton = page({
+  title: '1 歩ずつ巡る順と、区画ごとに巡る順',
+  sub: '反射 Gray 符号は 1 桁だけを ±1 して全語を巡る。Morton 順は 2 軸の桁を交互に並べ、4 × 4 の区画を入れ子に巡る',
+  body: row(40,
+    col(12, h2('Gray 符号', '2 桁 16 語'), graySvg(), note(`上の桁を行、下の桁を列に置くと、通り道は隣のマスにしか進まない。<br>#k は元の番号 k。#4 は ${code('10', 13)} → ${code('13', 13)}（上の桁が奇数なので下の桁を逆に読む）。`, 420),
+      small(`3 桁の例: ${code('301', 13)} → ${code('331', 13)}。最後の #15 ${code('30', 13)} から #0 へは 1 桁が 3 変わるので、閉じた輪にはならない`)),
+    col(12, h2('Morton 順', '座標 (x, y) は 4 進 2 桁ずつ'), mortonSvg(),
+      note(`番号は ${code('y₀ x₀ y₁ x₁', 13)}。上の 2 桁で区画を、下の 2 桁で区画の中の点を選ぶ。`, 440),
+      small(`太線: 区画の中の (3, 0) → (0, 1)。破線: 区画の境目 (3, 3) → (4, 0)。<br>丸: (x, y) = (${code('01', 13)}, ${code('10', 13)}) の番号は ${code('1001', 13)}（十進 65）`)),
+  ),
+  foot: `並べ方は ${code('cheatsheat/examples/radix.mjs')} の ${code('gray')}・${code('morton')} を実行して作り、隣接と往復をこの図を作るときに確かめている。全数の照合は ${code('cheatsheat/tests/radix.test.mjs')}。二値 CPU 上の計算例で、4 値の物理信号では確かめていない。`,
+});
+
+// 図14: 先読み加算（Kogge–Stone）。例は 123 + 213 + 0 = 1002（十進 27 + 39 = 66）
+const Pa = [1n, 2n, 3n], Pc = [2n, 1n, 3n];
+const ks = (() => {
+  const sums = Pa.map((a, i) => Number(a + Pc[i])).reverse(); // 下位から
+  const stages = [sums.map(s => ({ g: s >= 4, p: s === 3 }))];
+  for (let step = 1; step < sums.length; step *= 2) {
+    const prev = stages.at(-1);
+    stages.push(prev.map((hi, i) => i < step ? hi : { g: hi.g || (hi.p && prev[i - step].g), p: hi.p && prev[i - step].p }));
+  }
+  return { sums, stages };
+})();
+{
+  assert.equal(A.prefix(Pa, Pc, 0n).join(''), '1002');
+  assert.deepEqual(ks.sums, [6, 3, 3]);
+  const gp = st => st.map(({ g, p }) => g ? 'G' : p ? 'P' : '-').join('');
+  assert.deepEqual(ks.stages.map(gp), ['GPP', 'GGP', 'GGG']);
+  assert.equal(27 + 39, 66); assert.equal(parseInt('1002', 4), 66);
+}
+function prefixSvg() {
+  const n = 3, cw = 96, ox = 190, colX = i => ox + (n - 1 - i) * cw + cw / 2; // i は下位からの桁番号。左が上位
+  const rows = { a: 30, c: 70, s: 122, st0: 176, st1: 246, st2: 316, carry: 386, out: 440 };
+  const W2 = ox + n * cw + 20;
+  let inner = '';
+  const rowLabel = (t, y, sub = '') => label(t, 8, y + 5, { anchor: 'start', fs: 13, color: INK }) + (sub ? label(sub, 8, y + 22, { anchor: 'start', fs: 11 }) : '');
+  inner += rowLabel('a', rows.a) + rowLabel('c', rows.c) + rowLabel('桁ごとの和', rows.s) + rowLabel('G・P', rows.st0, '1 桁ずつ') + rowLabel('段 1', rows.st1, '2 桁ぶん') + rowLabel('段 2', rows.st2, '4 桁ぶん') + rowLabel('入る桁上げ', rows.carry) + rowLabel('答え', rows.out);
+  for (let i = 0; i < n; i++) {
+    const x = colX(i);
+    inner += sdg(String(Pa[n - 1 - i]), x, rows.a, 16) + sdg(String(Pc[n - 1 - i]), x, rows.c, 16);
+    inner += label(String(ks.sums[i]), x, rows.s + 6, { fs: 16, mono: true, weight: 700, color: INK });
+  }
+  inner += label('+', colX(n - 1) - cw / 2 - 6, rows.c + 6, { fs: 16, mono: true, color: SUB });
+  inner += `<path d="M ${ox + 10} ${rows.c + 22} H ${ox + n * cw - 10}" stroke="${RULE}" stroke-width="1.5"></path>`;
+  const badge = ({ g, p }, x, y) => {
+    const t = g ? 'G' : p ? 'P' : '–', fill = g ? GREEN : p ? PURPLE : '#e6e8eb', fg = g || p ? '#ffffff' : SUB;
+    return `<circle cx="${x}" cy="${y}" r="17" fill="${fill}"></circle>` + label(t, x, y + 6, { fs: 16, mono: true, weight: 700, color: fg });
+  };
+  [rows.st0, rows.st1, rows.st2].forEach((y, s) => {
+    const st = ks.stages[s], step = s ? 2 ** (s - 1) : 0;
+    for (let i = 0; i < n; i++) {
+      if (s) {
+        const yy = [rows.st0, rows.st1, rows.st2][s - 1];
+        inner += line([colX(i), yy + 18], [colX(i), y - 18], 0, RULE);
+        if (i >= step) inner += arrow(colX(i - step) - 12, yy + 14, colX(i) + 12, y - 14, { color: ACC, width: 2 });
+      }
+      inner += badge(st[i], colX(i), y);
+    }
+  });
+  // 入る桁上げ: 下位から cin=0、各桁の G（最後の段）
+  const carries = [0, ...ks.stages.at(-1).map(({ g }) => +g)];
+  for (let i = 0; i <= n; i++) inner += label(String(carries[i]), i < n ? colX(i) : colX(n - 1) - cw, rows.carry + 6, { fs: 15, mono: true, weight: 700, color: i ? GREEN : SUB });
+  inner += sdg('1', colX(n - 1) - cw, rows.out, 16) + sdg('0', colX(2), rows.out, 16) + sdg('0', colX(1), rows.out, 16) + sdg('2', colX(0), rows.out, 16);
+  inner += label('上位 ←', ox + 4, rows.a - 18, { anchor: 'start', fs: 11 }) + label('→ 下位', ox + n * cw - 4, rows.a - 18, { anchor: 'end', fs: 11 });
+  return svg(W2, rows.out + 24, '123 + 213 を先読み加算で求める図。桁ごとの和 3・3・6 から P・P・G を作り、1 桁先、2 桁先と合成すると 2 段で全桁の桁上げが決まり、答えは 1002', inner);
+}
+const prefixAdd = page({
+  title: '桁上げを 2 段で決める先読み加算',
+  sub: '桁ごとの和が 4 以上なら生成 G、ちょうど 3 なら伝播 P。下位の (G, P) を倍々の距離から合成して、全桁の桁上げを同時に出す',
+  body: row(36,
+    col(12, h2('123 + 213 + 0', '4 進 3 桁（十進 27 + 39 = 66）'), prefixSvg(), small('橙の矢印は、その段で読む下位の値（段 1 は 1 桁先、段 2 は 2 桁先）。灰の線は、上の段の値をそのまま受け継ぐ')),
+    col(20,
+      card(col(8, serifH('(G, P) の合成', 16), note(`上位 (G₁, P₁) と下位 (G₀, P₀) を合わせると<br>${code('G = G₁ ∨ (P₁ ∧ G₀)', 13)}、${code('P = P₁ ∧ P₀', 13)}。<br>この合成は結合的なので、区間を倍々に伸ばせる。`)), 440),
+      card(col(8, serifH('段数は桁数の対数', 16), note(`n 桁なら ${code('⌈log₂ n⌉', 13)} 段。3 桁は 2 段、16 桁でも 4 段。<br>リップル加算は、桁上げが下位から 1 桁ずつ順に伝わる。`)), 440),
+      card(col(8, serifH('桁上げから答えへ', 16), note(`入る桁上げは、下位から 0・1・1。最上位から出る 1 が答えの先頭。<br>各桁は ${code('(和 + 入る桁上げ) mod 4', 13)} で ${dg('1002')}。`), small('入力キャリーが 1 のときは、P の区間も桁上げを通す')), 440),
+    )),
+  foot: `計算は ${code('cheatsheat/examples/radix.mjs')} の ${code('prefix')} と同じ手順で、3 桁 × 入力キャリー 2 通りの 8192 件をリップル加算と整数の和に照合している（${code('cheatsheat/tests/radix.test.mjs')}）。二値 CPU 上の機能モデルで、4 値回路の遅延や速度は確かめていない。`,
+});
+
 export const figures = {
   QuaditPairs: { title: 'QuaditPairs', png: 'two_bits.png', html: pairs },
   QuaditViews: { title: 'QuaditViews', png: 'six_views.png', html: views() },
@@ -540,4 +678,6 @@ export const figures = {
   QuaditPrior: { title: 'QuaditPrior', png: 'prior.png', html: prior },
   QuaditDivision: { title: 'QuaditDivision', png: 'cheatsheet_division.png', html: division },
   QuaditApplications: { title: 'QuaditApplications', png: 'cheatsheet_applications.png', html: applications },
+  QuaditGrayMorton: { title: 'QuaditGrayMorton', png: 'cheatsheet_gray_morton.png', html: grayMorton },
+  QuaditPrefixAdd: { title: 'QuaditPrefixAdd', png: 'cheatsheet_prefix_add.png', html: prefixAdd },
 };
