@@ -57,7 +57,7 @@ powershell -NoProfile -File tests/Test-QuaditLogic.ps1
 
 - `docs/OPERATIONS.md` は `node docs/design/work/operations.mjs` で組み立てる。表のマスは実装の実行結果から作り、手で計算して書かない。文を直すときは `operations.mjs` を直して組み立て直す（`docs/OPERATIONS.md` を直接直すと、次の組み立てで消える）。`node skills/quadit-logic/scripts/quadit-eval.mjs "and(a, b)"` のように式評価スクリプトへ渡すと、同じ表が出る。
 - README の図は `node docs/design/work/build.mjs quadit` で書き出す。図の定義は `docs/design/work/quadit.mjs` にあり、図に書く文は `assert` で確かめる。PNG は `docs/design/images/` に入る。図の一覧・対応する正本・直し方・色と線の約束は `docs/design/images/README.md`。図が正本と食い違ったら正本を正とし、図を直す。PNG を画像編集で直さない。
-- 同じ図を Claude Design のキャンバス「リポジトリ README 図解」の頁「quadit-logic」にも置く。図を直したら、キャンバスのアートボード（`project/Quadit*.dc.html`）も送り直す。手順は `docs/design/images/README.md`「図の直し方」。
+- 同じ図を Claude Design のキャンバス「quadit-logic README 図解」にも置く（頁は「値と見方」「演算と先行事例」「論理の外の読み方」「応用例」）。図を直したら、キャンバスのアートボード（`project/Quadit*.dc.html`）も送り直す。手順は `docs/design/images/README.md`「図の直し方」。
 - 作図スクリプト（`docs/design/work/*.mjs`）は Git に入れる。生成物の `docs/design/work/canvas/` と `docs/design/work/out/` は入れない。
 
 ## 版と公開

@@ -1,6 +1,6 @@
 # 閲覧用の図
 
-四値論理の値と演算（値と名前、2 つの桁、5 つの見方、Belnap の四値論理、輪と体の計算）と、論理の外の読み方（四元数の基底、四元素）、0〜3 の桁の応用例（`cheatsheat/`）を人が読み取るための図です。作図スクリプトで HTML を組み立て、PNG に書き出しました。同じ図を Claude Design のキャンバス「リポジトリ README 図解」の頁「quadit-logic」にも置いています。
+四値論理の値と演算（値と名前、2 つの桁、5 つの見方、Belnap の四値論理、輪と体の計算）と、論理の外の読み方（四元数の基底、四元素）、0〜3 の桁の応用例（`cheatsheat/`）を人が読み取るための図です。作図スクリプトで HTML を組み立て、PNG に書き出しました。同じ図を Claude Design のキャンバス「quadit-logic README 図解」にも置いています。
 
 - 正本ではありません。内容の正本は下の表の「対応する箇所」です。食い違ったら正本を正とし、図を直します。
 - 図の中の表のマスと計算例は、作図時に `js/quadit.js` の関数（図 11・12 は `cheatsheat/examples/radix.mjs`）を実行して得た値です。図に書いた文（「2 回で `not` になる」「256 個すべてが作れる」など）は、作図スクリプトの `assert` で確かめています。確かめに失敗すると図は書き出されません。
@@ -39,7 +39,7 @@ node docs/design/work/build.mjs quadit QuaditBelnap # 1 枚だけ
 | `work/quadit.mjs` | 12 枚の図の定義。`js/quadit.js`（図 11・12 は `cheatsheat/examples/radix.mjs`）を実行して表を作り、図の文を `assert` で確かめる。図 9 の名前は C# の実装と式評価スクリプトとも照合する |
 | `work/lib.mjs` | 図の共通部品（書体、表、カード、矢印） |
 | `work/build.mjs` | 高さを測り、PNG を 2 倍の解像度で撮って `docs/design/images/` へ写す。キャンバス用の `.dc.html` を `work/canvas/` に、撮影用の HTML を `work/out/quadit/` に書く（どちらも Git には入れない） |
-| `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` に、12 枚の枠（高さと名前）を書き足す。新しい枠は頁「quadit-logic」に置き、すでにある枠は頁と位置を保つ |
+| `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` に、12 枚の枠（高さと名前）を書き足す。すでにある枠は頁と位置を保ち、新しい枠だけを `pageOf` の頁（図 11・12 は「応用例」、ほかは `quadit`）に並べる |
 | `work/operations.mjs` | `docs/OPERATIONS.md` を `js/quadit.js` の実行結果から組み立てる（図ではなく仕様書の生成） |
 
 キャンバスも直すときは、キャンバスの `project/canvas.json` を読み出して `node docs/design/work/canvas-index.mjs <読み出した canvas.json> <書き出し先>` に通し、書き出した索引と `work/canvas/Quadit*.dc.html` をキャンバスの `project/` へ送ります。

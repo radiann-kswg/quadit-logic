@@ -1,7 +1,8 @@
-// キャンバス「リポジトリ README 図解」の project/canvas.json に、quadit-logic のページと図の枠を書き足す。
+// キャンバス「quadit-logic README 図解」の project/canvas.json に、図の枠を書き足す。
 // 使い方: node canvas-index.mjs <読み出した canvas.json> <書き出し先の canvas.json>
-// 図の高さは out/quadit/sizes.json（node build.mjs quadit が書く）から取る。ほかのページの枠には触れない。
-// すでにある枠の page は書き換えない（キャンバス上で頁を分けたときに、元へ戻さないため）。
+// 図の高さは out/quadit/sizes.json（node build.mjs quadit が書く）から取る。索引にない枠には触れない。
+// すでにある枠は頁と位置を保ち、高さと名前だけ更新する（キャンバス上で頁を分けたり動かしたりしたのを、元へ戻さないため）。
+// 新しい枠だけを、pageOf の頁に 1 行 4 枚ずつ並べる。頁が索引になければ足す。すでにある頁の名前は書き換えない。
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +13,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const sizes = JSON.parse(readFileSync(join(here, 'out', 'quadit', 'sizes.json'), 'utf8'));
 const index = JSON.parse(readFileSync(src, 'utf8'));
 
-// 枠の名前（キャンバスの枠の上に出る）。1 行に 4 枚ずつ並べる
+// 枠の名前（キャンバスの枠の上に出る）
 const titles = {
   QuaditPairs: '4 つの値は、2 つの桁でできている',
   QuaditViews: '同じ 4 つの値の、5 つの見方と 1 つの読み方',
@@ -30,19 +31,29 @@ const titles = {
 const names = Object.keys(titles);
 for (const n of names) if (!sizes[n]) throw new Error(`sizes.json に ${n} が無い。先に node build.mjs quadit`);
 
-if (!index.pages.some(p => p.id === 'quadit')) index.pages.push({ id: 'quadit', name: 'quadit-logic' });
+// 新しい枠を置く頁。書いていない図は 'quadit'
+const pages = { quadit: 'quadit-logic', 'quadit-apps': 'quadit-logic：応用例' };
+const pageOf = { QuaditDivision: 'quadit-apps', QuaditApplications: 'quadit-apps' };
 const W = 1128, GAP_X = 80, GAP_Y = 120, PER_ROW = 4;
-let y = 0;
-for (let r = 0; r < names.length; r += PER_ROW) {
-  const row = names.slice(r, r + PER_ROW);
-  row.forEach((n, i) => {
-    const key = `${n}.dc.html`;
-    // 人がキャンバス上で動かした枠や、別の頁へ移した枠は、位置と頁を保ち、高さと名前だけ更新する
-    const old = index.boards[key];
-    index.boards[key] = { ...(old ?? { x: i * (W + GAP_X), y }), w: W, h: sizes[n].h, title: titles[n], page: old?.page ?? 'quadit' };
-    if (!index.order.includes(key)) index.order.push(key);
-  });
-  y += Math.max(...row.map(n => sizes[n].h)) + GAP_Y;
+const fresh = names.filter(n => !index.boards[`${n}.dc.html`]);
+for (const id of new Set(fresh.map(n => pageOf[n] ?? 'quadit'))) {
+  if (!index.pages.some(p => p.id === id)) index.pages.push({ id, name: pages[id] });
+  // その頁にすでにある枠の下から並べ始める（重ねない）
+  const taken = Object.values(index.boards).filter(e => (e.page ?? index.pages[0]?.id) === id);
+  let y = taken.length ? Math.max(...taken.map(e => e.y + e.h)) + GAP_Y : 0;
+  const row = fresh.filter(n => (pageOf[n] ?? 'quadit') === id);
+  for (let r = 0; r < row.length; r += PER_ROW) {
+    const part = row.slice(r, r + PER_ROW);
+    part.forEach((n, i) => {
+      index.boards[`${n}.dc.html`] = { x: i * (W + GAP_X), y, w: W, h: sizes[n].h, page: id };
+    });
+    y += Math.max(...part.map(n => sizes[n].h)) + GAP_Y;
+  }
+}
+for (const n of names) {
+  const key = `${n}.dc.html`;
+  index.boards[key] = { ...index.boards[key], w: W, h: sizes[n].h, title: titles[n] };
+  if (!index.order.includes(key)) index.order.push(key);
 }
 writeFileSync(dst, JSON.stringify(index, null, 1));
-console.log(`${names.length} boards on page quadit -> ${dst}`);
+console.log(`${names.length} boards (${fresh.length} new) -> ${dst}`);
