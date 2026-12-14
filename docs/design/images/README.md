@@ -32,7 +32,7 @@
 作図スクリプトは `docs/design/work/` にあります。Node.js 18 以上と Google Chrome が要ります（Chrome の場所が既定と違うときは環境変数 `CHROME` で指定します）。
 
 ```sh
-node docs/design/work/build.mjs quadit              # 12 枚すべて
+node docs/design/work/build.mjs quadit              # 14 枚すべて
 node docs/design/work/build.mjs quadit QuaditBelnap # 1 枚だけ
 ```
 
@@ -43,8 +43,16 @@ node docs/design/work/build.mjs quadit QuaditBelnap # 1 枚だけ
 | `work/build.mjs` | 高さを測り、PNG を 2 倍の解像度で撮って `docs/design/images/` へ写す。キャンバス用の `.dc.html` を `work/canvas/` に、撮影用の HTML を `work/out/quadit/` に書く（どちらも Git には入れない） |
 | `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` に、14 枚の枠（高さと名前）を書き足す。すでにある枠は頁と位置を保ち、新しい枠だけを `pageOf` の頁（図 11〜14 は「応用例」、ほかは `quadit`）に並べる |
 | `work/operations.mjs` | `docs/OPERATIONS.md` を `js/quadit.js` の実行結果から組み立てる（図ではなく仕様書の生成） |
+| `work/pdf.mjs` | Markdown を PDF にする（pandoc で HTML にし、図と同じ書体と色で Chrome から印刷）。折りたたんだ章も開いて印刷し、図は PDF に埋め込む。出力は `work/out/pdf/`（Git には入れない） |
 
 キャンバスも直すときは、キャンバスの `project/canvas.json` を読み出して `node docs/design/work/canvas-index.mjs <読み出した canvas.json> <書き出し先>` に通し、書き出した索引と `work/canvas/Quadit*.dc.html` をキャンバスの `project/` へ送ります。
+
+PDF にするときは、pandoc（3.x）と Chrome を用意して次を実行します（場所が既定と違うときは環境変数 `PANDOC`・`CHROME` で指定します）。引数が無ければ、人が読むための 6 本（README・応用例・演算の仕様・この図の一覧・.NET の README・Claude Code のスキル）を組みます。
+
+```sh
+node docs/design/work/pdf.mjs                     # 6 本すべて
+node docs/design/work/pdf.mjs docs/OPERATIONS.md  # 1 本だけ
+```
 
 ## 図の約束
 
