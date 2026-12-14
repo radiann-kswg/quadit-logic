@@ -4,12 +4,15 @@ Four-valued logic for plain C# / .NET. `Quadit` is an enum of four values (`W`, 
 read as two bits: W 00, X 01, Y 10, Z 11. The high bit selects the pair (WX or YZ) and the low bit
 the position inside the pair.
 
-The operations fall into five views of the same four values: two by two (`Not`, `And`, `Or`, `Xor`,
-`Nand`, `Nor`, `Xnor`, `Implies`, `High`, `Low`, `Partner`, `Opposite`), the chain (`Min`, `Max`, the
-Lukasiewicz, Goedel and Sugihara connectives, `Median`), the ring mod 4 (`Turn`, `TurnBack`, `Add`, `Subtract`,
-`Negate`, `Multiply`), Belnap's four-valued logic (`NotBelnap`, `Conflate`, `Consensus`, `Gullibility`)
-and the field GF(4) (`MultiplyGalois`, `InverseGalois`, `DivideGalois`, `Conjugate`; the sum is `Xor`;
-dividing by `W` throws `DivideByZeroException`). Every table is in `docs/OPERATIONS.md` of the repository.
+The operations fall into five views of the same four values:
+
+- **Two by two**: `Not`, `And`, `Or`, `Xor`, `Nand`, `Nor`, `Xnor`, `Implies`, `High`, `Low`, `Partner`, `Opposite`
+- **The chain** W < X < Y < Z: `Min`, `Max`, `Median`, and the Lukasiewicz, Goedel and Sugihara connectives
+- **The ring mod 4**: `Turn`, `TurnBack`, `Add`, `Subtract`, `Negate`, `Multiply`
+- **Belnap's four-valued logic**: `NotBelnap`, `Conflate`, `Consensus`, `Gullibility`
+- **The field GF(4)**: `MultiplyGalois`, `InverseGalois`, `DivideGalois`, `Conjugate` (the sum is `Xor`; dividing by `W` throws `DivideByZeroException`)
+
+Every table is in `docs/OPERATIONS.md` of the repository.
 
 ```csharp
 using RadianN.Logic;
