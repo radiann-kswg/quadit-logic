@@ -441,6 +441,92 @@ const prior = page({
   foot: `太枠は、左の 3 つの含意の結果がそろわない 4 マス。${code('impliesSugihara')} は、X → X と Y → Y が Z ではなく Y になる。<br>Belnap の値の名前（${code('FALSE')}〜${code('TRUE')}）と Verilog の割り当ては解釈の一例。Belnap の ∧・∨ の表とは、テストで 1 マスずつ照合している。<br>「—」は、対応する関数が無いところ。`,
 });
 
+// ---- 図11・12 応用例（cheatsheat/） ----
+// 表のマスと計算例は cheatsheat/examples/radix.mjs を実行して作る。図に書く文は assert で確かめる。
+const A = await import('../../../cheatsheat/examples/radix.mjs');
+const q4 = (n, w = 0) => n.toString(4).padStart(w, '0');
+// 4 進の桁。色は本体の W・X・Y・Z と同じ（桁の値 0〜3 が W〜Z）
+const dg = (s, fs = 15) => `<span style="display: inline-flex; gap: 2px">${[...s].map(d => `<span style="display: inline-block; min-width: ${fs - 3}px; padding: 1px 3px; border-radius: 4px; background: ${C[+d].bg}; color: ${C[+d].fg}; font-family: ${MONO}; font-size: ${fs}px; font-weight: 700; text-align: center; line-height: ${fs + 6}px">${d}</span>`).join('')}</span>`;
+const bar = `<span style="margin: 0 4px; color: ${SUB}; font-family: ${MONO}; font-size: 15px">│</span>`;
+{
+  const { b, y, x, k, N } = A, B = b ** BigInt(k);
+  assert.deepEqual([b, y, x, k, N, B], [4n, 5n, 13n, 3, 15n, 64n]);
+  assert.equal(x, (B + y - 1n) / y); assert.equal(x * y - B, 1n); assert.ok(N * (x * y - B) < B);
+  for (let n = 0n; n <= N; n++) { const h = A.high(n); assert.deepEqual([h.q, h.r, A.direct(n)], [n / y, n % y, n % y]); }
+  // 範囲を変えたときの崩れ方（README「範囲を変えるとき」「十分条件の限界」と同じ数）
+  assert.deepEqual([64n * x / B, 64n / y], [13n, 12n]);
+  assert.deepEqual([4n * 4n / 16n, 4n / y], [1n, 0n]); assert.equal((16n + y - 1n) / y, 4n);
+  assert.ok(15n * (7n * 10n - B) >= B); assert.equal(7n, (B + 9n) / 10n);
+  for (let n = 0n; n <= 15n; n++) assert.equal(n * 7n / B, n / 10n);
+  assert.deepEqual([(11n * 7n % B) * 10n / B, 11n % 10n], [2n, 1n]);
+}
+function divTable() {
+  const { y, N, high } = A, h = 30;
+  const head = t => cell(headText(t), PANEL, 36);
+  let s = `<div style="display: grid; grid-template-columns: 74px 74px 210px 64px 64px; gap: 2px; border-radius: 8px; overflow: hidden">`;
+  s += ['n（十進）', 'n（4 進）', 'n × 31（上位│下位）', '商', '余り'].map(head).join('');
+  for (let n = 0n; n <= N; n++) {
+    const { top, low, q, r } = high(n), first = r === 0n, bg = q % 2n ? '#ffffff' : '#f7f8f9';
+    const ring = first && n > 0n;
+    const c = (inner, back = bg) => `<div style="height: ${h}px; display: flex; align-items: center; justify-content: center; background: ${back}${ring ? `; box-shadow: inset 0 2px 0 ${INK}` : ''}">${inner}</div>`;
+    s += c(mono(String(n), 14, SUB, 400)) + c(dg(q4(n, 2), 13)) + c(`${dg(top, 14)}${bar}${dg(low, 14)}`) + c(mono(String(q), 15, INK, 700), C[Number(q)].bg) + c(mono(String(r), 14, SUB, 400));
+  }
+  return s + '</div>';
+}
+const division = page({
+  title: '積の上位 1 桁が、5 で割った商になる',
+  sub: '4 進 2 桁の n（0〜15）に 13（4 進 31）を掛けて 4 桁にし、右 3 桁を落とす。割り算も補正も使わない',
+  body: row(36,
+    col(12, h2('n ÷ 5', '16 入力すべて'), divTable(), small(`太線は商が 1 つ増える行（n = 5・10・15）。桁の色は本体の W〜Z と同じ`)),
+    col(20,
+      card(col(8, serifH('なぜ補正なしで合うか', 16), note(`${code('B = 4³ = 64', 13)}、${code('x = ⌈B / 5⌉ = 13', 13)}。<br>${code('e = 5x − B = 1', 13)} で、${code('15 × e = 15 &lt; 64', 13)}。<br>この条件なら、切り捨ての誤差が次の整数まで届かない。`), small('Lemire ほか（2021）§4.1–4.2 の条件を 4 進に当てはめた')), 470),
+      card(col(8, serifH('余りは下位 3 桁から', 16), note(`下位 L に 5 を掛けて上位を読むと余り。<br>${code('L × 5 = r × 64 + n × e', 13)} なので、上の条件のもとで ${code('⌊5L / 64⌋ = r', 13)}。<br>例: n = 9 は下位 ${dg('311', 13)}（53）で、${code('⌊265 / 64⌋ = 4', 13)}。`)), 470),
+      card(col(8, serifH('範囲を変えると崩れる', 16), note(`入力を 3 桁に広げると、n = 64 で 13（正解 12）。<br>右 2 桁だけ落とす（x = 4）と、n = 4 で 1（正解 0）。<br>10 で割る（x = 7）と ${code('15 × 6 = 90 ≥ 64', 13)} で条件を外れる。<br>商は全件合うが、n = 11 の下位からの余りは 2（正解 1）。`), small('条件は十分条件。崩れる例もテストで確かめている')), 470),
+    )),
+  foot: `二値 CPU 上の JavaScript（BigInt）で全入力を照合した計算例。4 値の物理信号で動く回路や、処理速度は確かめていない。式と照合は ${code('cheatsheat/examples/radix.mjs')} と ${code('cheatsheat/tests/radix.test.mjs')}。`,
+});
+
+// 6 系統。区分は bit-logic-cheatsheat の docs/radix.md（4 進の行、2026-12-14 確認）
+{
+  const Aw = [3n, 0n, 1n], Cw = [1n, 1n, 1n], s = w => w.join('');
+  assert.equal(A.high(15n).top, '3'); assert.equal(A.high(15n).low, '003');
+  assert.deepEqual(A.bag(3n, 1n), { common: 1n, left: 2n, complement: 0n }); assert.equal(A.total(Aw), 4n);
+  assert.equal(A.compare(Aw, Cw), 0b1000001n); assert.equal(A.nonzero(Aw), 2);
+  assert.equal(s(A.gray(Aw)), '331'); assert.equal(s(A.gray([3n, 3n, 1n], true)), '301'); assert.equal(s(A.morton([0n, 1n], [1n, 0n])), '1001');
+  assert.deepEqual([A.index(Aw).rank(1n, 3), A.index(Aw).select(1n, 0)], [1, 2]);
+  assert.equal(A.trie([[0n, 1n], [0n, 2n], [1n, 0n]])([0n]), 2);
+  assert.equal(s(A.prefix([3n, 3n, 3n], [0n, 0n, 0n], 1n)), '1000'); assert.equal(s(A.prefix(Aw, Cw, 1n)), '1013');
+}
+const KIND = {
+  実装: { fg: '#1f5f8b', bg: '#e3eef6', text: '公開されたコード' },
+  報告: { fg: '#2f6b3f', bg: '#e4f0e7', text: '著者による実験' },
+  案: { fg: '#8a5a12', bg: '#f6ecd9', text: '設計・シミュレーション' },
+  式: { fg: '#555c63', bg: '#eceef0', text: '一般の定義を当てはめた' },
+};
+const tag = k => `<span style="flex: none; white-space: nowrap; display: inline-block; padding: 2px 8px; border-radius: 999px; background: ${KIND[k].bg}; color: ${KIND[k].fg}; font-size: 13px; font-weight: 700; line-height: 18px">${k}</span>`;
+const eq = (...xs) => `<div style="font-family: ${MONO}; font-size: 14px; line-height: 26px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap">${xs.join('')}</div>`;
+const t = s => `<span style="font-family: ${SANS}; font-size: 13px; color: ${SUB}">${s}</span>`;
+function system(no, title, what, ex, checked, kind, src) {
+  return card(col(10,
+    `<div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: ${MONO}; font-size: 13px; color: ${SUB}">${no}</span>${serifH(title, 17)}</div>`,
+    small(what), ex,
+    `<div style="margin-top: 2px; padding-top: 10px; border-top: 1px solid ${RULE}; display: flex; flex-direction: column; gap: 6px">${note(`<b>照合</b>　${checked}`)}<div style="display: flex; gap: 8px; align-items: baseline">${tag(kind)}${note(src)}</div></div>`), 320);
+}
+const applications = page({
+  title: '同じ 0〜3 の桁を、6 通りに使う',
+  sub: '桁を数・個数・ビット欄・座標・記号・加算の桁として読む。計算例は 3 桁の語 301 から（桁の色は本体の W〜Z と同じ）',
+  body: rowS(20,
+      system('1', '整数の乗除算', '定数を掛けて、上位の桁を読む', eq(dg('33'), '×', dg('31'), '=', dg('3'), bar, dg('003'), t('15 ÷ 5 = 3')), '16 入力の商と余り', '案', 'Etiemble §III-A（四値 CNTFET 乗算器。表 II に積と合わない行）'),
+      system('2', '多重集合', '桁を「上限 3 の個数」として読む', eq(t('個数'), dg('3'), t('と'), dg('1'), t('→ 共通 1・差 2・補 0')) + eq(t('計数列'), dg('301'), t('の総数 4')), '16 対（コピーを並べて数えた結果と）', '式', 'Girish・John §2（上限付き多重集合）'),
+      system('3', 'ワード内並列', '1 桁＝2 ビット＋借り止め 1 ビット', eq(dg('301'), '≥', dg('111'), t('→ 真・偽・真')), '3 レーンの 4096 対', '実装', `BWA v0.7.17 の ${code('__occ_aux', 13)}（2 ビット記号の数え上げ）`))
+    + rowS(20,
+      system('4', 'Gray 符号・Morton 順', '1 つずつ ±1 で巡る並べ方と、2 軸の桁の交互配置', eq(dg('301'), '→', dg('331'), t('Gray')) + eq(t('(x, y) = ('), dg('01'), t(','), dg('10'), t(') →'), dg('1001')), '3 桁 64 語、2 桁座標 256 点', '式', 'Bouyuklieva ほか 表 2、Dick §2.3'),
+      system('5', '記号列とトライ', '4 種の記号の出現位置と、4 分岐の木', eq(dg('301'), t('rank(1, 3) = 1・select(1, 0) = 2')) + eq(dg('01'), t('・'), dg('02'), t('・'), dg('10'), t('のうち先頭が 0 は 2 語')), '65 列（空を含む）と全接頭辞', '報告', 'Gottlieb・Reinert 表 2（4 記号の rank の実測）'),
+      system('6', '先読み加算', '桁の和 4 以上で生成 G、3 で伝播 P', eq(dg('333'), '+', dg('000'), '+ 1 =', dg('1000')), '3 桁 × キャリー 2 通りの 8192 件', '案', 'Borgström ほか §4.1（Kogge–Stone 型の機能モデル）'))
+    + `<div style="display: flex; gap: 18px; flex-wrap: wrap; align-items: center">${Object.entries(KIND).map(([k, v]) => `<span style="display: inline-flex; gap: 8px; align-items: center">${tag(k)}<span style="font-size: 13px; color: ${SUB}">${v.text}</span></span>`).join('')}</div>`,
+  foot: `区分は、関連する先行例がどこまで進んでいるか（bit-logic-cheatsheat の docs/radix.md、2026-12-14 確認）。このデモがそのまま製品に使われているという意味ではない。<br>デモはすべて二値 CPU 上の JavaScript。4 値の物理信号で動く回路と、処理速度は確かめていない。`,
+});
+
 export const figures = {
   QuaditPairs: { title: 'QuaditPairs', png: 'two_bits.png', html: pairs },
   QuaditViews: { title: 'QuaditViews', png: 'six_views.png', html: views() },
@@ -452,4 +538,6 @@ export const figures = {
   QuaditElements: { title: 'QuaditElements', png: 'elements.png', html: elements },
   QuaditNames: { title: 'QuaditNames', png: 'names.png', html: namesFig },
   QuaditPrior: { title: 'QuaditPrior', png: 'prior.png', html: prior },
+  QuaditDivision: { title: 'QuaditDivision', png: 'cheatsheet_division.png', html: division },
+  QuaditApplications: { title: 'QuaditApplications', png: 'cheatsheet_applications.png', html: applications },
 };
