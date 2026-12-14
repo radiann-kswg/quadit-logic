@@ -13,8 +13,6 @@ JavaScript・Unity C#・.NET C#・Claude Code プラグインで使えます。�
 | 2 | `Y` | 10 | 両方 `BOTH` |
 | 3 | `Z` | 11 | 真 `TRUE` |
 
-![値と名前の早見表。4 つの値それぞれの、2 桁の書き方、JavaScript と C# の定数（基本の名前・Belnap の名前・四元素の名前）、式評価で書ける語。下に、同じ演算の 3 つの書き方と、式評価の記号と日本語名](docs/design/images/names.png)
-
 - 値は整数 `0`〜`3` です。どの名前も同じ値の定数で、混ぜて書けます。4 つの値が何を表すかは決めていません（Belnap や四元素の名前は、解釈の一例です）。
 - 2 桁の上の桁が「どちらの組か（WX か YZ か）」、下の桁が「組の中のどちらか」です。`and`・`or`・`xor` は、2 つの桁をそれぞれ二値として計算します。
 
@@ -43,8 +41,8 @@ Unity C#・.NET・Claude Code プラグインでの入れ方は、下の「使�
 | --- | --- | --- |
 | 2×2 | 2 つの桁をそれぞれ二値として扱う | `not`・`and`・`or`・`xor`・`nand`・`nor`・`xnor`・`implies`・`high`・`low`・`partner`・`opposite` |
 | 一列 | W < X < Y < Z の大小 | `min`・`max`・`median`・`impliesLukasiewicz`・`andLukasiewicz`・`orLukasiewicz`・`impliesGodel`・`impliesSugihara` |
-| Belnap | 真理の順序と、情報の順序 | `notBelnap`・`conflate`・`consensus`・`gullibility` |
 | 輪 | 4 で割った余り | `turn`・`turnBack`・`add`・`subtract`・`negate`・`multiply` |
+| Belnap | 真理の順序と、情報の順序 | `notBelnap`・`conflate`・`consensus`・`gullibility` |
 | 体 | 4 つの元の体 GF(4) の四則 | `multiplyGalois`・`inverseGalois`・`divideGalois`・`conjugate` |
 
 ![同じ 4 つの値の 5 つの見方（2×2・一列・輪・Belnap・体）と、それぞれに属する演算。6 枚目は読み方の一例である四元数の基底](docs/design/images/six_views.png)
@@ -59,6 +57,8 @@ Unity C#・.NET・Claude Code プラグインでの入れ方は、下の「使�
 
 <details>
 <summary><b>値の名前と予約語</b>　言語ごとの定数、式評価で書ける語、範囲外の値</summary>
+
+![値と名前の早見表。4 つの値それぞれの、2 桁の書き方、JavaScript と C# の定数（基本の名前・Belnap の名前・四元素の名前）、式評価で書ける語。下に、同じ演算の 3 つの書き方と、式評価の記号と日本語名](docs/design/images/names.png)
 
 #### 値の名前
 
@@ -299,40 +299,6 @@ not(FIRE);      // 3 (BRICK): 乾湿を保って、熱と冷を入れ替える
 </details>
 
 <details>
-<summary><b>応用例</b>　0〜3 の桁で、割り算・集合・ビット欄・符号・記号列・加算</summary>
-
-![0〜3 の桁の 6 通りの使い方。整数の乗除算、多重集合、ワード内並列、Gray 符号と Morton 順、記号列とトライ、先読み加算の計算例と、全数照合の件数、4 進の先行例の区分](docs/design/images/cheatsheet_applications.png)
-
-[cheatsheat/](cheatsheat/README.md) には、0〜3 の値を 4 進の桁として使う応用例 6 つの計算式と全数テストがあります。本体の演算（桁ごとの `and`、4 で割った余りの `multiply` など）とは別に、多桁の整数を BigInt で計算します。
-
-| 用途 | 桁の読み方 | 計算例 | 全数照合 |
-| --- | --- | --- | --- |
-| 1 整数の乗除算 | 4 進の数 | 15 ÷ 5 は `33 × 31 = 3│003` の上位 1 桁で 3 | 16 入力の商と余り |
-| 2 多重集合 | 上限 3 の個数 | 個数 3 と 1 の共通は 1、差は 2、補は 0 | 16 対 |
-| 3 ワード内並列 | 2 ビット＋借り止め 1 ビット | `301 ≥ 111` は桁ごとに真・偽・真 | 3 レーンの 4096 対 |
-| 4 Gray 符号・Morton 順 | 符号語・座標 | `301` の Gray 符号は `331`、座標 (01, 10) の Morton 番号は `1001` | 3 桁 64 語、2 桁座標 256 点 |
-| 5 記号列とトライ | 4 種の記号 | `301` で rank(1, 3) = 1、select(1, 0) = 2 | 空を含む 65 列と全接頭辞 |
-| 6 先読み加算 | 加算の桁 | `333 + 000 + 1 = 1000`（桁の和 4 以上で生成、3 で伝播） | 3 桁 × キャリー 2 通りの 8192 件 |
-
-![4 進 2 桁の n に 13（4 進 31）を掛け、積の上位 1 桁を 5 で割った商として読む表。補正なしで合う条件、余りを下位 3 桁から読む式、範囲を変えて崩れる例](docs/design/images/cheatsheet_division.png)
-
-![2 桁の Gray 符号 16 語を上の桁を行、下の桁を列に置いたマス目と、16 × 16 の座標を Morton 順に結んだ折れ線。Gray 符号は隣のマスにしか進まず、Morton 順は 4 × 4 の区画を回り切ってから次の区画へ進む](docs/design/images/cheatsheet_gray_morton.png)
-
-![123 + 213 を先読み加算で求める図。桁ごとの和 3・3・6 から P・P・G を作り、1 桁先、2 桁先と合成すると 2 段で全桁の桁上げが決まり、答えは 1002。(G, P) の合成の式と、段数が桁数の対数になること](docs/design/images/cheatsheet_prefix_add.png)
-
-```sh
-node cheatsheat/examples/demo.mjs
-node --test cheatsheat/tests/radix.test.mjs
-```
-
-- このテストは `npm test` にも含まれています。
-- Unity・.NET 向けの C# 版（パッケージには入れていない見本）は [cheatsheat/csharp/QuaditRadix.cs](cheatsheat/csharp/QuaditRadix.cs) です。そのテストは `tests/Test-QuaditLogic.ps1` が続けて実行します。
-- デモはすべて二値 CPU 上の JavaScript です。4 値の物理信号で動く回路と、処理速度は確かめていません。
-- 4 進の先行例の区分（実装・報告・案・式）と、一次資料で確かめていない点は [cheatsheat/README.md](cheatsheat/README.md) の「4 進の先行例」に、2〜7 進の比較は [bit-logic-cheatsheat の比較表](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) にあります。
-
-</details>
-
-<details>
 <summary><b>演算の一覧</b>　すべての演算の式と内容</summary>
 
 | 演算 | 式 | 内容 |
@@ -431,6 +397,34 @@ dotnet add package RadianN.QuaditLogic --source ./artifacts
 /quadit-logic:quadit-logic consensus(false, true)
 /quadit-logic:quadit-logic opposite(fire)
 ```
+
+</details>
+
+<details>
+<summary><b>応用例（4 進の桁）</b>　定数での割り算、多重集合、Gray・Morton、先読み加算など 6 系統</summary>
+
+![0〜3 の桁の 6 通りの使い方。整数の乗除算、多重集合、ワード内並列、Gray 符号と Morton 順、記号列とトライ、先読み加算の計算例と、全数照合の件数、4 進の先行例の区分](docs/design/images/cheatsheet_applications.png)
+
+[cheatsheat/](cheatsheat/README.md) には、0〜3 の値を 4 進の桁として使う応用例 6 つの計算式と全数テスト、割り算・Gray 符号と Morton 順・先読み加算の詳しい図があります。本体の演算（桁ごとの `and`、4 で割った余りの `multiply` など）とは別に、多桁の整数を BigInt で計算します。
+
+| 用途 | 桁の読み方 | 計算例 | 全数照合 |
+| --- | --- | --- | --- |
+| 1 整数の乗除算 | 4 進の数 | 15 ÷ 5 は `33 × 31 = 3│003` の上位 1 桁で 3 | 16 入力の商と余り |
+| 2 多重集合 | 上限 3 の個数 | 個数 3 と 1 の共通は 1、差は 2、補は 0 | 16 対 |
+| 3 ワード内並列 | 2 ビット＋借り止め 1 ビット | `301 ≥ 111` は桁ごとに真・偽・真 | 3 レーンの 4096 対 |
+| 4 Gray 符号・Morton 順 | 符号語・座標 | `301` の Gray 符号は `331`、座標 (01, 10) の Morton 番号は `1001` | 3 桁 64 語、2 桁座標 256 点 |
+| 5 記号列とトライ | 4 種の記号 | `301` で rank(1, 3) = 1、select(1, 0) = 2 | 空を含む 65 列と全接頭辞 |
+| 6 先読み加算 | 加算の桁 | `333 + 000 + 1 = 1000`（桁の和 4 以上で生成、3 で伝播） | 3 桁 × 桁上げ 2 通りの 8192 件 |
+
+```sh
+node cheatsheat/examples/demo.mjs
+node --test cheatsheat/tests/radix.test.mjs
+```
+
+- このテストは `npm test` にも含まれています。
+- Unity・.NET 向けの C# 版（パッケージには入れていない見本）は [cheatsheat/csharp/QuaditRadix.cs](cheatsheat/csharp/QuaditRadix.cs) です。そのテストは `tests/Test-QuaditLogic.ps1` が続けて実行します。
+- デモはすべて二値 CPU 上の JavaScript です。4 値の物理信号で動く回路と、処理速度は確かめていません。
+- 4 進の先行例の区分（実装・報告・案・式）と、一次資料で確かめていない点は [cheatsheat/README.md](cheatsheat/README.md) の「4 進の先行例」に、2〜7 進の比較は [bit-logic-cheatsheat の比較表](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) にあります。
 
 </details>
 
