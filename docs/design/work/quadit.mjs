@@ -453,7 +453,7 @@ const bar = `<span style="margin: 0 4px; color: ${SUB}; font-family: ${MONO}; fo
   assert.deepEqual([b, y, x, k, N, B], [4n, 5n, 13n, 3, 15n, 64n]);
   assert.equal(x, (B + y - 1n) / y); assert.equal(x * y - B, 1n); assert.ok(N * (x * y - B) < B);
   for (let n = 0n; n <= N; n++) { const h = A.high(n); assert.deepEqual([h.q, h.r, A.direct(n)], [n / y, n % y, n % y]); }
-  // 範囲を変えたときの崩れ方（README「範囲を変えるとき」「十分条件の限界」と同じ数）
+  // 範囲を変えたときの崩れ方（README「範囲を変えるとき」「商の条件と余りの条件の違い」と同じ数）
   assert.deepEqual([64n * x / B, 64n / y], [13n, 12n]);
   assert.deepEqual([4n * 4n / 16n, 4n / y], [1n, 0n]); assert.equal((16n + y - 1n) / y, 4n);
   assert.ok(15n * (7n * 10n - B) >= B); assert.equal(7n, (B + 9n) / 10n);
@@ -480,7 +480,7 @@ const division = page({
     col(12, h2('n ÷ 5', '16 入力すべて'), divTable(), small(`太線は商が 1 つ増える行（n = 5・10・15）。桁の色は本体の W〜Z と同じ`)),
     col(20,
       card(col(8, serifH('なぜ補正なしで合うか', 16), note(`${code('B = 4³ = 64', 13)}、${code('x = ⌈B / 5⌉ = 13', 13)}。<br>${code('e = 5x − B = 1', 13)} で、${code('15 × e = 15 &lt; 64', 13)}。<br>この条件なら、切り捨ての誤差が次の整数まで届かない。`), small('Lemire ほか（2021）§4.1–4.2 の条件を 4 進に当てはめた')), 470),
-      card(col(8, serifH('余りは下位 3 桁から', 16), note(`下位 L に 5 を掛けて上位を読むと余り。<br>${code('L × 5 = r × 64 + n × e', 13)} なので、上の条件のもとで ${code('⌊5L / 64⌋ = r', 13)}。<br>例: n = 9 は下位 ${dg('311', 13)}（53）で、${code('⌊265 / 64⌋ = 4', 13)}。`)), 470),
+      card(col(8, serifH('余りは下位 3 桁から', 16), note(`下位 L に 5 を掛けて上位を読むと余り。<br>${code('L × 5 = r × 64 + n × e', 13)} なので、<br>上の条件のもとで ${code('⌊5L / 64⌋ = r', 13)}。<br>例: n = 9 は下位 ${dg('311', 13)}（53）で、${code('⌊265 / 64⌋ = 4', 13)}。`)), 470),
       card(col(8, serifH('範囲を変えると崩れる', 16), note(`入力を 3 桁に広げると、n = 64 で 13（正解 12）。<br>右 2 桁だけ落とす（x = 4）と、n = 4 で 1（正解 0）。<br>10 で割る（x = 7）と ${code('15 × 6 = 90 ≥ 64', 13)} で条件を外れる。<br>商は全件合うが、n = 11 の下位からの余りは 2（正解 1）。`), small('条件は十分条件。崩れる例もテストで確かめている')), 470),
     )),
   foot: `二値 CPU 上の JavaScript（BigInt）で全入力を照合した計算例。4 値の物理信号で動く回路や、処理速度は確かめていない。式と照合は ${code('cheatsheat/examples/radix.mjs')} と ${code('cheatsheat/tests/radix.test.mjs')}。`,
