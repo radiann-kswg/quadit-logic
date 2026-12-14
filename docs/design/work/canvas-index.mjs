@@ -29,13 +29,16 @@ const titles = {
   QuaditApplications: '応用例（2）同じ 0〜3 の桁を、6 通りに使う',
   QuaditGrayMorton: '応用例（3）1 歩ずつ巡る順と、区画ごとに巡る順',
   QuaditPrefixAdd: '応用例（4）桁上げを 2 段で決める先読み加算',
+  QuaditExpression: '式評価で式を読む',
+  QuaditReadings: '論理の外の読み方（3）四句分別と DNA の塩基',
+  QuaditMap: '2 つの実装を 4 つの場所で使い、表で確かめる',
 };
 const names = Object.keys(titles);
 for (const n of names) if (!sizes[n]) throw new Error(`sizes.json に ${n} が無い。先に node build.mjs quadit`);
 
 // 新しい枠を置く頁。書いていない図は 'quadit'
-const pages = { quadit: 'quadit-logic', 'quadit-apps': 'quadit-logic：応用例' };
-const pageOf = { QuaditDivision: 'quadit-apps', QuaditApplications: 'quadit-apps', QuaditGrayMorton: 'quadit-apps', QuaditPrefixAdd: 'quadit-apps' };
+const pages = { quadit: 'quadit-logic', 'quadit-readings': 'quadit-logic：論理の外の読み方', 'quadit-apps': 'quadit-logic：応用例', 'quadit-usage': 'quadit-logic：使い方と確かめ方' };
+const pageOf = { QuaditDivision: 'quadit-apps', QuaditApplications: 'quadit-apps', QuaditGrayMorton: 'quadit-apps', QuaditPrefixAdd: 'quadit-apps', QuaditReadings: 'quadit-readings', QuaditMap: 'quadit-usage' };
 const W = 1128, GAP_X = 80, GAP_Y = 120, PER_ROW = 4;
 const fresh = names.filter(n => !index.boards[`${n}.dc.html`]);
 for (const id of new Set(fresh.map(n => pageOf[n] ?? 'quadit'))) {

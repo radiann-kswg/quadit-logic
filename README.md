@@ -102,6 +102,8 @@ Unity C#・.NET・Claude Code プラグインでの入れ方は、下の「使�
 | 0〜3 以外の値を渡す | `RangeError` | `ArgumentOutOfRangeException` | エラー |
 | W（0）の逆数、W での割り算 | `RangeError` | `DivideByZeroException` | 表のマスが「—」 |
 
+![式評価で式を読む図。記号の結び付きの強さ（~ が最も強く、*、+ と -、&、^、| の順に弱い）、y ^ x & z + x を読んだ木と 1 つずつの計算（答えは Y、左から読むと W）、値が無いときの JavaScript・C#・式評価の扱いと divideGalois(Y, x) の表](docs/design/images/expression.png)
+
 </details>
 
 <details>
@@ -286,7 +288,13 @@ not(FIRE);      // 3 (BRICK): 乾湿を保って、熱と冷を入れ替える
 - 一列 W < X < Y < Z は、外へ向かう元素（火・風）から中心へ向かう元素（水・形）への順です。
 - この並びは選び方の一つです。五行（quint-logic の木・火・土・金・水）とは別の体系で、対応は付けていません。占術上の意味は主張しません。
 
-四句分別（有・無・亦有亦無・非有非無）と DNA の塩基の読み方は、[docs/OPERATIONS.md](docs/OPERATIONS.md)「値の読み方（解釈の一例）」にあります。
+#### 四句分別と DNA の塩基
+
+![四句分別と DNA の塩基を 2 行 2 列に置いた図。四句分別では上の桁が「有を含む」、下の桁 0 が「無を含む」で、notBelnap が無と有を入れ替える。塩基では上の桁がアミノとケト、下の桁がプリンとピリミジンで、not が相補、opposite がトランジション、partner が相補でないトランスバージョン。置換を続けた結果が xor の表になること](docs/design/images/catuskoti_dna.png)
+
+- 四句分別（有・無・亦有亦無・非有非無）は、Belnap の読み方と同じ割り当てです。否定 `notBelnap` は有と無を入れ替え、亦有亦無と非有非無は否定しても変わりません。
+- 塩基 A・C・G・T では、上の桁がアミノとケト、下の桁がプリンとピリミジンにあたります。`not` は相補、`opposite` はトランジション、`partner` は相補でないトランスバージョンで、置換を続けた結果は `xor` の表になります。
+- 詳しくは [docs/OPERATIONS.md](docs/OPERATIONS.md)「値の読み方（解釈の一例）」にあります。
 
 </details>
 
@@ -358,6 +366,8 @@ node --test cheatsheat/tests/radix.test.mjs
 <details>
 <summary><b>使い方</b>　JavaScript／Unity C#／.NET／Claude Code プラグイン</summary>
 
+![ファイルの地図。JavaScript の実装 js/quadit.js と C# の実装 unity/Runtime/QuaditLogic.cs を、JavaScript・Unity・.NET・Claude Code の 4 つの場所で使い、npm test・Test-QuaditLogic.ps1・作図の assert で確かめる](docs/design/images/file_map.png)
+
 #### JavaScript (ES modules)
 
 ```sh
@@ -427,7 +437,7 @@ dotnet add package RadianN.QuaditLogic --source ./artifacts
 <details>
 <summary><b>テストと図</b>　確かめ方、図の作り方</summary>
 
-- テスト: `npm test`（式評価スクリプト、この README の例、応用例の確認を含む）と、Windows で `powershell -NoProfile -File tests/Test-QuaditLogic.ps1`（応用例の C# 版のテストも続けて実行）を実行します。
+- テスト: `npm test`（式評価スクリプト、この README の例、応用例の確認を含む）と、Windows で `powershell -NoProfile -File tests/Test-QuaditLogic.ps1`（応用例の C# 版のテストも続けて実行）を実行します。どのテストが何を確かめるかは、「使い方」の冒頭の図にまとめています。
 - 図: 作図スクリプト（`docs/design/work/`）で組み立てて PNG に書き出したもので、同じ図を Claude Design のキャンバスにも置いています。表のマスは `js/quadit.js` の実行結果です。図の一覧、対応する正本、直し方、色と線の約束は [docs/design/images/README.md](docs/design/images/README.md) にあります。
 
 </details>

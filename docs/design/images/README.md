@@ -1,6 +1,6 @@
 # 閲覧用の図
 
-四値論理の値と演算（値と名前、2 つの桁、5 つの見方、Belnap の四値論理、輪と体の計算）と、論理の外の読み方（四元数の基底、四元素）、0〜3 の桁の応用例（`cheatsheat/`）を人が読み取るための図です。作図スクリプトで HTML を組み立て、PNG に書き出しました。同じ図を Claude Design のキャンバス「quadit-logic README 図解」にも置いています。
+四値論理の値と演算（値と名前、式評価の読み方、2 つの桁、5 つの見方、Belnap の四値論理、輪と体の計算）と、論理の外の読み方（四元数の基底、四元素、四句分別と DNA の塩基）、0〜3 の桁の応用例（`cheatsheat/`）、ファイルの地図を人が読み取るための図です。作図スクリプトで HTML を組み立て、PNG に書き出しました。同じ図を Claude Design のキャンバス「quadit-logic README 図解」にも置いています。
 
 - 正本ではありません。内容の正本は下の表の「対応する箇所」です。食い違ったら正本を正とし、図を直します。
 - 図の中の表のマスと計算例は、作図時に `js/quadit.js` の関数（図 11〜14 は `cheatsheat/examples/radix.mjs`）を実行して得た値です。図に書いた文（「2 回で `not` になる」「256 個すべてが作れる」など）は、作図スクリプトの `assert` で確かめています。確かめに失敗すると図は書き出されません。
@@ -22,26 +22,29 @@
 | 12 | `cheatsheet_applications.png` | QuaditApplications | 0〜3 の桁の 6 通りの使い方（整数の乗除算・多重集合・ワード内並列・Gray 符号と Morton 順・記号列とトライ・先読み加算）。それぞれの計算例、全数照合の件数、4 進の先行例とその区分（実装・報告・案・式） | `README.md`「応用例」、`cheatsheat/README.md`「2〜6」「4 進の先行例」。区分の正本は bit-logic-cheatsheat の `docs/radix.md` |
 | 13 | `cheatsheet_gray_morton.png` | QuaditGrayMorton | 2 桁の反射 Gray 符号 16 語を上の桁を行、下の桁を列に置いたマス目と通り道（隣のマスにしか進まず、最後から最初へは閉じない）。16 × 16 の座標を Morton 順に結んだ折れ線（区画の中の (3, 0) → (0, 1)、区画の境目 (3, 3) → (4, 0)、(01, 10) → `1001`） | `README.md`「応用例」、`cheatsheat/README.md`「2〜6」の 4 |
 | 14 | `cheatsheet_prefix_add.png` | QuaditPrefixAdd | `123 + 213 + 0 = 1002` を先読み加算（Kogge–Stone）で求める段の図。桁ごとの和から G・P を作り、1 桁先・2 桁先の値と合成して 2 段で全桁の桁上げを出す。(G, P) の合成の式、段数が桁数の対数になること | `README.md`「応用例」、`cheatsheat/README.md`「2〜6」の 6 |
+| 15 | `expression.png` | QuaditExpression | 式評価で式を読む。記号の結び付きの強さ（`~`、`*`、`+`・`-`、`&`、`^`、`|` の順）、`y ^ x & z + x` を読んだ木と 1 つずつの計算（左から読むと答えが変わること）、値が無いときの JavaScript・C#・式評価の扱いと `divideGalois(Y, x)` の表 | `README.md`「値の名前と予約語」、`skills/quadit-logic/scripts/quadit-eval.mjs` |
+| 16 | `catuskoti_dna.png` | QuaditReadings | 読み方の一例。四句分別（有・無・亦有亦無・非有非無）と DNA の塩基（A・C・G・T）を 2 行 2 列に置いた図。桁の意味、`notBelnap`・`not`・`opposite`・`partner` が入れ替える組、置換を続けた結果が `xor` の表になること（K3ST） | `README.md`「値の読み方（解釈の一例）」、`docs/OPERATIONS.md`「四句分別」「DNA の塩基」 |
+| 17 | `file_map.png` | QuaditMap | ファイルの地図。JavaScript と C# の実装、演算表の正本、4 つの使う場所（JavaScript・Unity・.NET・Claude Code）、確かめ方（`npm test`・`Test-QuaditLogic.ps1`・作図の `assert`） | `README.md`「使い方」「テストと図」、`package.json`、`dotnet/RadianN.QuaditLogic.csproj` |
 
-図の番号は作った順で、README に出てくる順ではありません（README の冒頭に置いているのは図 9 と図 2 です）。図 10 は、「詳しく」の章のうち図が無かった「先行する四値論理との対応」に足しました。図 11〜14 は、応用例（`cheatsheat/`）の章に足しました。0.3.0 で `impliesSugihara` を足したときに、図 2（一列の演算に 1 つ追加）と図 10（体系の表に Sugihara の行、含意の表を 3 つから 4 つに）を出し直しました。
+図の番号は作った順で、README に出てくる順ではありません（README の冒頭に置いているのは図 9 と図 2 です）。図 10 は、「詳しく」の章のうち図が無かった「先行する四値論理との対応」に足しました。図 11〜14 は、応用例（`cheatsheat/`）の章に足しました。図 15〜17 は、README の「詳しく」のうち文字だけだった「値の名前と予約語」「四句分別と DNA の塩基」「使い方」に足しました。0.3.0 で `impliesSugihara` を足したときに、図 2（一列の演算に 1 つ追加）と図 10（体系の表に Sugihara の行、含意の表を 3 つから 4 つに）を出し直しました。
 
-書き出し: 2026-12-07（図 11〜14 は 2026-12-14）。図 2・10 は v0.3.0、図 11〜14 は v0.4.0 の `cheatsheat/`、ほかは v0.1.0 に対応（0.2.0 では演算を変えていません）。
+書き出し: 2026-12-07（図 11〜17 は 2026-12-14）。図 2・10 は v0.3.0、図 11〜14 は v0.4.0 の `cheatsheat/`、図 15〜17 は v0.4.0、ほかは v0.1.0 に対応（0.2.0 では演算を変えていません）。
 
 ## 図の直し方
 
 作図スクリプトは `docs/design/work/` にあります。Node.js 18 以上と Google Chrome が要ります（Chrome の場所が既定と違うときは環境変数 `CHROME` で指定します）。
 
 ```sh
-node docs/design/work/build.mjs quadit              # 14 枚すべて
+node docs/design/work/build.mjs quadit              # 17 枚すべて
 node docs/design/work/build.mjs quadit QuaditBelnap # 1 枚だけ
 ```
 
 | ファイル | 役割 |
 |---|---|
-| `work/quadit.mjs` | 14 枚の図の定義。`js/quadit.js`（図 11〜14 は `cheatsheat/examples/radix.mjs`）を実行して表を作り、図の文を `assert` で確かめる。図 9 の名前は C# の実装と式評価スクリプトとも照合する |
+| `work/quadit.mjs` | 17 枚の図の定義。`js/quadit.js`（図 11〜14 は `cheatsheat/examples/radix.mjs`）を実行して表を作り、図の文を `assert` で確かめる。図 9 の名前は C# の実装と式評価スクリプトとも照合する。図 15 は式評価スクリプトの `parse`・`evaluate` で木と結び付きを確かめ、図 17 は書いた関係（テストの一覧、読み込むファイル、README の入れ方）をリポジトリのファイルから確かめる |
 | `work/lib.mjs` | 図の共通部品（書体、表、カード、矢印） |
 | `work/build.mjs` | 高さを測り、PNG を 2 倍の解像度で撮って `docs/design/images/` へ写す。キャンバス用の `.dc.html` を `work/canvas/` に、撮影用の HTML を `work/out/quadit/` に書く（どちらも Git には入れない） |
-| `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` に、14 枚の枠（高さと名前）を書き足す。すでにある枠は頁と位置を保ち、新しい枠だけを `pageOf` の頁（図 11〜14 は「応用例」、ほかは `quadit`）に並べる |
+| `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` に、17 枚の枠（高さと名前）を書き足す。すでにある枠は頁と位置を保ち、新しい枠だけを `pageOf` の頁（図 11〜14 は「応用例」、図 16 は「論理の外の読み方」、図 17 は「使い方と確かめ方」、ほかは `quadit`）に並べる |
 | `work/operations.mjs` | `docs/OPERATIONS.md` を `js/quadit.js` の実行結果から組み立てる（図ではなく仕様書の生成） |
 | `work/pdf.mjs` | Markdown を PDF にする（pandoc で HTML にし、図と同じ書体と色で Chrome から印刷）。折りたたんだ章も開いて印刷し、図は PDF に埋め込む。出力は `work/out/pdf/`（Git には入れない） |
 
@@ -64,5 +67,6 @@ node docs/design/work/pdf.mjs docs/OPERATIONS.md  # 1 本だけ
 - Belnap・四元数・四元素などの名前は読み方の一例で、図の題か副題に「解釈の一例」と書いています。四元素の図は占術上の意味を主張しません。
 - 図 8 は値を 2 つの桁の配置（左上 W、右上 X、左下 Y、右下 Z）ではなく、行を熱と冷、列を乾と湿にして置いています（W から時計回りに X・Y・Z）。四元素の土は「形」と書きます。五行の土と区別するためです。
 - 図 11〜14 の 4 進の桁は、桁の値 0〜3 を本体の W〜Z と同じ色で塗っています。図 12 の区分（実装・報告・案・式）の色は、値の色と重ならない青・緑・黄土・灰です。図 13・14 の橙 `#c2410c` は、例と飛び越し（図 13）、その段で読む下位の値（図 14）の強調です。図 14 の G・P は値と同じ緑・紫で塗っていますが、値ではなく生成・伝播の印で、文字 G・P を添えています。
-- 文字は図の幅 1128 px に対して 13 px 以上です。
+- 図 15 の木は、白抜きの楕円が演算、円が値です。楕円の右の「= 値」がその演算の結果です。図 17 の左端の色の線は、緑が JavaScript、紫が C# の実装です。
+- 文字は図の幅 1128 px に対して 13 px 以上です（図 8・13〜17 の補足の小さな文字と添え字は 11〜12 px）。
 - 書体は見出しが明朝（Noto Serif JP）、本文がゴシック（BIZ UDP ゴシック）、コードが等幅です。
