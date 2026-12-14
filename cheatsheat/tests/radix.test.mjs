@@ -179,6 +179,21 @@ test('Ne < B を満たさなくても商が合い、直接余りだけが破れ�
   assert.notEqual(wrong, n % divisor);
 });
 
+test('入力の検査: 範囲外・型違い・穴のある配列・inverse を拒否する', () => {
+  for (const f of [high, direct, shiftAdd, nearest]) {
+    for (const bad of [-1n, N + 1n, 1, '1', undefined]) assert.throws(() => f(bad), RangeError);
+  }
+  const hole = [3n, , 1n], one = [1n, 1n, 1n];
+  for (const f of [
+    () => total(hole), () => compare(hole, one), () => compare(one, hole), () => nonzero(hole),
+    () => gray(hole), () => morton(hole, one), () => morton(one, hole), () => split([0n, , 1n, 2n]),
+    () => index(hole), () => trie([hole]), () => trie([one])(hole), () => prefix(hole, one, 0n), () => prefix(one, hole, 0n),
+  ]) assert.throws(f, RangeError);
+  for (const bad of ['301', 301n, null]) assert.throws(() => gray(bad), RangeError);
+  for (const bad of [1, 'true', null]) assert.throws(() => gray(one, bad), RangeError);
+  assert.deepEqual(gray(one, false), gray(one));
+});
+
 test('本体の演算と位取り演算の区別', () => {
   assert.equal(logic.and(1, 2), 0);
   assert.equal(logic.min(1, 2), 1);
