@@ -32,13 +32,15 @@ a { color: ${INK}; text-decoration-color: ${RULE}; }
 code { font-family: ${MONO}; font-size: 0.92em; background: ${PANEL}; padding: 0 0.25em; border-radius: 3px; }
 pre { background: ${PANEL}; border-radius: 6px; padding: 3mm 4mm; white-space: pre-wrap; break-inside: avoid; }
 pre code { background: none; padding: 0; }
-table { border-collapse: collapse; margin: 0 0 4mm; font-size: 9pt; }
+table { border-collapse: collapse; margin: 0 0 4mm; font-size: 9pt; break-inside: avoid; }
 th, td { border: 1px solid ${RULE}; padding: 1.2mm 2.2mm; vertical-align: top; }
 th { background: ${PANEL}; text-align: left; }
 tr { break-inside: avoid; }
+th:first-child, td:first-child { white-space: nowrap; }
 img { display: block; max-width: 100%; margin: 3mm 0 5mm; break-inside: avoid; }
 details { margin: 0; }
-summary { font-family: ${SERIF}; font-size: 14pt; font-weight: 600; margin: 9mm 0 3mm; list-style: none; break-after: avoid; }
+summary { font-family: ${SERIF}; font-size: 14pt; font-weight: 600; margin: 9mm 0 3mm; list-style: none; }
+summary, h2, h3, h4 { break-after: avoid; break-inside: avoid; }
 summary::-webkit-details-marker { display: none; }
 blockquote { margin: 0 0 3mm; padding-left: 4mm; border-left: 3px solid ${RULE}; color: ${SUB}; }
 .src { margin-top: 10mm; padding-top: 3mm; border-top: 1px solid ${RULE}; font-size: 8.5pt; color: ${SUB}; }
