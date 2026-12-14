@@ -69,12 +69,12 @@ assert.deepEqual(counts.map(c => c[2]), [256, 256, 256, 64, 16, 4]);
 // ---- 部品 ----
 const f1 = n => Math.round(n * 10) / 10;
 const dot = v => `<span aria-hidden="true" style="display: inline-block; flex: none; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; border: 2px solid ${C[v].dot}; background: ${C[v].fill}"></span>`;
-const chip = (v, { fs = 15, num = false } = {}) => `<span style="display: inline-flex; align-items: center; gap: 5px; font-family: ${MONO}; font-size: ${fs}px; font-weight: 700; color: ${INK}">${dot(v)}${N[v]}${num ? `<span style="font-size: ${fs - 2}px; font-weight: 400; color: ${SUB}">${v}</span>` : ''}</span>`;
+const chip = (v, { fs = 16, num = false } = {}) => `<span style="display: inline-flex; align-items: center; gap: 5px; font-family: ${MONO}; font-size: ${fs}px; font-weight: 700; color: ${INK}">${dot(v)}${N[v]}${num ? `<span style="font-size: ${Math.max(16, fs - 2)}px; font-weight: 400; color: ${SUB}">${v}</span>` : ''}</span>`;
 const cell = (inner, bg, h, ring) => `<div style="height: ${h}px; display: flex; align-items: center; justify-content: center; background: ${bg}${ring ? `; box-shadow: inset 0 0 0 2px ${INK}` : ''}">${inner}</div>`;
-const headText = s => `<span style="font-size: 13px; color: ${SUB}">${s}</span>`;
-const mono = (s, fs = 13, color = INK, weight = 600) => `<span style="font-family: ${MONO}; font-size: ${fs}px; font-weight: ${weight}; color: ${color}">${s}</span>`;
+const headText = s => `<span style="font-size: 16px; color: ${SUB}">${s}</span>`;
+const mono = (s, fs = 16, color = INK, weight = 600) => `<span style="font-family: ${MONO}; font-size: ${fs}px; font-weight: ${weight}; color: ${color}">${s}</span>`;
 const res = v => mono(N[v], 16, C[v].fg, 700);
-const dash = cell(`<span style="font-size: 14px; color: ${SUB}">—</span>`, '#ffffff', 40);
+const dash = cell(`<span style="font-size: 16px; color: ${SUB}">—</span>`, '#ffffff', 40);
 const attempt = (f, ...xs) => { try { return f(...xs); } catch { return null; } };
 // fn(a, b) の 4×4 の表。show(r, a, b) は { inner, bg } を返す
 function table(fn, { w = 56, h = 40, ring = [], heads = v => chip(v), show = r => ({ inner: res(r), bg: C[r].bg }) } = {}) {
@@ -95,11 +95,11 @@ function strip(rows, { w = 56, h = 40, lw = 132 } = {}) {
   return s + '</div>';
 }
 const unit = (name, lab, fn, cap, opts = {}) => col(12, h2(name, lab), table(fn, opts), note(cap, 5 * (opts.w ?? 56) + 8));
-const node = (v, x, y, r = 20) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r - 1.5}" fill="${C[v].fill}" stroke="${C[v].dot}" stroke-width="3"></circle><text x="${f1(x)}" y="${f1(y)}" dy="0.36em" text-anchor="middle" style="font-family: ${MONO}; font-size: ${Math.round(r * 0.9)}px; font-weight: 700; fill: ${v & 1 ? '#ffffff' : C[v].fg}">${N[v]}</text>`;
+const node = (v, x, y, r = 20) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r - 1.5}" fill="${C[v].fill}" stroke="${C[v].dot}" stroke-width="3"></circle><text x="${f1(x)}" y="${f1(y)}" dy="0.36em" text-anchor="middle" style="font-family: ${MONO}; font-size: ${Math.max(16, Math.round(r * 0.9))}px; font-weight: 700; fill: ${v & 1 ? '#ffffff' : C[v].fg}">${N[v]}</text>`;
 const swap = (p, q, r, opts) => link(p, q, r, opts) + link(q, p, r, opts);
 const line = (p, q, r, color = INK) => link(p, q, r, { head: false, color });
 const rowS = (gap, ...xs) => `<div style="display: flex; gap: ${gap}px; align-items: stretch">${xs.join('')}</div>`;
-const wrap = (...names) => `<div style="display: flex; flex-wrap: wrap; gap: 4px 10px">${names.map(n => mono(n, 13, INK, 600)).join('')}</div>`;
+const wrap = (...names) => `<div style="display: flex; flex-wrap: wrap; gap: 4px 10px">${names.map(n => mono(n, 16, INK, 600)).join('')}</div>`;
 // 2×2 の置き方（左上 W、右上 X、左下 Y、右下 Z）
 const square = (x0, y0, dx, dy) => [[x0, y0], [x0 + dx, y0], [x0, y0 + dy], [x0 + dx, y0 + dy]];
 
@@ -109,7 +109,7 @@ function pairsSvg() {
   let s = '';
   for (const [y, name, bit] of [[100, 'WX の組', '上の桁 0'], [240, 'YZ の組', '上の桁 1']]) {
     s += `<rect x="170" y="${y - 40}" width="280" height="80" rx="40" fill="${PANEL}"></rect>`;
-    s += label(name, 150, y - 2, { anchor: 'end', fs: 15, color: INK, weight: 600 }) + label(bit, 150, y + 18, { anchor: 'end' });
+    s += label(name, 150, y - 2, { anchor: 'end', fs: 16, color: INK, weight: 600 }) + label(bit, 150, y + 18, { anchor: 'end' });
   }
   s += label('下の桁 0', 220, 40) + label('下の桁 1', 400, 40);
   s += swap(P[W], P[Z], r, { dash: true, color: '#7d858d' }) + swap(P[X], P[Y], r, { dash: true, color: '#7d858d' });
@@ -122,11 +122,11 @@ function pairsSvg() {
 }
 function bitsTable() {
   const rows = [['偽', 'FALSE'], ['どちらでもない', 'NEITHER'], ['両方', 'BOTH'], ['真', 'TRUE']];
-  let s = `<div style="display: grid; grid-template-columns: 72px 58px 70px 70px 190px; gap: 2px; border-radius: 8px; overflow: hidden">`;
+  let s = `<div style="display: grid; grid-template-columns: 72px 58px 64px 64px 198px; gap: 2px; border-radius: 8px; overflow: hidden">`;
   s += ['値', '2 桁', 'high', 'low', 'Belnap の名前（別名）'].map(t => cell(headText(t), PANEL, 36)).join('');
-  for (const v of V) s += cell(chip(v, { num: true }), PANEL, 44) + cell(`<span style="font-family: ${MONO}; font-size: 15px"><b style="color: ${C[v].dot}">${v >> 1}</b>${v & 1}</span>`, C[v].bg, 44)
+  for (const v of V) s += cell(chip(v, { num: true }), PANEL, 44) + cell(`<span style="font-family: ${MONO}; font-size: 16px"><b style="color: ${C[v].dot}">${v >> 1}</b>${v & 1}</span>`, C[v].bg, 44)
     + cell(res(Q.high(v)), '#ffffff', 44) + cell(res(Q.low(v)), '#ffffff', 44)
-    + cell(`<span style="font-size: 14px">${rows[v][0]}</span><span style="margin-left: 8px; font-family: ${MONO}; font-size: 12px; color: ${SUB}">${rows[v][1]}</span>`, C[v].bg, 44);
+    + cell(`<span style="font-size: 16px">${rows[v][0]}</span><span style="margin-left: 8px; font-family: ${MONO}; font-size: 16px; color: ${SUB}">${rows[v][1]}</span>`, C[v].bg, 44);
   return s + '</div>';
 }
 const bitcalc = (a, b, op, sym) => { const r = op(a, b); return `${N[a]} ${sym} ${N[b]} = ${(a >> 1)}${a & 1} ${sym} ${(b >> 1)}${b & 1} = ${(r >> 1)}${r & 1} = ${N[r]}`; };
@@ -134,7 +134,7 @@ const pairs = page({
   title: '4 つの値は、2 つの桁でできている',
   sub: 'W 00・X 01・Y 10・Z 11。上の桁が「どちらの組か（WX か YZ か）」、下の桁が「組の中のどちらか」',
   body: row(36, pairsSvg(), col(20, bitsTable(),
-    card(col(8, serifH('二値論理を 2 つ並べたものとして計算できる', 16), `<div style="font-family: ${MONO}; font-size: 15px; line-height: 28px">${[[X, Y, Q.and, '&amp;'], [X, Y, Q.or, '|'], [Y, Z, Q.xor, '^']].map(([a, b, f, s]) => bitcalc(a, b, f, s)).join('<br>')}</div>`, small(`上の桁どうし、下の桁どうしで二値の演算をする。${code('not', 13)} は両方の桁を反転（${code('3 − x', 13)}）`)), 508))),
+    card(col(8, serifH('二値論理を 2 つ並べたものとして計算できる', 16), `<div style="font-family: ${MONO}; font-size: 16px; line-height: 28px">${[[X, Y, Q.and, '&amp;'], [X, Y, Q.or, '|'], [Y, Z, Q.xor, '^']].map(([a, b, f, s]) => bitcalc(a, b, f, s)).join('<br>')}</div>`, small(`上の桁どうし、下の桁どうしで二値の演算をする。${code('not', 16)} は両方の桁を反転（${code('3 − x', 16)}）`)), 464))),
   foot: `${code('partner')}・${code('opposite')}・${code('not')} は、それぞれ X・Y・Z との ${code('xor')}。4 つの値を 2 つずつに分ける 3 通りの組分け（WX｜YZ、WY｜XZ、WZ｜XY）の、それぞれの相手を返す。Belnap の名前は同じ値の別名で、割り当ては解釈の一例。`,
 });
 
@@ -161,7 +161,7 @@ function viewSvgs() {
 }
 function views() {
   const g = viewSvgs();
-  const one = (title, key, aria, drawing, ops, extra = '') => card(col(10, `<div style="display: flex; align-items: baseline; justify-content: space-between">${serifH(title, 18)}<span style="font-size: 13px; color: ${SUB}">${key}</span></div>`, svg(VW, VH, aria, drawing), wrap(...ops), extra ? small(extra) : ''), 320);
+  const one = (title, key, aria, drawing, ops, extra = '') => card(col(10, `<div style="display: flex; align-items: baseline; justify-content: space-between">${serifH(title, 18)}<span style="font-size: 16px; color: ${SUB}">${key}</span></div>`, svg(VW, VH, aria, drawing), wrap(...ops), extra ? small(extra) : ''), 320);
   return page({
     title: '同じ 4 つの値の、5 つの見方と 1 つの読み方',
     sub: '並べ方を変えると、その上で決まる演算が変わる。最後の四元数の基底は、論理の外の読み方（解釈の一例）',
@@ -195,16 +195,16 @@ function belnapSvg() {
   const D = diamond(236, 172, 130, 112), r = 26, g = '#7d858d';
   let s = line(D[W], D[X], r, g) + line(D[W], D[Y], r, g) + line(D[X], D[Z], r, g) + line(D[Y], D[Z], r, g);
   for (const v of V) s += node(v, ...D[v], r);
-  const name = (v, ja, en, x, y, anchor) => label(ja, x, y, { anchor, fs: 15, color: INK, weight: 600 }) + label(en, x, y + 18, { anchor, mono: true, fs: 12 });
+  const name = (v, ja, en, x, y, anchor) => label(ja, x, y, { anchor, fs: 16, color: INK, weight: 600 }) + label(en, x, y + 18, { anchor, mono: true, fs: 16 });
   s += name(Z, '真', 'TRUE', 274, 58, 'start') + name(W, '偽', 'FALSE', 274, 282, 'start') + name(X, 'どちらでもない', 'NEITHER', 106, 118, 'middle') + name(Y, '両方', 'BOTH', 366, 118, 'middle');
-  s += arrow(36, 300, 36, 44) + `<text x="20" y="172" text-anchor="middle" transform="rotate(-90 20 172)" style="font-family: ${SANS}; font-size: 13px; fill: ${SUB}">真理の順序（下限 and、上限 or）</text>`;
+  s += arrow(36, 300, 36, 44) + `<text x="20" y="172" text-anchor="middle" transform="rotate(-90 20 172)" style="font-family: ${SANS}; font-size: 16px; fill: ${SUB}">真理の順序（下限 and、上限 or）</text>`;
   s += arrow(96, 330, 376, 330) + label('情報の順序（下限 consensus、上限 gullibility）', 236, 354);
   return svg(440, 366, 'Belnap の四値の菱形。縦が真理の順序で W が下、Z が上。横が情報の順序で X が左、Y が右', s);
 }
 function verilog() {
   const pairsV = [['0', W], ['1', Z], ['x', Y], ['z', X]];
-  return `<div style="display: grid; grid-template-columns: 96px repeat(4, 64px); gap: 2px; border-radius: 8px; overflow: hidden">`
-    + cell(headText('Verilog'), PANEL, 36) + pairsV.map(([s]) => cell(mono(s, 15, INK, 700), '#ffffff', 36)).join('')
+  return `<div style="display: grid; grid-template-columns: 124px repeat(4, 64px); gap: 2px; border-radius: 8px; overflow: hidden">`
+    + cell(headText('Verilog'), PANEL, 36) + pairsV.map(([s]) => cell(mono(s, 16, INK, 700), '#ffffff', 36)).join('')
     + cell(headText('quadit-logic'), PANEL, 40) + pairsV.map(([, v]) => cell(chip(v), C[v].bg, 40)).join('') + '</div>';
 }
 const belnap = page({
@@ -215,12 +215,12 @@ const belnap = page({
       row(28, unit('consensus(a, b)', '', Q.consensus, '一致している分だけ残す', { w: 46 }), unit('gullibility(a, b)', '', Q.gullibility, '告げられたことをすべて受け入れる', { w: 46 }))))
     + rowS(20,
       card(col(10, serifH('Verilog の 4 つの値（解釈の一例）', 17), verilog(), note(`1 本の配線に複数の出力をつないだときの値は ${code('gullibility')} と同じ表（0 と 1 がぶつかると x、z は相手に譲る）。ゲートは z を x と読んで ${code('and')}・${code('or')}・${code('notBelnap')}。`), small('Verilog の x・z は、このパッケージの X・Z とは別の値。表は IEEE 1364 の本文ではなく講義資料で確かめた')), 490),
-      card(col(10, serifH('三値論理が 2 通りに入る', 17), note(`偽・X・真 の 3 つでも、偽・Y・真 の 3 つでも、${code('and')}・${code('or')}・${code('notBelnap')} は trit-logic の ${code('false')}・${code('null')}・${code('true')} と同じ表になる。X と Y を混ぜたときだけ四値らしくなる。`), `<div style="font-family: ${MONO}; font-size: 14px; line-height: 24px">and(NEITHER, BOTH) = ${N[Q.and(X, Y)]}（FALSE）<br>or(NEITHER, BOTH) = ${N[Q.or(X, Y)]}（TRUE）<br>consensus(FALSE, TRUE) = ${N[Q.consensus(W, Z)]}（NEITHER）<br>gullibility(FALSE, TRUE) = ${N[Q.gullibility(W, Z)]}（BOTH）</div>`), 490)),
+      card(col(10, serifH('三値論理が 2 通りに入る', 17), note(`偽・X・真 の 3 つでも、偽・Y・真 の 3 つでも、${code('and')}・${code('or')}・${code('notBelnap')} は trit-logic の ${code('false')}・${code('null')}・${code('true')} と同じ表になる。X と Y を混ぜたときだけ四値らしくなる。`), `<div style="font-family: ${MONO}; font-size: 16px; line-height: 24px">and(NEITHER, BOTH) = ${N[Q.and(X, Y)]}（FALSE）<br>or(NEITHER, BOTH) = ${N[Q.or(X, Y)]}（TRUE）<br>consensus(FALSE, TRUE) = ${N[Q.consensus(W, Z)]}（NEITHER）<br>gullibility(FALSE, TRUE) = ${N[Q.gullibility(W, Z)]}（BOTH）</div>`), 490)),
   foot: `上の桁は「真だと告げられた」、下の桁は「偽だと告げられていない」にあたる。${code('not')}（${code('3 − x')}）は Belnap の否定ではなく、真と偽に加えて X と Y も入れ替える。`,
 });
 
 // ---- 図5 足し算 2 つ、掛け算 2 つ ----
-const numbered = { heads: v => chip(v, { num: true, fs: 14 }), show: r => ({ inner: `<span style="display: inline-flex; align-items: baseline; gap: 4px; color: ${C[r].fg}"><span style="font-family: ${MONO}; font-size: 16px; font-weight: 700">${r}</span><span style="font-family: ${MONO}; font-size: 13px; font-weight: 600">${N[r]}</span></span>`, bg: C[r].bg }) };
+const numbered = { heads: v => chip(v, { num: true, fs: 16 }), show: r => ({ inner: `<span style="display: inline-flex; align-items: baseline; gap: 4px; color: ${C[r].fg}"><span style="font-family: ${MONO}; font-size: 16px; font-weight: 700">${r}</span><span style="font-family: ${MONO}; font-size: 16px; font-weight: 600">${N[r]}</span></span>`, bg: C[r].bg }) };
 const arithmetic = page({
   title: '足し算が 2 つ、掛け算が 2 つある',
   sub: '4 で割った余りの計算（輪）と、体 GF(4) の計算。4 は素数ではないが、2 の 2 乗なので、どちらも成り立つ',
@@ -239,12 +239,12 @@ function pairingSvg(pairsOf, aria) {
 }
 function timesCard(b, name, pairsOf, pairingName) {
   const lines = V.map(a => `${BASIS[a]}·${BASIS[b]} = ${Q.quaternionSign(a, b) < 0 ? '−' : ''}${BASIS[Q.xor(a, b)]}`);
-  return card(col(8, serifH(`${BASIS[b]} を掛ける`, 17), row(12, pairingSvg(pairsOf, `${pairingName} の組で入れ替わる`), `<div style="padding-top: 14px; font-family: ${MONO}; font-size: 14px; line-height: 26px">${lines.join('<br>')}</div>`), small(`成分は ${pairingName} の組で入れ替わる（符号を除けば ${name}）`)), 320);
+  return card(col(8, serifH(`${BASIS[b]} を掛ける`, 17), row(12, pairingSvg(pairsOf, `${pairingName} の組で入れ替わる`), `<div style="padding-top: 14px; font-family: ${MONO}; font-size: 16px; line-height: 26px">${lines.join('<br>')}</div>`), small(`成分は ${pairingName} の組で入れ替わる（符号を除けば ${name}）`)), 320);
 }
 const quaternion = page({
   title: '論理の外の読み方（1）四元数の基底',
   sub: '解釈の一例。W・X・Y・Z を基底 1・i・j・k と読むと、積の軸は xor、符号は quaternionSign',
-  body: row(36, unit('xor(a, b)', '積の軸', Q.xor, 'どの基底になるか', {}), unit('quaternionSign(a, b)', '積の符号', Q.quaternionSign, '+1 か −1。4 つの値のどれでもない', { show: r => ({ inner: mono(r > 0 ? '+1' : '−1', 15, r > 0 ? SUB : INK, r > 0 ? 400 : 700), bg: r > 0 ? '#ffffff' : '#e4e7ea' }) }),
+  body: row(36, unit('xor(a, b)', '積の軸', Q.xor, 'どの基底になるか', {}), unit('quaternionSign(a, b)', '積の符号', Q.quaternionSign, '+1 か −1。4 つの値のどれでもない', { show: r => ({ inner: mono(r > 0 ? '+1' : '−1', 16, r > 0 ? SUB : INK, r > 0 ? 400 : 700), bg: r > 0 ? '#ffffff' : '#e4e7ea' }) }),
       unit('a · b', '基底の積', Q.xor, '左が a、上が b。ij = k、ji = −k', { heads: basisHead, show: (r, a, b) => ({ inner: `<span style="font-family: ${SERIF}; font-size: 17px; font-weight: 600; color: ${C[r].fg}">${Q.quaternionSign(a, b) < 0 ? '−' : ''}<span style="font-style: ${r ? 'italic' : 'normal'}">${BASIS[r]}</span></span>`, bg: C[r].bg }) }))
     + rowS(20, timesCard(X, 'partner', [[W, X], [Y, Z]], 'WX｜YZ'), timesCard(Y, 'opposite', [[W, Y], [X, Z]], 'WY｜XZ'), timesCard(Z, 'not', [[W, Z], [X, Y]], 'WZ｜XY')),
   foot: `w + xi + yj + zk = (w + xi) + (y + zi)j と書くと、上の桁が「どちらの複素数か」、下の桁が「実部か虚部か」にあたる。四元数 p・q の積は、16 通りの a・b について ${code('quaternionSign(a, b) · p[a] · q[b]')} を成分 ${code('xor(a, b)')} へ足し込めば求まる（Hamilton の積の式と照合済み）。`,
@@ -267,7 +267,7 @@ function elementsSvg() {
   let s = `<rect x="104" y="52" width="322" height="88" rx="44" fill="${PANEL}"></rect><rect x="104" y="202" width="322" height="88" rx="44" fill="${PANEL}"></rect>`;
   s += label('熱', 84, 101, { anchor: 'end', fs: 16, color: INK, weight: 600 }) + label('上の桁 0', 84, 120, { anchor: 'end' });
   s += label('冷', 84, 251, { anchor: 'end', fs: 16, color: INK, weight: 600 }) + label('上の桁 1', 84, 270, { anchor: 'end' });
-  s += label('乾（2 つの桁が同じ）', 170, 34, { fs: 14, color: INK }) + label('湿（2 つの桁が違う）', 360, 34, { fs: 14, color: INK });
+  s += label('乾（2 つの桁が同じ）', 170, 34, { fs: 16, color: INK }) + label('湿（2 つの桁が違う）', 360, 34, { fs: 16, color: INK });
   s += swap(P[W], P[Y], r, { dash: true, color: '#7d858d' }) + swap(P[X], P[Z], r, { dash: true, color: '#7d858d' });
   for (const v of V) s += link(P[v], P[Q.turn(v)], r + 4);
   s += label('turn', 265, 86, { mono: true });
@@ -275,15 +275,15 @@ function elementsSvg() {
   for (const v of V) {
     s += node(v, ...P[v], r);
     const [x, y] = P[v], right = v === X || v === Y;
-    s += label(ELEM[v], x + (right ? 40 : -40), y - 4, { anchor: right ? 'start' : 'end', fs: 20, color: C[v].fg, weight: 700 }) + label(QUAL[v], x + (right ? 40 : -40), y + 16, { anchor: right ? 'start' : 'end', fs: 12 });
+    s += label(ELEM[v], x + (right ? 40 : -40), y - 4, { anchor: right ? 'start' : 'end', fs: 20, color: C[v].fg, weight: 700 }) + label(QUAL[v], x + (right ? 40 : -40), y + 16, { anchor: right ? 'start' : 'end', fs: 16 });
   }
   return svg(470, 320, '四元素を 2 行 2 列に置いた図。行が熱と冷、列が乾と湿。外周の矢印が turn の巡回 火→風→水→形→火、斜めの破線が対極', s);
 }
 function elemTable() {
   const names = ['FIRE', 'AIR', 'WATER', 'BRICK'];
-  let s = `<div style="display: grid; grid-template-columns: 72px 64px 84px 100px 168px; gap: 2px; border-radius: 8px; overflow: hidden">`;
+  let s = `<div style="display: grid; grid-template-columns: 66px 56px 76px 96px 200px; gap: 2px; border-radius: 8px; overflow: hidden">`;
   s += ['値', '元素', '性質', 'JavaScript', 'C#'].map(t => cell(headText(t), PANEL, 36)).join('');
-  for (const v of V) s += cell(chip(v, { num: true }), PANEL, 42) + cell(`<span style="font-family: ${SERIF}; font-size: 17px; font-weight: 700; color: ${C[v].fg}">${ELEM[v]}</span>`, C[v].bg, 42) + cell(`<span style="font-size: 14px">${QUAL[v]}</span>`, C[v].bg, 42) + cell(mono(names[v], 13, INK, 600), '#ffffff', 42) + cell(mono(`QuaditElement.${names[v][0]}${names[v].slice(1).toLowerCase()}`, 12, INK, 400), '#ffffff', 42);
+  for (const v of V) s += cell(chip(v, { num: true }), PANEL, 42) + cell(`<span style="font-family: ${SERIF}; font-size: 17px; font-weight: 700; color: ${C[v].fg}">${ELEM[v]}</span>`, C[v].bg, 42) + cell(`<span style="font-size: 16px">${QUAL[v]}</span>`, C[v].bg, 42) + cell(mono(names[v], 16, INK, 600), '#ffffff', 42) + cell(mono(`QuaditElement.${names[v][0]}${names[v].slice(1).toLowerCase()}`, 16, INK, 400), '#ffffff', 42);
   return s + '</div>';
 }
 const elements = page({
@@ -300,10 +300,10 @@ function cycleSvg(f, aria) {
   return svg(200, 152, aria, V.map(v => link(P[v], P[f(v)], r + 3)).join('') + V.map(v => node(v, ...P[v], r)).join(''));
 }
 const order = f => { const o = [W]; while (o.length < 4) o.push(f(o.at(-1))); return o.map(v => N[v]).join('→') + '→W'; };
-const quarterCard = (f, expr, twice) => col(8, cycleSvg(f, `${order(f)} と巡る四半回転`), mono(expr, 13), small(`${order(f)}`), note(`2 回で ${code(twice)}`));
+const quarterCard = (f, expr, twice) => col(8, cycleSvg(f, `${order(f)} と巡る四半回転`), mono(expr, 16), small(`${order(f)}`), note(`2 回で ${code(twice)}`));
 function countBars() {
-  const bar = n => `<div style="height: 14px; width: ${Math.log2(n) * 26}px; border-radius: 7px; background: ${n === 256 ? INK : '#9aa1a8'}"></div>`;
-  return `<div style="display: grid; grid-template-columns: 250px 220px 44px; gap: 10px 14px; align-items: center">${counts.map(([name, why, n]) => `<div><div style="font-family: ${MONO}; font-size: 13px; font-weight: 600">${name}</div><div style="font-size: 12px; line-height: 18px; color: ${SUB}">${why}</div></div>${bar(n)}<div style="font-family: ${MONO}; font-size: 15px; font-weight: 700; text-align: right">${n}</div>`).join('')}</div>`;
+  const bar = n => `<div style="height: 14px; width: ${Math.log2(n) * 20}px; border-radius: 7px; background: ${n === 256 ? INK : '#9aa1a8'}"></div>`;
+  return `<div style="display: grid; grid-template-columns: 300px 170px 44px; gap: 10px 14px; align-items: center">${counts.map(([name, why, n]) => `<div><div style="font-family: ${MONO}; font-size: 16px; font-weight: 600">${name}</div><div style="font-size: 16px; line-height: 24px; color: ${SUB}">${why}</div></div>${bar(n)}<div style="font-family: ${MONO}; font-size: 16px; font-weight: 700; text-align: right">${n}</div>`).join('')}</div>`;
 }
 const onlyFour = page({
   title: '4 つの値だからこそ',
@@ -311,8 +311,8 @@ const onlyFour = page({
   body: panel(col(16, serifH('組分けが 3 通りあり、それぞれに四半回転がある', 18), row(48,
         quarterCard(Q.turn, 'turn(x)', 'opposite'),
         quarterCard(quarterNot, 'conjugate(turn(conjugate(x)))', 'not'),
-        quarterCard(quarterPartner, 'conflate(turn(conflate(x)))', 'partner'),
-        `<div style="width: 208px">${note(`${code('partner')}・${code('opposite')}・${code('not')} はどれも 2 回で元に戻る入れ替え。そのそれぞれに、2 回行うとその入れ替えになる巡回がある。`)}</div>`)), 1000)
+        quarterCard(quarterPartner, 'conflate(turn(conflate(x)))', 'partner')),
+      note(`${code('partner')}・${code('opposite')}・${code('not')} はどれも 2 回で元に戻る入れ替え。そのそれぞれに、2 回行うとその入れ替えになる巡回がある。`)), 1000)
     + rowS(20,
       card(col(12, serifH('否定が 3 つあり、合わせて 1 つの群になる', 17), strip([['notBelnap', Q.notBelnap], ['conflate', Q.conflate], ['not', Q.not]], { w: 50, lw: 110 }), note(`どの 2 つを続けても、残りの 1 つになる。「そのまま」を加えた 4 つは、${code('xor')} と同じ形の群。`)), 380),
       card(col(12, serifH('どの演算の組で、すべての関数が作れるか', 17), small('1 入力の関数は 4⁴ = 256 個。恒等から始めて、演算を組み合わせて作れる数（総当たり）'), countBars()), 600)),
@@ -342,30 +342,30 @@ const JA_FN = [['否定', 'not'], ['論理積', 'and'], ['論理和', 'or'], ['�
 const esc = s => s.replaceAll('&', '&amp;');
 function namesTable() {
   const two = (top, bottom, bg, h = 60) => `<div style="height: ${h}px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: ${bg}">${top}${bottom}</div>`;
-  const head = (t, s) => two(`<span style="font-size: 14px; font-weight: 600; color: ${INK}">${t}</span>`, s ? headText(s) : '', PANEL, 52);
-  const js = (name, ja = '') => `<span style="display: inline-flex; align-items: baseline; gap: 8px">${mono(name, 16, INK, 700)}${ja ? `<span style="font-size: 13px; color: ${SUB}">${ja}</span>` : ''}</span>`;
+  const head = (t, s) => two(`<span style="font-size: 16px; font-weight: 600; color: ${INK}">${t}</span>`, s ? headText(s) : '', PANEL, 52);
+  const js = (name, ja = '') => `<span style="display: inline-flex; align-items: baseline; gap: 8px">${mono(name, 16, INK, 700)}${ja ? `<span style="font-size: 16px; color: ${SUB}">${ja}</span>` : ''}</span>`;
   let s = `<div style="display: grid; grid-template-columns: 84px 64px 190px 226px 226px 200px; gap: 2px; border-radius: 8px; overflow: hidden">`;
   s += head('値') + head('2 桁') + head('基本の名前', 'JavaScript ／ C#') + head('Belnap の名前', 'JavaScript ／ C#') + head('四元素の名前', 'JavaScript ／ C#') + head('式評価で書ける語', '大文字でも小文字でも');
   for (const v of V) s += cell(chip(v, { num: true, fs: 17 }), PANEL, 60)
     + cell(`<span style="font-family: ${MONO}; font-size: 16px"><b style="color: ${C[v].dot}">${v >> 1}</b>${v & 1}</span>`, C[v].bg, 60)
-    + two(js(N[v]), mono(`Quadit.${N[v]}`, 13, SUB, 400), C[v].bg)
-    + two(js(TRUTH[v], TRUTH_JA[v]), mono(`QuaditTruth.${pascal(TRUTH[v])}`, 13, SUB, 400), '#ffffff')
-    + two(js(ELEMENT[v], ELEM[v]), mono(`QuaditElement.${pascal(ELEMENT[v])}`, 13, SUB, 400), '#ffffff')
-    + cell(`<span style="display: inline-flex; gap: 10px">${evalWords(v).map(w => mono(w, 14, INK, 600)).join('')}</span>`, '#ffffff', 60);
+    + two(js(N[v]), mono(`Quadit.${N[v]}`, 16, SUB, 400), C[v].bg)
+    + two(js(TRUTH[v], TRUTH_JA[v]), mono(`QuaditTruth.${pascal(TRUTH[v])}`, 16, SUB, 400), '#ffffff')
+    + two(js(ELEMENT[v], ELEM[v]), mono(`QuaditElement.${pascal(ELEMENT[v])}`, 16, SUB, 400), '#ffffff')
+    + cell(`<span style="display: inline-flex; gap: 10px">${evalWords(v).map(w => mono(w, 16, INK, 600)).join('')}</span>`, '#ffffff', 60);
   return s + '</div>';
 }
 function threeWays() {
-  const r = Q.and(X, Y), rowOf = (lang, expr, result) => cell(headText(lang), PANEL, 44) + `<div style="height: 44px; display: flex; align-items: center; padding-left: 14px; background: #ffffff">${mono(expr, 14, INK, 600)}</div>` + cell(mono(result, 14, C[r].fg, 700), C[r].bg, 44);
+  const r = Q.and(X, Y), rowOf = (lang, expr, result, h = 44) => cell(headText(lang), PANEL, h) + `<div style="height: ${h}px; display: flex; align-items: center; padding-left: 14px; line-height: 26px; background: #ffffff">${mono(expr, 16, INK, 600)}</div>` + cell(mono(result, 16, C[r].fg, 700), C[r].bg, h);
   return `<div style="display: grid; grid-template-columns: 96px 1fr 92px; gap: 2px; border-radius: 8px; overflow: hidden">`
-    + rowOf('JavaScript', 'and(X, Y)', String(r)) + rowOf('C#', 'Quadit.X.And(Quadit.Y)', `Quadit.${N[r]}`) + rowOf('式評価', esc('and(x, y)　x & y　論理積(x, y)'), evalLabel(results('x & y')[0])) + '</div>';
+    + rowOf('JavaScript', 'and(X, Y)', String(r)) + rowOf('C#', 'Quadit.X.And(Quadit.Y)', `Quadit.${N[r]}`) + rowOf('式評価', `${esc('and(x, y)　x & y')}<br>論理積(x, y)`, evalLabel(results('x & y')[0]), 64) + '</div>';
 }
-const pairList = (pairs, gap = '6px 18px') => `<div style="display: flex; flex-wrap: wrap; gap: ${gap}">${pairs.map(([a, b]) => `<span style="white-space: nowrap">${mono(esc(a), 14, INK, 700)}<span style="margin-left: 6px; font-family: ${MONO}; font-size: 13px; color: ${SUB}">${b}</span></span>`).join('')}</div>`;
+const pairList = (pairs, gap = '6px 18px') => `<div style="display: flex; flex-wrap: wrap; gap: ${gap}">${pairs.map(([a, b]) => `<span style="white-space: nowrap">${mono(esc(a), 16, INK, 700)}<span style="margin-left: 6px; font-family: ${MONO}; font-size: 16px; color: ${SUB}">${b}</span></span>`).join('')}</div>`;
 const namesFig = page({
   title: '値と名前の早見表',
   sub: 'どの名前も同じ 0〜3 の整数で、混ぜて書ける。Belnap と四元素の名前は別名（解釈の一例）',
   body: namesTable()
     + rowS(20,
-      card(col(12, serifH('同じ演算の 3 つの書き方', 17), threeWays(), note(`C# のメソッドは、JavaScript の関数名の先頭を大文字にしたもの（${code('impliesGodel', 13)} → ${code('ImpliesGodel', 13)}）。式評価は関数名も値も、大文字と小文字を区別しない。`)), 490),
+      card(col(12, serifH('同じ演算の 3 つの書き方', 17), threeWays(), note(`C# のメソッドは、JavaScript の関数名の先頭を大文字にしたもの（${code('impliesGodel', 16)} → ${code('ImpliesGodel', 16)}）。式評価は関数名も値も、大文字と小文字を区別しない。`)), 490),
       card(col(12, serifH('式評価だけの記号と日本語名', 17), pairList(INFIX.map(([a, b]) => [a, b.replace(/\(.*/, '')])), pairList(JA_FN, '6px 16px'), small('記号は * が最も強く、+ −、&amp;、^、| の順に弱くなる')), 490)),
   foot: `値は整数そのもので、独自の型は足していない（C# は ${code('enum Quadit')}）。式評価では w・x・y・z を値として読むので、変数の名前には a・b・c などを使う。Verilog の x・z はこのパッケージの X・Z と別の値なので、名前にしていない。`,
 });
@@ -409,17 +409,17 @@ const impliesSplit = V.flatMap(a => V.filter(b => new Set(impliesAll.map(f => f(
 }
 function priorTable() {
   const head = s => cell(headText(s), PANEL, 40);
-  const fns = xs => `<div style="min-height: 46px; display: flex; align-items: center; padding: 0 12px; background: #ffffff; white-space: nowrap">${xs.length ? xs.map(x => mono(x, 14)).join(`<span style="margin: 0 8px; color: ${SUB}">・</span>`) : `<span style="font-size: 14px; color: ${SUB}">—</span>`}</div>`;
-  let s = `<div style="display: grid; grid-template-columns: 228px 200px 118px 176px 1fr; gap: 2px; border-radius: 8px; overflow: hidden; background: ${RULE}; border: 1px solid ${RULE}">`;
+  const fns = xs => `<div style="min-height: 46px; display: flex; flex-wrap: wrap; align-items: center; align-content: center; padding: 6px 12px; box-sizing: border-box; background: #ffffff">${xs.length ? xs.map((x, i) => `<span style="white-space: nowrap">${mono(x, 16)}${i < xs.length - 1 ? `<span style="margin: 0 8px; color: ${SUB}">・</span>` : ''}</span>`).join('') : `<span style="font-size: 16px; color: ${SUB}">—</span>`}</div>`;
+  let s = `<div style="display: grid; grid-template-columns: 184px 236px 132px 204px 1fr; gap: 2px; border-radius: 8px; overflow: hidden; background: ${RULE}; border: 1px solid ${RULE}">`;
   s += head('体系') + head('否定') + head('連言・選言') + head('含意') + head('ほかの演算');
-  for (const [name, tag, ...cols] of PRIOR) s += `<div style="min-height: 46px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: ${PANEL}; white-space: nowrap"><b style="font-size: 14px">${name}</b><span style="font-size: 13px; color: ${SUB}">${tag}</span></div>` + cols.map(fns).join('');
+  for (const [name, tag, ...cols] of PRIOR) s += `<div style="min-height: 46px; display: flex; flex-direction: column; justify-content: center; padding: 6px 12px; line-height: 22px; background: ${PANEL}; white-space: nowrap"><b style="font-size: 16px">${name}</b><span style="font-size: 16px; color: ${SUB}">${tag}</span></div>` + cols.map(fns).join('');
   return s + '</div>';
 }
 function readStrip() {
-  const lab = s => cell(`<span style="font-size: 13px; font-weight: 600">${s}</span>`, PANEL, 44);
+  const lab = s => cell(`<span style="font-size: 16px; font-weight: 600">${s}</span>`, PANEL, 44);
   let s = `<div style="display: grid; grid-template-columns: 158px repeat(4, 76px); gap: 2px; border-radius: 8px; overflow: hidden">`;
   s += lab('このパッケージ') + V.map(v => cell(chip(v, { num: true }), C[v].bg, 44)).join('');
-  s += lab('Belnap') + V.map(v => cell(mono(TRUTH[v], 13), '#ffffff', 44)).join('');
+  s += lab('Belnap') + V.map(v => cell(mono(TRUTH[v], 16), '#ffffff', 44)).join('');
   s += lab('Łukasiewicz（Ł₄）') + LUK4.map(f => cell(`<span style="font-size: 17px; font-weight: 600">${f}</span>`, '#ffffff', 44)).join('');
   s += lab('Verilog') + VERILOG.map(f => cell(mono(f, 16, INK, 700), '#ffffff', 44)).join('');
   return s + '</div>';
@@ -429,8 +429,8 @@ const prior = page({
   sub: '先行する体系の演算が、このパッケージのどの関数にあたるか。値は、どの体系でも同じ W・X・Y・Z（0〜3）に読み替える。',
   body: priorTable()
     + row(60,
-      col(12, serifH('値の読み替え', 17), readStrip(), note(`Ł₄ の 0・⅓・⅔・1 は、3 倍して 0〜3 と数える。<br>Verilog の x・z は、このパッケージの ${code('X', 13)}・${code('Z', 13)} とは別の値。`, 470)),
-      col(12, serifH('否定は 4 通り', 17), strip([['not(x)', Q.not], ['notBelnap(x)', Q.notBelnap], ['impliesGodel(x, W)', x => Q.impliesGodel(x, W)], ['turnBack(x)', Q.turnBack]], { w: 68, h: 44, lw: 190 }), note(`<b>並びを裏返す、W と Z だけ入れ替える、W だけを Z にする、1 つ戻す。</b><br>2²・Ł₄・Sugihara の鎖は ${code('not', 13)}、Belnap・Verilog は ${code('notBelnap', 13)}。<br>G₄ は W への含意、P₄ は巡回否定。`, 470)),
+      col(12, serifH('値の読み替え', 17), readStrip(), note(`Ł₄ の 0・⅓・⅔・1 は、3 倍して 0〜3 と数える。<br>Verilog の x・z は、このパッケージの ${code('X', 16)}・${code('Z', 16)} とは別の値。`, 470)),
+      col(12, serifH('否定は 4 通り', 17), strip([['not(x)', Q.not], ['notBelnap(x)', Q.notBelnap], ['impliesGodel(x, W)', x => Q.impliesGodel(x, W)], ['turnBack(x)', Q.turnBack]], { w: 68, h: 44, lw: 190 }), note(`<b>並びを裏返す、W と Z だけ入れ替える、W だけを Z にする、1 つ戻す。</b><br>2²・Ł₄・Sugihara の鎖は ${code('not', 16)}、Belnap・Verilog は ${code('notBelnap', 16)}。<br>G₄ は W への含意、P₄ は巡回否定。`, 470)),
     )
     + row(16,
       unit('implies', 'ブール代数 2²', Q.implies, `<b>or(not(a), b)。</b>桁ごとの含意。<br>X と Y は比べられないので、<br>X → Y は Y。`, { ring: impliesSplit, w: 46 }),
@@ -446,8 +446,8 @@ const prior = page({
 const A = await import('../../../cheatsheat/examples/radix.mjs');
 const q4 = (n, w = 0) => n.toString(4).padStart(w, '0');
 // 4 進の桁。色は本体の W・X・Y・Z と同じ（桁の値 0〜3 が W〜Z）
-const dg = (s, fs = 15) => `<span style="display: inline-flex; gap: 2px">${[...s].map(d => `<span style="display: inline-block; min-width: ${fs - 3}px; padding: 1px 3px; border-radius: 4px; background: ${C[+d].bg}; color: ${C[+d].fg}; font-family: ${MONO}; font-size: ${fs}px; font-weight: 700; text-align: center; line-height: ${fs + 6}px">${d}</span>`).join('')}</span>`;
-const bar = `<span style="margin: 0 4px; color: ${SUB}; font-family: ${MONO}; font-size: 15px">│</span>`;
+const dg = (s, fs = 16) => `<span style="display: inline-flex; gap: 2px">${[...s].map(d => `<span style="display: inline-block; min-width: ${fs - 3}px; padding: 1px 3px; border-radius: 4px; background: ${C[+d].bg}; color: ${C[+d].fg}; font-family: ${MONO}; font-size: ${fs}px; font-weight: 700; text-align: center; line-height: ${fs + 6}px">${d}</span>`).join('')}</span>`;
+const bar = `<span style="margin: 0 4px; color: ${SUB}; font-family: ${MONO}; font-size: 16px">│</span>`;
 {
   const { b, y, x, k, N } = A, B = b ** BigInt(k);
   assert.deepEqual([b, y, x, k, N, B], [4n, 5n, 13n, 3, 15n, 64n]);
@@ -469,19 +469,19 @@ function divTable() {
     const { top, low, q, r } = high(n), first = r === 0n, bg = q % 2n ? '#ffffff' : '#f7f8f9';
     const ring = first && n > 0n;
     const c = (inner, back = bg) => `<div style="height: ${h}px; display: flex; align-items: center; justify-content: center; background: ${back}${ring ? `; box-shadow: inset 0 2px 0 ${INK}` : ''}">${inner}</div>`;
-    s += c(mono(String(n), 14, SUB, 400)) + c(dg(q4(n, 2), 13)) + c(`${dg(top, 14)}${bar}${dg(low, 14)}`) + c(mono(String(q), 15, INK, 700), C[Number(q)].bg) + c(mono(String(r), 14, SUB, 400));
+    s += c(mono(String(n), 16, SUB, 400)) + c(dg(q4(n, 2), 16)) + c(`${dg(top, 16)}${bar}${dg(low, 16)}`) + c(mono(String(q), 16, INK, 700), C[Number(q)].bg) + c(mono(String(r), 16, SUB, 400));
   }
   return s + '</div>';
 }
 const division = page({
   title: '積の上位 1 桁が、5 で割った商になる',
-  sub: '4 進 2 桁の n（0〜15）に 13（4 進 31）を掛けて 4 桁にし、右 3 桁を落とす。割り算も補正も使わない',
+  sub: '4 進 2 桁の n（0〜15）に 13（4 進 31）を掛けて 4 桁にし、下位 3 桁を落とす。割り算も補正も使わない',
   body: row(36,
     col(12, h2('n ÷ 5', '16 入力すべて'), divTable(), small(`太線は商が 1 つ増える行（n = 5・10・15）。桁の色は本体の W〜Z と同じ`)),
     col(20,
-      card(col(8, serifH('なぜ補正なしで合うか', 16), note(`${code('B = 4³ = 64', 13)}、${code('x = ⌈B / 5⌉ = 13', 13)}。<br>${code('e = 5x − B = 1', 13)} で、${code('15 × e = 15 &lt; 64', 13)}。<br>この条件なら、切り捨ての誤差が次の整数まで届かない。`), small('Lemire ほか（2021）§4.1–4.2 の条件を 4 進に当てはめた')), 470),
-      card(col(8, serifH('余りは下位 3 桁から', 16), note(`下位 L に 5 を掛けて上位を読むと余り。<br>${code('L × 5 = r × 64 + n × e', 13)} なので、<br>上の条件のもとで ${code('⌊5L / 64⌋ = r', 13)}。<br>例: n = 9 は下位 ${dg('311', 13)}（53）で、${code('⌊265 / 64⌋ = 4', 13)}。`)), 470),
-      card(col(8, serifH('範囲を変えると崩れる', 16), note(`入力を 3 桁に広げると、n = 64 で 13（正解 12）。<br>右 2 桁だけ落とす（x = 4）と、n = 4 で 1（正解 0）。<br>10 で割る（x = 7）と ${code('15 × 6 = 90 ≥ 64', 13)} で条件を外れる。<br>商は全件合うが、n = 11 の下位からの余りは 2（正解 1）。`), small('条件は十分条件。崩れる例もテストで確かめている')), 470),
+      card(col(8, serifH('なぜ補正なしで合うか', 16), note(`${code('B = 4³ = 64', 16)}、${code('x = ⌈B / 5⌉ = 13', 16)}。<br>${code('e = 5x − B = 1', 16)} で、${code('15 × e = 15 &lt; 64', 16)}。<br>この条件なら、切り捨ての誤差が次の整数まで届かない。`), small('Lemire ほか（2021）§4.1–4.2 の条件を 4 進に当てはめた')), 470),
+      card(col(8, serifH('余りは下位 3 桁から', 16), note(`下位 L に 5 を掛けて上位を読むと余り。<br>${code('L × 5 = r × 64 + n × e', 16)} なので、<br>上の条件のもとで ${code('⌊5L / 64⌋ = r', 16)}。<br>例: n = 9 は下位 ${dg('311', 16)}（53）で、${code('⌊265 / 64⌋ = 4', 16)}。`)), 470),
+      card(col(8, serifH('範囲を変えると崩れる', 16), note(`入力を 3 桁に広げると、n = 64 で 13（正解 12）。<br>下位 2 桁だけ落とす（x = 4）と、n = 4 で 1（正解 0）。<br>10 で割る（x = 7）と ${code('15 × 6 = 90 ≥ 64', 16)} で条件を外れる。<br>商は全件合うが、n = 11 の下位からの余りは 2（正解 1）。`), small('条件は十分条件。崩れる例もテストで確かめている')), 470),
     )),
   foot: `二値 CPU 上の JavaScript（BigInt）で全入力を照合した計算例。4 値の物理信号で動く回路や、処理速度は確かめていない。式と照合は ${code('cheatsheat/examples/radix.mjs')} と ${code('cheatsheat/tests/radix.test.mjs')}。`,
 });
@@ -503,12 +503,12 @@ const KIND = {
   案: { fg: '#8a5a12', bg: '#f6ecd9', text: '設計・シミュレーション' },
   式: { fg: '#555c63', bg: '#eceef0', text: '一般の定義を当てはめた' },
 };
-const tag = k => `<span style="flex: none; white-space: nowrap; display: inline-block; padding: 2px 8px; border-radius: 999px; background: ${KIND[k].bg}; color: ${KIND[k].fg}; font-size: 13px; font-weight: 700; line-height: 18px">${k}</span>`;
-const eq = (...xs) => `<div style="font-family: ${MONO}; font-size: 14px; line-height: 26px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap">${xs.join('')}</div>`;
-const t = s => `<span style="font-family: ${SANS}; font-size: 13px; color: ${SUB}">${s}</span>`;
+const tag = k => `<span style="flex: none; white-space: nowrap; display: inline-block; padding: 2px 8px; border-radius: 999px; background: ${KIND[k].bg}; color: ${KIND[k].fg}; font-size: 16px; font-weight: 700; line-height: 22px">${k}</span>`;
+const eq = (...xs) => `<div style="font-family: ${MONO}; font-size: 16px; line-height: 26px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap">${xs.join('')}</div>`;
+const t = s => `<span style="font-family: ${SANS}; font-size: 16px; color: ${SUB}">${s}</span>`;
 function system(no, title, what, ex, checked, kind, src) {
   return card(col(10,
-    `<div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: ${MONO}; font-size: 13px; color: ${SUB}">${no}</span>${serifH(title, 17)}</div>`,
+    `<div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: ${MONO}; font-size: 16px; color: ${SUB}">${no}</span>${serifH(title, 17)}</div>`,
     small(what), ex,
     `<div style="margin-top: 2px; padding-top: 10px; border-top: 1px solid ${RULE}; display: flex; flex-direction: column; gap: 6px">${note(`<b>照合</b>　${checked}`)}<div style="display: flex; gap: 8px; align-items: baseline">${tag(kind)}${note(src)}</div></div>`), 320);
 }
@@ -518,12 +518,12 @@ const applications = page({
   body: rowS(20,
       system('1', '整数の乗除算', '定数を掛けて、上位の桁を読む', eq(dg('33'), '×', dg('31'), '=', dg('3'), bar, dg('003'), t('15 ÷ 5 = 3')), '16 入力の商と余り', '案', 'Etiemble §III-A（四値 CNTFET 乗算器。表 II に積と合わない行）'),
       system('2', '多重集合', '桁を「上限 3 の個数」として読む', eq(t('個数'), dg('3'), t('と'), dg('1'), t('→ 共通 1・差 2・補 0')) + eq(t('計数列'), dg('301'), t('の総数 4')), '16 対（コピーを並べて数えた結果と）', '式', 'Girish・John §2（上限付き多重集合）'),
-      system('3', 'ワード内並列', '1 桁＝2 ビット＋借り止め 1 ビット', eq(dg('301'), '≥', dg('111'), t('→ 真・偽・真')), '3 レーンの 4096 対', '実装', `BWA v0.7.17 の ${code('__occ_aux', 13)}（2 ビット記号の数え上げ）`))
+      system('3', 'ワード内並列', '1 桁＝2 ビット＋借り止め 1 ビット', eq(dg('301'), '≥', dg('111'), t('→ 真・偽・真')), '3 レーンの 4096 対', '実装', `BWA v0.7.17 の ${code('__occ_aux', 16)}（2 ビット記号の数え上げ）`))
     + rowS(20,
       system('4', 'Gray 符号・Morton 順', '1 つずつ ±1 で巡る並べ方と、2 軸の桁の交互配置', eq(dg('301'), '→', dg('331'), t('Gray')) + eq(t('(x, y) = ('), dg('01'), t(','), dg('10'), t(') →'), dg('1001')), '3 桁 64 語、2 桁座標 256 点', '式', 'Bouyuklieva ほか 表 2、Dick §2.3'),
       system('5', '記号列とトライ', '4 種の記号の出現位置と、4 分岐の木', eq(dg('301'), t('rank(1, 3) = 1・select(1, 0) = 2')) + eq(dg('01'), t('・'), dg('02'), t('・'), dg('10'), t('のうち先頭が 0 は 2 語')), '65 列（空を含む）と全接頭辞', '報告', 'Gottlieb・Reinert 表 2（4 記号の rank の実測）'),
-      system('6', '先読み加算', '桁の和 4 以上で生成 G、3 で伝播 P', eq(dg('333'), '+', dg('000'), '+ 1 =', dg('1000')), '3 桁 × キャリー 2 通りの 8192 件', '案', 'Borgström ほか §4.1（Kogge–Stone 型の機能モデル）'))
-    + `<div style="display: flex; gap: 18px; flex-wrap: wrap; align-items: center">${Object.entries(KIND).map(([k, v]) => `<span style="display: inline-flex; gap: 8px; align-items: center">${tag(k)}<span style="font-size: 13px; color: ${SUB}">${v.text}</span></span>`).join('')}</div>`,
+      system('6', '先読み加算', '桁の和 4 以上で生成 G、3 で伝播 P', eq(dg('333'), '+', dg('000'), '+ 1 =', dg('1000')), '3 桁 × 桁上げ 2 通りの 8192 件', '案', 'Borgström ほか §4.1（Kogge–Stone 型の機能モデル）'))
+    + `<div style="display: flex; gap: 18px; flex-wrap: wrap; align-items: center">${Object.entries(KIND).map(([k, v]) => `<span style="display: inline-flex; gap: 8px; align-items: center">${tag(k)}<span style="font-size: 16px; color: ${SUB}">${v.text}</span></span>`).join('')}</div>`,
   foot: `区分は、関連する先行例がどこまで進んでいるか（bit-logic-cheatsheat の docs/radix.md、2026-12-14 確認）。このデモがそのまま製品に使われているという意味ではない。<br>デモはすべて二値 CPU 上の JavaScript。4 値の物理信号で動く回路と、処理速度は確かめていない。`,
 });
 
@@ -532,7 +532,7 @@ const applications = page({
 const ACC = '#c2410c'; // 例と飛び越しの強調
 const sq = (x, y, s, fill, extra = '') => `<rect x="${f1(x)}" y="${f1(y)}" width="${s}" height="${s}" rx="6" fill="${fill}"${extra}></rect>`;
 // SVG の中の 4 進の桁（色は本体の W〜Z と同じ）
-const sdg = (s, cx, cy, fs = 14) => {
+const sdg = (s, cx, cy, fs = 16) => {
   const w = fs - 1, gap = 2, x0 = cx - (s.length * (w + gap) - gap) / 2;
   return [...s].map((d, i) => `<rect x="${f1(x0 + i * (w + gap))}" y="${f1(cy - fs * 0.72)}" width="${w}" height="${f1(fs * 1.44)}" rx="3" fill="${C[+d].bg}"></rect>`
     + label(d, x0 + i * (w + gap) + w / 2, cy + fs * 0.36, { fs, mono: true, weight: 700, color: C[+d].fg })).join('');
@@ -547,15 +547,15 @@ const codes16 = Array.from({ length: 16 }, (_, k) => A.gray(two(k)).map(Number))
   for (let k = 0; k < 16; k++) assert.deepEqual(A.gray(A.gray(two(k)), true), two(k));
 }
 function graySvg() {
-  const s = 64, g = 10, ox = 36, oy = 30, at = (r, c) => [ox + c * (s + g) + s / 2, oy + r * (s + g) + s / 2];
+  const s = 80, g = 10, ox = 36, oy = 30, at = (r, c) => [ox + c * (s + g) + s / 2, oy + r * (s + g) + s / 2];
   let inner = '';
-  for (let r = 0; r < 4; r++) inner += label(String(r), ox - 16, at(r, 0)[1] + 5, { fs: 13, mono: true }) + label(String(r), at(0, r)[0], oy - 12, { fs: 13, mono: true });
+  for (let r = 0; r < 4; r++) inner += label(String(r), ox - 16, at(r, 0)[1] + 5, { fs: 16, mono: true }) + label(String(r), at(0, r)[0], oy - 12, { fs: 16, mono: true });
   const pos = codes16.map(([a, c]) => at(a, c));
   for (let k = 0; k < 16; k++) { const [a, c] = codes16[k]; inner += sq(pos[k][0] - s / 2, pos[k][1] - s / 2, s, k % 2 ? '#f7f8f9' : '#ffffff', ` stroke="${RULE}"`); }
   for (let k = 1; k < 16; k++) inner += link(pos[k - 1], pos[k], 15, { color: SUB, width: 1.5 });
   codes16.forEach(([a, c], k) => {
-    inner += sdg(`${a}${c}`, pos[k][0], pos[k][1] + 4, 14);
-    inner += label(`#${k}`, pos[k][0] - s / 2 + 6, pos[k][1] - s / 2 + 14, { fs: 11, color: SUB, mono: true, anchor: 'start' });
+    inner += sdg(`${a}${c}`, pos[k][0], pos[k][1] + 10, 16);
+    inner += label(`#${k}`, pos[k][0] - s / 2 + 5, pos[k][1] - s / 2 + 18, { fs: 16, color: SUB, mono: true, anchor: 'start' });
   });
   return svg(ox + 4 * (s + g), oy + 4 * (s + g), '2 桁の Gray 符号 16 語を、上の桁を行、下の桁を列にして置いたマス目。0 番から 15 番まで、隣のマスへ 1 つずつ進む蛇行の道になる', inner);
 }
@@ -574,9 +574,9 @@ function mortonSvg() {
   let inner = '';
   for (let Y = 0; Y < 4; Y++) for (let X = 0; X < 4; X++) inner += `<rect x="${ox + X * 4 * s}" y="${oy + Y * 4 * s}" width="${4 * s}" height="${4 * s}" fill="${(X + Y) % 2 ? '#f3f4f6' : '#ffffff'}" stroke="${RULE}"></rect>`;
   for (let v = 0; v < 4; v++) {
-    inner += label(`${v}0`, ox + v * 4 * s + 2 * s, oy - 12, { fs: 12, mono: true }) + label(`${v}0`, ox - 22, oy + v * 4 * s + 2 * s + 4, { fs: 12, mono: true });
+    inner += label(`${v}0`, ox + v * 4 * s + 2 * s, oy - 12, { fs: 16, mono: true }) + label(`${v}0`, ox - 22, oy + v * 4 * s + 2 * s + 4, { fs: 16, mono: true });
   }
-  inner += label('x →', ox + 16 * s + 6, oy - 12, { fs: 12, anchor: 'start' }) + label('y ↓', ox - 22, oy + 16 * s + 20, { fs: 12 });
+  inner += label('x →', ox + 16 * s + 6, oy - 12, { fs: 16, anchor: 'start' }) + label('y ↓', ox - 22, oy + 16 * s + 20, { fs: 16 });
   inner += `<path d="${morder.map((p, i) => `${i ? 'L' : 'M'} ${at(p).map(f1).join(' ')}`).join(' ')}" fill="none" stroke="${SUB}" stroke-width="1.2" stroke-linejoin="round"></path>`;
   inner += morder.map(p => `<circle cx="${f1(at(p)[0])}" cy="${f1(at(p)[1])}" r="2.2" fill="${INK}"></circle>`).join('');
   inner += line(at(morder[3]), at(morder[4]), 0, ACC).replace('stroke-width="2"', 'stroke-width="3"');
@@ -589,11 +589,11 @@ const grayMorton = page({
   title: '1 歩ずつ巡る順と、区画ごとに巡る順',
   sub: '反射 Gray 符号は 1 桁だけを ±1 して全語を巡る。Morton 順は 2 軸の桁を交互に並べ、4 × 4 の区画を入れ子に巡る',
   body: row(40,
-    col(12, h2('Gray 符号', '2 桁 16 語'), graySvg(), note(`上の桁を行、下の桁を列に置くと、通り道は隣のマスにしか進まない。<br>#k は元の番号 k。#4 は ${code('10', 13)} → ${code('13', 13)}（上の桁が奇数なので下の桁を逆に読む）。`, 420),
-      small(`3 桁の例: ${code('301', 13)} → ${code('331', 13)}。最後の #15 ${code('30', 13)} から #0 へは 1 桁が 3 変わるので、閉じた輪にはならない`)),
+    col(12, h2('Gray 符号', '2 桁 16 語'), graySvg(), note(`上の桁を行、下の桁を列に置くと、通り道は隣のマスにしか進まない。<br>#k は元の番号 k。#4 は ${code('10', 16)} → ${code('13', 16)}（上の桁が奇数なので下の桁を逆に読む）。`, 420),
+      small(`3 桁の例: ${code('301', 16)} → ${code('331', 16)}。最後の #15 ${code('30', 16)} から #0 へは 1 桁が 3 変わるので、閉じた輪にはならない`)),
     col(12, h2('Morton 順', '座標 (x, y) は 4 進 2 桁ずつ'), mortonSvg(),
-      note(`番号は ${code('y₀ x₀ y₁ x₁', 13)}。上の 2 桁で区画を、下の 2 桁で区画の中の点を選ぶ。`, 440),
-      small(`太線: 区画の中の (3, 0) → (0, 1)。破線: 区画の境目 (3, 3) → (4, 0)。<br>丸: (x, y) = (${code('01', 13)}, ${code('10', 13)}) の番号は ${code('1001', 13)}（十進 65）`)),
+      note(`番号は ${code('y₀ x₀ y₁ x₁', 16)}。上の 2 桁で区画を、下の 2 桁で区画の中の点を選ぶ。`, 440),
+      small(`太線: 区画の中の (3, 0) → (0, 1)。破線: 区画の境目 (3, 3) → (4, 0)。<br>丸: (x, y) = (${code('01', 16)}, ${code('10', 16)}) の番号は ${code('1001', 16)}（十進 65）`)),
   ),
   foot: `並べ方は ${code('cheatsheat/examples/radix.mjs')} の ${code('gray')}・${code('morton')} を実行して作り、隣接と往復をこの図を作るときに確かめている。全数の照合は ${code('cheatsheat/tests/radix.test.mjs')}。二値 CPU 上の計算例で、4 値の物理信号では確かめていない。`,
 });
@@ -621,8 +621,8 @@ function prefixSvg() {
   const rows = { a: 30, c: 70, s: 122, st0: 176, st1: 246, st2: 316, carry: 386, out: 440 };
   const W2 = ox + n * cw + 20;
   let inner = '';
-  const rowLabel = (t, y, sub = '') => label(t, 8, y + 5, { anchor: 'start', fs: 13, color: INK }) + (sub ? label(sub, 8, y + 22, { anchor: 'start', fs: 11 }) : '');
-  inner += rowLabel('a', rows.a) + rowLabel('c', rows.c) + rowLabel('桁ごとの和', rows.s) + rowLabel('G・P', rows.st0, '1 桁ずつ') + rowLabel('段 1', rows.st1, '2 桁ぶん') + rowLabel('段 2', rows.st2, '4 桁ぶん') + rowLabel('入る桁上げ', rows.carry) + rowLabel('答え', rows.out);
+  const rowLabel = (t, y, sub = '') => label(t, 8, y + 5, { anchor: 'start', fs: 16, color: INK }) + (sub ? label(sub, 8, y + 22, { anchor: 'start', fs: 16 }) : '');
+  inner += rowLabel('a', rows.a) + rowLabel('b', rows.c) + rowLabel('桁ごとの和', rows.s) + rowLabel('G・P', rows.st0, '1 桁ずつ') + rowLabel('段 1', rows.st1, '2 桁ぶん') + rowLabel('段 2', rows.st2, '4 桁ぶん') + rowLabel('入る桁上げ', rows.carry) + rowLabel('答え', rows.out);
   for (let i = 0; i < n; i++) {
     const x = colX(i);
     inner += sdg(String(Pa[n - 1 - i]), x, rows.a, 16) + sdg(String(Pc[n - 1 - i]), x, rows.c, 16);
@@ -647,9 +647,9 @@ function prefixSvg() {
   });
   // 入る桁上げ: 下位から cin=0、各桁の G（最後の段）
   const carries = [0, ...ks.stages.at(-1).map(({ g }) => +g)];
-  for (let i = 0; i <= n; i++) inner += label(String(carries[i]), i < n ? colX(i) : colX(n - 1) - cw, rows.carry + 6, { fs: 15, mono: true, weight: 700, color: i ? GREEN : SUB });
+  for (let i = 0; i <= n; i++) inner += label(String(carries[i]), i < n ? colX(i) : colX(n - 1) - cw, rows.carry + 6, { fs: 16, mono: true, weight: 700, color: i ? GREEN : SUB });
   inner += sdg('1', colX(n - 1) - cw, rows.out, 16) + sdg('0', colX(2), rows.out, 16) + sdg('0', colX(1), rows.out, 16) + sdg('2', colX(0), rows.out, 16);
-  inner += label('上位 ←', ox + 4, rows.a - 18, { anchor: 'start', fs: 11 }) + label('→ 下位', ox + n * cw - 4, rows.a - 18, { anchor: 'end', fs: 11 });
+  inner += label('上位 ←', ox + 4, rows.a - 18, { anchor: 'start', fs: 16 }) + label('→ 下位', ox + n * cw - 4, rows.a - 18, { anchor: 'end', fs: 16 });
   return svg(W2, rows.out + 24, '123 + 213 を先読み加算で求める図。桁ごとの和 3・3・6 から P・P・G を作り、1 桁先、2 桁先と合成すると 2 段で全桁の桁上げが決まり、答えは 1002', inner);
 }
 const prefixAdd = page({
@@ -658,11 +658,11 @@ const prefixAdd = page({
   body: row(36,
     col(12, h2('123 + 213 + 0', '4 進 3 桁（十進 27 + 39 = 66）'), prefixSvg(), small('橙の矢印は、その段で読む下位の値（段 1 は 1 桁先、段 2 は 2 桁先）。灰の線は、上の段の値をそのまま受け継ぐ')),
     col(20,
-      card(col(8, serifH('(G, P) の合成', 16), note(`上位 (G₁, P₁) と下位 (G₀, P₀) を合わせると<br>${code('G = G₁ ∨ (P₁ ∧ G₀)', 13)}、${code('P = P₁ ∧ P₀', 13)}。<br>この合成は結合的なので、区間を倍々に伸ばせる。`)), 440),
-      card(col(8, serifH('段数は桁数の対数', 16), note(`n 桁なら ${code('⌈log₂ n⌉', 13)} 段。3 桁は 2 段、16 桁でも 4 段。<br>リップル加算は、桁上げが下位から 1 桁ずつ順に伝わる。`)), 440),
-      card(col(8, serifH('桁上げから答えへ', 16), note(`入る桁上げは、下位から 0・1・1。最上位から出る 1 が答えの先頭。<br>各桁は ${code('(和 + 入る桁上げ) mod 4', 13)} で ${dg('1002')}。`), small('入力キャリーが 1 のときは、P の区間も桁上げを通す')), 440),
+      card(col(8, serifH('(G, P) の合成', 16), note(`上位 (G₁, P₁) と下位 (G₀, P₀) を合わせると<br>${code('G = G₁ ∨ (P₁ ∧ G₀)', 16)}、${code('P = P₁ ∧ P₀', 16)}。<br>この合成は結合的なので、区間を倍々に伸ばせる。`)), 440),
+      card(col(8, serifH('段数は桁数の対数', 16), note(`n 桁なら ${code('⌈log₂ n⌉', 16)} 段。3 桁は 2 段、16 桁でも 4 段。<br>リップル加算は、桁上げが下位から 1 桁ずつ順に伝わる。`)), 440),
+      card(col(8, serifH('桁上げから答えへ', 16), note(`入る桁上げは、下位から 0・1・1。最上位から出る 1 が答えの先頭。<br>各桁は ${code('(和 + 入る桁上げ) mod 4', 16)} で ${dg('1002')}。`), small('入る桁上げが 1 のときは、P の区間も桁上げを通す')), 440),
     )),
-  foot: `計算は ${code('cheatsheat/examples/radix.mjs')} の ${code('prefix')} と同じ手順で、3 桁 × 入力キャリー 2 通りの 8192 件をリップル加算と整数の和に照合している（${code('cheatsheat/tests/radix.test.mjs')}）。二値 CPU 上の機能モデルで、4 値回路の遅延や速度は確かめていない。`,
+  foot: `計算は ${code('cheatsheat/examples/radix.mjs')} の ${code('prefix')} と同じ手順で、3 桁 × 入る桁上げ 2 通りの 8192 件をリップル加算と整数の和に照合している（${code('cheatsheat/tests/radix.test.mjs')}）。二値 CPU 上の機能モデルで、4 値回路の遅延や速度は確かめていない。`,
 });
 
 // ---- 図15 式評価で式を読む ----
@@ -700,8 +700,8 @@ function treeSvg(tree) {
     const [x, y] = at(n);
     if (!n.kids) { s += node(n.v, x, y, 19); continue; }
     s += `<rect x="${f1(x - 40)}" y="${f1(y - 17)}" width="80" height="34" rx="17" fill="#ffffff" stroke="${INK}" stroke-width="1.5"></rect>`;
-    s += label(SIGN[n.t.fn.name], x - 22, y + 6, { mono: true, fs: 17, color: INK, weight: 700 }) + label(n.t.fn.name, x + 8, y + 5, { mono: true, fs: 12 });
-    s += label('=', x + 52, y + 5, { fs: 14 }) + node(n.v, x + 74, y, 14);
+    s += label(SIGN[n.t.fn.name], x - 22, y + 6, { mono: true, fs: 17, color: INK, weight: 700 }) + label(n.t.fn.name, x + 8, y + 5, { mono: true, fs: 16 });
+    s += label('=', x + 52, y + 5, { fs: 16 }) + node(n.v, x + 74, y, 14);
   }
   const w = X0 + Math.max(...nodes.map(n => n.x)) * DX + 60, h = Y0 + Math.max(...nodes.map(n => n.d)) * DY + 28;
   return svg(f1(w), h, `${EXPR} を読んだ木。z + x が W、x & W が W、y ^ W が Y で、答えは Y`, s);
@@ -710,11 +710,11 @@ function treeSteps(tree) {
   const steps = [];
   const walk = t => { if (!t.args) return evaluate(t); const vs = t.args.map(walk); const v = evaluate(t); steps.push(`${vs.length === 1 ? `${SIGN[t.fn.name]}${N[vs[0]]}` : `${N[vs[0]]} ${SIGN[t.fn.name]} ${N[vs[1]]}`} = ${N[v]}`); return v; };
   walk(tree);
-  return `<div style="font-family: ${MONO}; font-size: 15px; line-height: 28px">${steps.map((t, i) => `<span style="color: ${SUB}">${i + 1}.</span> ${esc(t)}`).join('<br>')}</div>`;
+  return `<div style="font-family: ${MONO}; font-size: 16px; line-height: 28px">${steps.map((t, i) => `<span style="color: ${SUB}">${i + 1}.</span> ${esc(t)}`).join('<br>')}</div>`;
 }
 function ladder() {
-  const bar = i => `<div style="height: 10px; width: ${120 - i * 20}px; border-radius: 5px; background: ${i ? '#9aa1a8' : INK}"></div>`;
-  return `<div style="display: grid; grid-template-columns: 120px 104px 112px 120px; gap: 10px 12px; align-items: center">${LADDER.map(([sym, fn, ja], i) => `${bar(i)}${mono(esc(sym), 15, INK, 700)}${mono(fn, 13, INK, 400)}<span style="font-size: 14px">${ja}</span>`).join('')}</div>`;
+  const bar = i => `<div style="height: 10px; width: ${96 - i * 16}px; border-radius: 5px; background: ${i ? '#9aa1a8' : INK}"></div>`;
+  return `<div style="display: grid; grid-template-columns: 96px 124px 136px 104px; gap: 10px 12px; align-items: center">${LADDER.map(([sym, fn, ja], i) => `${bar(i)}${mono(esc(sym), 16, INK, 700)}${mono(fn, 16, INK, 400)}<span style="font-size: 16px">${ja}</span>`).join('')}</div>`;
 }
 { const cs = readFileSync(new URL('../../../unity/Runtime/QuaditLogic.cs', import.meta.url), 'utf8');
   assert.ok(cs.includes('ArgumentOutOfRangeException') && cs.includes('DivideByZeroException'));
@@ -723,20 +723,20 @@ function ladder() {
   assert.equal(valueTable('divideGalois(y, b)').rows[0].result, null);
 }
 function noValue() {
-  const c = (s, bg = '#ffffff') => `<div style="min-height: 44px; display: flex; align-items: center; padding: 0 12px; background: ${bg}">${s}</div>`;
+  const c = (s, bg = '#ffffff') => `<div style="min-height: 44px; display: flex; align-items: center; padding: 6px 12px; line-height: 24px; background: ${bg}">${s}</div>`;
   const head = s => c(headText(s), PANEL);
-  return `<div style="display: grid; grid-template-columns: 210px 150px 250px 236px; gap: 2px; border-radius: 8px; overflow: hidden">`
+  return `<div style="display: grid; grid-template-columns: 200px 132px 296px 236px; gap: 2px; border-radius: 8px; overflow: hidden">`
     + head('場合') + head('JavaScript') + head('C#') + head('式評価')
-    + c(`<span style="font-size: 14px">0〜3 以外の値 ${code('and(X, 4)', 13)}</span>`, PANEL) + c(mono('RangeError')) + c(mono('ArgumentOutOfRangeException', 12)) + c('<span style="font-size: 14px">エラー（値ではない）</span>')
-    + c(`<span style="font-size: 14px">W での割り算 ${code('divideGalois(Y, W)', 13)}</span>`, PANEL) + c(mono('RangeError')) + c(mono('DivideByZeroException', 12)) + c(`<span style="font-size: 14px">表のマスが「—」</span>`)
+    + c(`<span style="font-size: 16px">0〜3 以外の値<br>${code('and(X, 4)', 16)}</span>`, PANEL) + c(mono('RangeError')) + c(mono('ArgumentOutOfRangeException', 16)) + c('<span style="font-size: 16px">エラー（値ではない）</span>')
+    + c(`<span style="font-size: 16px">W での割り算<br>${code('divideGalois(Y, W)', 16)}</span>`, PANEL) + c(mono('RangeError')) + c(mono('DivideByZeroException', 16)) + c(`<span style="font-size: 16px">表のマスが「—」</span>`)
     + '</div>';
 }
 const expression = page({
   title: '式評価で式を読む',
   sub: '記号は強いものから先に結び付き、同じ強さは左から読む。値の無い計算は、言語ごとに決まった形で知らせる',
   body: row(36,
-      col(14, h2('記号の結び付き', '上ほど強い'), ladder(), note(`強い記号が先に計算される。迷ったら括弧を書く。関数の形（${code('and(a, b)', 13)} など）は、どこに書いても同じ意味になる。`, 488),
-        `<div style="height: 8px"></div>`, h2('木を下から計算する', '右の木の順'), treeSteps(exprTree), small(`左から順に ${code(esc(LEFT), 13)} と読むと ${N[results(LEFT)[0]]}。読み方で答えが変わる`)),
+      col(14, h2('記号の結び付き', '上ほど強い'), ladder(), note(`強い記号が先に計算される。迷ったら括弧を書く。関数の形（${code('and(a, b)', 16)} など）は、どこに書いても同じ意味になる。`, 488),
+        `<div style="height: 8px"></div>`, h2('木を下から計算する', '右の木の順'), treeSteps(exprTree), small(`左から順に ${code(esc(LEFT), 16)} と読むと ${N[results(LEFT)[0]]}。読み方で答えが変わる`)),
       col(10, h2(esc(EXPR), `答えは ${N[evaluate(exprTree)]}`), treeSvg(exprTree)))
     + card(col(12, serifH('値が無いとき', 17), noValue(), row(20, strip([['divideGalois(Y, x)', x => Q.divideGalois(Y, x)]], { w: 48, lw: 170 }), note('W の逆数は無い。JavaScript と C# は例外を投げ、式評価はそのマスだけ「—」にして表の残りを出す。', 420))), 1000),
   foot: `記号と日本語名は式評価（${code('skills/quadit-logic/scripts/quadit-eval.mjs')}）だけのもので、JavaScript と C# では関数で書く。結び付きの強さは、作図時に 3 つの変数の 64 通りすべてで、括弧を付けた式と照合している。`,
@@ -769,11 +769,11 @@ function readingSquare(names, sub, edges, aria) {
   for (const v of V) {
     s += node(v, ...P[v], r);
     const [x, y] = P[v], right = v & 1, lx = x + (right ? 32 : -32), anchor = right ? 'start' : 'end';
-    s += label(names[v], lx, y + 2, { anchor, fs: 19, color: C[v].fg, weight: 700 }) + label(sub[v], lx, y + 20, { anchor, fs: 12 });
+    s += label(names[v], lx, y + 2, { anchor, fs: 19, color: C[v].fg, weight: 700 }) + label(sub[v], lx, y + 20, { anchor, fs: 16 });
   }
   return svg(450, 270, aria, s);
 }
-const tag2 = (t, x, y, w) => `<rect x="${x - w / 2}" y="${y - 16}" width="${w}" height="24" rx="6" fill="#ffffff"></rect>` + label(t, x, y + 1, { mono: true, fs: 13, color: INK, weight: 600 });
+const tag2 = (t, x, y, w) => `<rect x="${x - w / 2}" y="${y - 16}" width="${w}" height="24" rx="6" fill="#ffffff"></rect>` + label(t, x, y + 1, { mono: true, fs: 16, color: INK, weight: 600 });
 const catuSvg = readingSquare(CATU, TRUTH.map((t, v) => `${FDE[v]}　${t}`),
   (P, r) => swap(P[W], P[Z], r) + tag2('notBelnap', 224, 141, 92),
   '四句分別を 2 行 2 列に置いた図。左上 無、右上 非有非無、左下 亦有亦無、右下 有。斜めの矢印が否定 notBelnap で、無と有を入れ替える');
@@ -784,15 +784,15 @@ const dnaSvg = readingSquare(BASE, ['アデニン', 'シトシン', 'グアニ�
     + tag2('not', 224, 141, 44),
   'DNA の塩基を 2 行 2 列に置いた図。左上 A、右上 C、左下 G、右下 T。横の矢印 partner が相補でないトランスバージョン、縦の矢印 opposite がトランジション、斜めの破線 not が相補');
 const SUBST = ['そのまま', 'partner', 'opposite', 'not'];
-const substHead = v => `<span style="display: inline-flex; flex-direction: column; align-items: center; gap: 2px">${chip(v, { fs: 14 })}<span style="font-family: ${MONO}; font-size: 12px; color: ${SUB}">${SUBST[v]}</span></span>`;
+const substHead = v => `<span style="display: inline-flex; flex-direction: column; align-items: center; gap: 2px">${chip(v, { fs: 16 })}<span style="font-family: ${MONO}; font-size: 16px; color: ${SUB}">${SUBST[v]}</span></span>`;
 const readings = page({
   title: '論理の外の読み方（3）四句分別と DNA の塩基',
   sub: '解釈の一例。同じ 2 つの桁が、四句分別では「有を含むか・無を含むか」、塩基では「アミノかケトか・プリンかピリミジンか」になる',
   body: rowS(20,
       card(col(10, serifH('四句分別（有・無・亦有亦無・非有非無）', 17), catuSvg, small('上の桁: 1 なら「有」を含む（亦有亦無・有）<br>下の桁: 0 なら「無」を含む（無・亦有亦無）'), note(`Belnap の読み方と同じ割り当てで、G. Priest は FDE の t・f・b・n で扱う。否定 ${code('notBelnap')} は有と無を入れ替え、亦有亦無と非有非無は否定しても変わらない。`, 450)), 490),
       card(col(10, serifH('DNA の塩基（A・C・G・T）', 17), dnaSvg, small('上の桁: アミノ（A・C）が 0、ケト（G・T）が 1<br>下の桁: プリン（A・G）が 0、ピリミジン（C・T）が 1'), note(`${code('not')} は相補（A↔T、C↔G。水素結合の本数を保つ）、${code('opposite')} はトランジション（A↔G、C↔T）、${code('partner')} は相補でないトランスバージョン（A↔C、G↔T）。`, 450)), 490))
-    + card(row(28, col(8, h2('置換を続けると xor', '行の置換のあとに列の置換'), table(Q.xor, { w: 76, h: 46, heads: substHead, show: r => ({ inner: substHead(r), bg: C[r].bg }) })),
-        col(10, serifH('木村の 3 置換型モデル（K3ST）', 17), note(`塩基の置換を「そのまま・トランジション・2 種類のトランスバージョン」の 4 つに分けると、2 つを続けた結果は ${code('xor')} の表になる。K3ST はこの群（ℤ/2 × ℤ/2）を使う。`, 520), note(`${code('partner')}・${code('opposite')}・${code('not')} は X・Y・Z との ${code('xor')} なので、どの塩基から始めても同じ表になる。`, 520))), 1000),
+    + card(row(28, col(8, h2('置換を続けると xor', '行の置換のあとに列の置換'), table(Q.xor, { w: 86, h: 46, heads: substHead, show: r => ({ inner: substHead(r), bg: C[r].bg }) })),
+        col(10, serifH('木村の 3 置換型モデル（K3ST）', 17), note(`塩基の置換を「そのまま・トランジション・2 種類のトランスバージョン」の 4 つに分けると、2 つを続けた結果は ${code('xor')} の表になる。K3ST はこの群（ℤ/2 × ℤ/2）を使う。`, 460), note(`${code('partner')}・${code('opposite')}・${code('not')} は X・Y・Z との ${code('xor')} なので、どの塩基から始めても同じ表になる。`, 460))), 1000),
   foot: '出典: G. Priest, "The Logic of the Catuskoti"（2010）、M. Casanellas・J. Fernández-Sánchez, "Geometry of the Kimura 3-parameter model"。アミノ（A・C）とケト（G・T）、プリン（A・G）とピリミジン（C・T）は塩基の化学的な分類。どれも読み方の一例で、論理の値と演算は変わらない。',
 });
 
@@ -810,11 +810,11 @@ const TESTS = ['tests/quadit.test.js', 'tests/quadit-eval.test.js', 'tests/readm
   const readme = readFileSync(repo('README.md'), 'utf8');
   for (const s of [`quadit-logic.git#v${pkg.version}`, `quadit-logic.git?path=/unity#v${pkg.version}`, '/plugin install quadit-logic@quadit-logic']) assert.ok(readme.includes(s), s);
 }
-const nw = s => `<span style="white-space: nowrap; font-family: ${MONO}; font-size: 12px">${s}</span>`;
-const fileBox = (path, what, accent = INK) => `<div style="padding: 10px 12px; border-radius: 8px; background: #ffffff; border-left: 3px solid ${accent}">${mono(path, 13, INK, 700)}<div style="margin-top: 3px; font-size: 13px; line-height: 19px; color: ${SUB}">${what}</div></div>`;
+const nw = s => `<span style="white-space: nowrap; font-family: ${MONO}; font-size: 16px">${s}</span>`;
+const fileBox = (path, what, accent = INK) => `<div style="padding: 10px 12px; border-radius: 8px; background: #ffffff; border-left: 3px solid ${accent}">${path.split('/').map((p, i, a) => `<span style="white-space: nowrap">${mono(p + (i < a.length - 1 ? '/' : ''), 16, INK, 700)}</span>`).join('<wbr>')}<div style="margin-top: 3px; font-size: 16px; line-height: 24px; color: ${SUB}">${what}</div></div>`;
 const colBox = (title, w, ...xs) => `<div style="box-sizing: border-box; width: ${w}px; padding: 16px; border-radius: 12px; background: ${PANEL}; display: flex; flex-direction: column; gap: 10px">${serifH(title, 16)}${xs.join('')}</div>`;
 const arrowCol = `<div style="align-self: center; font-size: 22px; color: ${SUB}">→</div>`;
-const use = (where, how, call) => `<div style="padding: 10px 12px; border-radius: 8px; background: #ffffff"><div style="display: flex; justify-content: space-between; gap: 8px"><b style="font-size: 14px">${where}</b>${mono(esc(call), 12, C[Q.and(X, Y)].fg, 700)}</div><div style="margin-top: 4px; font-size: 12px; line-height: 18px; color: ${SUB}">${how}</div></div>`;
+const use = (where, how, call) => `<div style="padding: 10px 12px; border-radius: 8px; background: #ffffff"><div style="display: flex; justify-content: space-between; gap: 8px"><b style="font-size: 16px">${where}</b>${mono(esc(call), 16, C[Q.and(X, Y)].fg, 700)}</div><div style="margin-top: 4px; font-size: 16px; line-height: 24px; color: ${SUB}">${how}</div></div>`;
 const map = page({
   title: '2 つの実装を 4 つの場所で使い、表で確かめる',
   sub: `JavaScript と C# の実装は 1 本ずつ。どこで使っても同じ表になり、それをテストと作図の assert が確かめる（v${pkg.version}）`,
@@ -827,8 +827,8 @@ const map = page({
     + colBox('使う場所', 330,
       use('JavaScript', `npm の git URL（${nw('#v' + pkg.version)}）で入れる`, 'and(X, Y) → 0'),
       use('Unity', `Package Manager の git URL（${nw('?path=/unity')}）`, 'Quadit.X.And(Quadit.Y)'),
-      use('.NET', `${nw('dotnet/RadianN.QuaditLogic.csproj')}<br>.NET Standard 2.0。.cs は Unity と共通`, 'Quadit.X.And(Quadit.Y)'),
-      use('Claude Code', `プラグインのスキル。式評価 ${code('quadit-eval.mjs', 12)} が js/quadit.js を読む`, 'x & y → 0 W'))
+      use('.NET', `${nw('dotnet/')}<wbr>${nw('RadianN.QuaditLogic.csproj')}<br>.NET Standard 2.0。.cs は Unity と共通`, 'Quadit.X.And(Quadit.Y)'),
+      use('Claude Code', `プラグインのスキル。式評価 ${code('quadit-eval.mjs', 16)} が js/quadit.js を読む`, 'x & y → 0 W'))
     + arrowCol
     + colBox('確かめ', 300,
       fileBox('npm test', `${TESTS.map(t => t.split('/').pop()).join('・')}。定義から作った表との照合、式評価、README の例とリンク、応用例`),
