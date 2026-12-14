@@ -11,7 +11,7 @@ node cheatsheat/examples/demo.mjs
 node --test cheatsheat/tests/radix.test.mjs
 ```
 
-[デモ](examples/demo.mjs)と[計算式](examples/radix.mjs)は単独で動く。[テスト](tests/radix.test.mjs)だけが本体の JavaScript も読み、上記の違いを確認する（リポジトリ直下の `npm test` にも含まれる）。値は BigInt、添字と桁数は小さい整数。すべて二値 CPU 上で行う本調査のデモで、物理的な4値信号の実験や速度測定は含まない。
+[デモ](examples/demo.mjs)と[計算式](examples/radix.mjs)は単独で動く。[テスト](tests/radix.test.mjs)だけが本体の JavaScript も読み、上記の違いを確認する（リポジトリ直下の `npm test` にも含まれる）。値は BigInt、添字と桁数は小さい整数（Number）。範囲外の値、BigInt 以外の桁、穴のある配列は `RangeError` になる。すべて二値 CPU 上で行う本調査のデモで、物理的な4値信号の実験や速度測定は含まない。
 
 ## 1. 11（4進）で割る商を、積の左 1 桁から読む
 

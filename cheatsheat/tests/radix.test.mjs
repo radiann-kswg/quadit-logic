@@ -179,7 +179,7 @@ test('Ne < B を満たさなくても商が合い、直接余りだけが破れ�
   assert.notEqual(wrong, n % divisor);
 });
 
-test('入力の検査: 範囲外・型違い・穴のある配列・inverse を拒否する', () => {
+test('入力検査: 範囲外・BigInt 以外・疎配列・配列以外を拒否する', () => {
   for (const f of [high, direct, shiftAdd, nearest]) {
     for (const bad of [-1n, N + 1n, 1, '1', undefined]) assert.throws(() => f(bad), RangeError);
   }
@@ -189,9 +189,20 @@ test('入力の検査: 範囲外・型違い・穴のある配列・inverse を�
     () => gray(hole), () => morton(hole, one), () => morton(one, hole), () => split([0n, , 1n, 2n]),
     () => index(hole), () => trie([hole]), () => trie([one])(hole), () => prefix(hole, one, 0n), () => prefix(one, hole, 0n),
   ]) assert.throws(f, RangeError);
-  for (const bad of ['301', 301n, null]) assert.throws(() => gray(bad), RangeError);
+  for (const notWord of ['301', 301n, null, new Set([0n])]) {
+    assert.throws(() => total(notWord), RangeError);
+    assert.throws(() => gray(notWord), RangeError);
+  }
+  assert.throws(() => total([1]), RangeError);
   for (const bad of [1, 'true', null]) assert.throws(() => gray(one, bad), RangeError);
   assert.deepEqual(gray(one, false), gray(one));
+  // 位置 i・k は Number。BigInt や小数は記号と取り違えないよう拒否する
+  const data = index([1n, 0n, 1n]);
+  for (const bad of [1n, 1.5, NaN]) {
+    assert.throws(() => data.rank(1n, bad), RangeError);
+    assert.throws(() => data.select(1n, bad), RangeError);
+  }
+  assert.throws(() => data.rank(1, 1), RangeError);
 });
 
 test('本体の演算と位取り演算の区別', () => {

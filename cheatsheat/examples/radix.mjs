@@ -7,16 +7,14 @@ function checkDigit(a) {
   return a;
 }
 
-// 語（桁の配列）。穴のある配列は map・reduce が穴を飛ばしてレーンがずれるので拒否する。
+// 桁列は配列だけを受け取り、穴（疎配列）も不正な桁として拒否する。
+// 穴を通すと map・reduce が飛ばしてレーンがずれる。
 function checkWord(word) {
   if (!Array.isArray(word)) throw new RangeError('word');
-  for (let i = 0; i < word.length; i++) {
-    if (!(i in word)) throw new RangeError('digit');
-    checkDigit(word[i]);
-  }
-  return word;
+  return Array.from(word, checkDigit);
 }
 
+// 整数の入力は 0〜N の BigInt に限る。
 function checkInput(n) {
   if (typeof n !== 'bigint' || n < 0n || n > N) throw new RangeError('input');
   return n;
