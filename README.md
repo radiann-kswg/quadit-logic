@@ -318,6 +318,7 @@ node --test cheatsheat/tests/radix.test.mjs
 ```
 
 - このテストは `npm test` にも含まれています。
+- Unity・.NET 向けの C# 版（パッケージには入れていない見本）は [cheatsheat/csharp/QuaditRadix.cs](cheatsheat/csharp/QuaditRadix.cs) です。そのテストは `tests/Test-QuaditLogic.ps1` が続けて実行します。
 - デモはすべて二値 CPU 上の JavaScript です。4 値の物理信号で動く回路と、処理速度は確かめていません。
 - 4 進の先行例の区分（実装・報告・案・式）と、一次資料で確かめていない点は [cheatsheat/README.md](cheatsheat/README.md) の「4 進の先行例」に、2〜7 進の比較は [bit-logic-cheatsheat の比較表](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) にあります。
 
@@ -426,7 +427,7 @@ dotnet add package RadianN.QuaditLogic --source ./artifacts
 <details>
 <summary><b>テストと図</b>　確かめ方、図の作り方</summary>
 
-- テスト: `npm test`（式評価スクリプト、この README の例、応用例の確認を含む）と、Windows で `powershell -NoProfile -File tests/Test-QuaditLogic.ps1` を実行します。
+- テスト: `npm test`（式評価スクリプト、この README の例、応用例の確認を含む）と、Windows で `powershell -NoProfile -File tests/Test-QuaditLogic.ps1`（応用例の C# 版のテストも続けて実行）を実行します。
 - 図: 作図スクリプト（`docs/design/work/`）で組み立てて PNG に書き出したもので、同じ図を Claude Design のキャンバスにも置いています。表のマスは `js/quadit.js` の実行結果です。図の一覧、対応する正本、直し方、色と線の約束は [docs/design/images/README.md](docs/design/images/README.md) にあります。
 
 </details>

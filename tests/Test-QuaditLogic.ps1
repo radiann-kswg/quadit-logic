@@ -177,3 +177,6 @@ namespace RadianN.Logic
 '@) -Language CSharp
 $count = [RadianN.Logic.QuaditLogicTests]::Run()
 Write-Output "Passed all $count quadit cases."
+# The C# version of the cheatsheat tests, in a child process (the body .cs cannot be added twice to one session).
+powershell -NoProfile -File (Join-Path $PSScriptRoot '../cheatsheat/tests/Test-QuaditRadix.ps1')
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

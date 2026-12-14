@@ -43,6 +43,7 @@ powershell -NoProfile -File tests/Test-QuaditLogic.ps1
 ```
 
 - `npm test` は `tests/quadit.test.js`（表・法則・先行する四値論理との照合）と `tests/quadit-eval.test.js`（式評価スクリプト）、`tests/readme.test.js`（README の例とリンク）、`cheatsheat/tests/radix.test.mjs`（応用例の計算式）を走らせる。
+- `Test-QuaditLogic.ps1` は最後に `cheatsheat/tests/Test-QuaditRadix.ps1`（応用例の C# 版 `cheatsheat/csharp/QuaditRadix.cs`）を子プロセスで実行する。同じテストは `dotnet run --project cheatsheat/tests/QuaditRadix.Tests.csproj` でも走る。応用例の計算を変えたら、JavaScript と C# の両方を直す。
 - `.ps1` は UTF-8（BOM 付き）で保存する。Windows PowerShell 5.1 は BOM の無い UTF-8 を別の文字コードとして読む。
 
 ## README の構成

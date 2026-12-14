@@ -13,6 +13,13 @@ node --test cheatsheat/tests/radix.test.mjs
 
 [デモ](examples/demo.mjs)と[計算式](examples/radix.mjs)は単独で動く。[テスト](tests/radix.test.mjs)だけが本体の JavaScript も読み、上記の違いを確認する（リポジトリ直下の `npm test` にも含まれる）。値は BigInt、添字と桁数は小さい整数（Number）。範囲外の値、BigInt 以外の桁、穴のある配列は `RangeError` になる。すべて二値 CPU 上で行う本調査のデモで、物理的な4値信号の実験や速度測定は含まない。
 
+[C# 版](csharp/QuaditRadix.cs)（`RadianN.Cheatsheat.QuaditRadix`）は、同じ計算を Unity と .NET で使える形にした見本で、パッケージには入れていない。関数は JavaScript と 1 対 1（`high` → `High` など）。値は `System.Numerics.BigInteger`、位置と長さは `int`。範囲外は `ArgumentOutOfRangeException`、null は `ArgumentNullException`、長さの違いは `ArgumentException` になる。[C# のテスト](tests/QuaditRadixTests.cs)は JavaScript のテストと同じ 12 項目を照合し、Windows PowerShell と .NET のどちらでも走る。
+
+```powershell
+powershell -NoProfile -File cheatsheat/tests/Test-QuaditRadix.ps1
+dotnet run --project cheatsheat/tests/QuaditRadix.Tests.csproj
+```
+
 ## 1. 11（4進）で割る商を、積の左 1 桁から読む
 
 式の定数は十進。符号なし 2 桁、`n = 0…15`、`y = 5`。各桁は 0〜3。平衡桁や 1-of-4 符号への変換は行わない。

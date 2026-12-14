@@ -1,6 +1,8 @@
 node_modules/
 dotnet/bin/
 dotnet/obj/
+cheatsheat/tests/bin/
+cheatsheat/tests/obj/
 artifacts/
 docs/design/work/canvas/
 docs/design/work/out/
