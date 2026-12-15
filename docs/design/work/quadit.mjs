@@ -444,6 +444,10 @@ const prior = page({
 // ---- 図11・12 応用例（cheatsheat/） ----
 // 表のマスと計算例は cheatsheat/examples/radix.mjs を実行して作る。図に書く文は assert で確かめる。
 const A = await import('../../../cheatsheat/examples/radix.mjs');
+// 範囲検索 x・y が 3〜4（図12 の札と図13 の枠）。全点の選択との照合は図13 の前で行う
+const MR = A.mortonRanges(3n, 3n, 4n, 4n).map(([p, q]) => [Number(p), Number(q)]);
+const MR_ALL = MR.at(-1)[1] - MR[0][0] + 1, MR_OUT = MR_ALL - MR.length;
+assert.deepEqual([MR_ALL, MR_OUT], [66, 62]);
 const q4 = (n, w = 0) => n.toString(4).padStart(w, '0');
 // 4 進の桁。色は本体の W・X・Y・Z と同じ（桁の値 0〜3 が W〜Z）
 const dg = (s, fs = 16) => `<span style="display: inline-flex; gap: 2px">${[...s].map(d => `<span style="display: inline-block; min-width: ${fs - 3}px; padding: 1px 3px; border-radius: 4px; background: ${C[+d].bg}; color: ${C[+d].fg}; font-family: ${MONO}; font-size: ${fs}px; font-weight: 700; text-align: center; line-height: ${fs + 6}px">${d}</span>`).join('')}</span>`;
@@ -520,7 +524,7 @@ const applications = page({
       system('2', '多重集合', '桁を「上限 3 の個数」として読む', eq(t('個数'), dg('3'), t('と'), dg('1'), t('→ 共通 1・差 2・補 0')) + eq(t('計数列'), dg('301'), t('の総数 4')), '16 対（コピーを並べて数えた結果と）', '式', 'Girish・John §2（上限付き多重集合）'),
       system('3', 'ワード内並列', '1 桁＝2 ビット＋借り止め 1 ビット', eq(dg('301'), '≥', dg('111'), t('→ 真・偽・真')), '3 レーンの 4096 対', '実装', `BWA v0.7.17 の ${code('__occ_aux', 16)}（2 ビット記号の数え上げ）`))
     + rowS(20,
-      system('4', 'Gray 符号・Morton 順', '1 つずつ ±1 で巡る並べ方と、2 軸の桁の交互配置', eq(dg('301'), '→', dg('331'), t('Gray')) + eq(t('(x, y) = ('), dg('01'), t(','), dg('10'), t(') →'), dg('1001')), '3 桁 64 語、2 桁座標 256 点', '式', 'Bouyuklieva ほか 表 2、Dick §2.3'),
+      system('4', 'Gray 符号・Morton 順', '1 つずつ ±1 で巡る並べ方と、2 軸の桁の交互配置', eq(dg('301'), '→', dg('331'), t('Gray')) + eq(t('(x, y) = ('), dg('01'), t(','), dg('10'), t(') →'), dg('1001')) + eq(t(`範囲 x・y = 3〜4 の 4 点 → 番号 ${MR[0][0]}〜${MR.at(-1)[1]} の ${MR_ALL} 個中 ${MR_OUT} 個は範囲外`)), '3 桁 64 語、2 桁座標 256 点。範囲検索は 100 長方形と 2×2 の全位置', '式', 'Bouyuklieva ほか 表 2、Dick §2.3'),
       system('5', '記号列とトライ', '4 種の記号の出現位置と、4 分岐の木', eq(dg('301'), t('rank(1, 3) = 1・select(1, 0) = 2')) + eq(dg('01'), t('・'), dg('02'), t('・'), dg('10'), t('のうち先頭が 0 は 2 語')), '65 列（空を含む）と全接頭辞', '報告', 'Gottlieb・Reinert 表 2（4 記号の rank の実測）'),
       system('6', '先読み加算', '桁の和 4 以上で生成 G、3 で伝播 P', eq(dg('333'), '+', dg('000'), '+ 1 =', dg('1000')), '3 桁 × 桁上げ 2 通りの 8192 件', '案', 'Borgström ほか §4.1（Kogge–Stone 型の機能モデル）'))
     + `<div style="display: flex; gap: 18px; flex-wrap: wrap; align-items: center">${Object.entries(KIND).map(([k, v]) => `<span style="display: inline-flex; gap: 8px; align-items: center">${tag(k)}<span style="font-size: 16px; color: ${SUB}">${v.text}</span></span>`).join('')}</div>`,
@@ -569,6 +573,12 @@ for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) morder[mval(x, y)] = [
   assert.deepEqual([morder[3], morder[4], morder[15], morder[16]], [[3, 0], [0, 1], [3, 3], [4, 0]]);
   for (let x = 0; x < 16; x++) for (let y = 0; y < 16; y++) assert.deepEqual(A.split(A.morton(two(x), two(y))).map(w => Number(w[0] * 4n + w[1])), [x, y]);
 }
+// 範囲検索: x・y が 3〜4 の 4 点（区画の角をまたぐ）。mortonRanges の結果を全点の選択と照合する
+{
+  const want = morder.map(([x, y], k) => x >= 3 && x <= 4 && y >= 3 && y <= 4 ? k : -1).filter(k => k >= 0);
+  assert.deepEqual(MR, want.map(k => [k, k]));
+  assert.deepEqual(want, [15, 28, 67, 80]);
+}
 function mortonSvg() {
   const s = 22, ox = 44, oy = 30, at = ([x, y]) => [ox + x * s + s / 2, oy + y * s + s / 2];
   let inner = '';
@@ -581,6 +591,7 @@ function mortonSvg() {
   inner += morder.map(p => `<circle cx="${f1(at(p)[0])}" cy="${f1(at(p)[1])}" r="2.2" fill="${INK}"></circle>`).join('');
   inner += line(at(morder[3]), at(morder[4]), 0, ACC).replace('stroke-width="2"', 'stroke-width="3"');
   inner += arrow(...at(morder[15]), ...at(morder[16]), { color: ACC, width: 2.5, dash: true });
+  inner += `<rect x="${ox + 3 * s - 2}" y="${oy + 3 * s - 2}" width="${2 * s + 4}" height="${2 * s + 4}" rx="4" fill="none" stroke="${INK}" stroke-width="2.5"></rect>`;
   const e = at([1, 4]);
   inner += `<circle cx="${f1(e[0])}" cy="${f1(e[1])}" r="7" fill="none" stroke="${ACC}" stroke-width="2.5"></circle>`;
   return svg(ox + 16 * s + 34, oy + 16 * s + 30, '座標 0〜15 の 16 × 16 の点を Morton 順に結んだ折れ線。4 × 4 の区画を 1 つ回り切ってから次の区画へ進み、区画の中も同じ形で回る', inner);
@@ -593,7 +604,7 @@ const grayMorton = page({
       small(`3 桁の例: ${code('301', 16)} → ${code('331', 16)}。最後の #15 ${code('30', 16)} から #0 へは 1 桁が 3 変わるので、閉じた輪にはならない`)),
     col(12, h2('Morton 順', '座標 (x, y) は 4 進 2 桁ずつ'), mortonSvg(),
       note(`番号は ${code('y₀ x₀ y₁ x₁', 16)}。上の 2 桁で区画を、下の 2 桁で区画の中の点を選ぶ。`, 440),
-      small(`太線: 区画の中の (3, 0) → (0, 1)。破線: 区画の境目 (3, 3) → (4, 0)。<br>丸: (x, y) = (${code('01', 16)}, ${code('10', 16)}) の番号は ${code('1001', 16)}（十進 65）`)),
+      small(`太線: 区画の中の (3, 0) → (0, 1)。破線: 区画の境目 (3, 3) → (4, 0)。<br>丸: (x, y) = (${code('01', 16)}, ${code('10', 16)}) の番号は ${code('1001', 16)}（十進 65）<br>四角の枠: x・y が 3〜4 の 4 点。番号は ${MR.map(r => r[0]).join('・')} で、${MR[0][0]}〜${MR.at(-1)[1]} の ${MR_ALL} 個のうち ${MR_OUT} 個は範囲外（${code('mortonRanges', 16)} は 4 区間を返す）`)),
   ),
   foot: `並べ方は ${code('cheatsheat/examples/radix.mjs')} の ${code('gray')}・${code('morton')} を実行して作り、隣接と往復をこの図を作るときに確かめている。全数の照合は ${code('cheatsheat/tests/radix.test.mjs')}。二値 CPU 上の計算例で、4 値の物理信号では確かめていない。`,
 });

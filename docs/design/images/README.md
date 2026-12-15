@@ -20,7 +20,7 @@
 | 10 | `prior.png` | QuaditPrior | 先行する四値論理との対応。体系（Belnap・双束 FOUR・ブール代数 2²・Ł₄・G₄・Sugihara の鎖・P₄・Verilog）ごとの否定・連言と選言・含意にあたる関数、値の読み替え、否定の 4 通り、含意の 4 通り（`implies`・`impliesLukasiewicz`・`impliesGodel`・`impliesSugihara`）の表 | `README.md`「先行する四値論理との対応」、`docs/OPERATIONS.md`「先行する四値論理との対応」「一列の論理」 |
 | 11 | `cheatsheet_division.png` | QuaditDivision | 4 進 2 桁の n（0〜15）に 13（4 進 31）を掛け、積の上位 1 桁を 5 で割った商として読む表（16 入力すべて）。補正なしで合う条件、余りを下位 3 桁から読む式、範囲を変えて崩れる 3 つの例 | `cheatsheat/README.md`「1. 5（4 進で 11）で割る商を、積の上位 1 桁から読む」 |
 | 12 | `cheatsheet_applications.png` | QuaditApplications | 0〜3 の桁の 6 通りの使い方（整数の乗除算・多重集合・ワード内並列・Gray 符号と Morton 順・記号列とトライ・先読み加算）。それぞれの計算例、全数照合の件数、4 進の先行例とその区分（実装・報告・案・式） | `README.md`「応用例（4 進の桁）」、`cheatsheat/README.md`「2〜6」「4 進の先行例」。区分の正本は bit-logic-cheatsheat の `docs/radix.md` |
-| 13 | `cheatsheet_gray_morton.png` | QuaditGrayMorton | 2 桁の反射 Gray 符号 16 語を上の桁を行、下の桁を列に置いたマス目と通り道（隣のマスにしか進まず、最後から最初へは閉じない）。16 × 16 の座標を Morton 順に結んだ折れ線（区画の中の (3, 0) → (0, 1)、区画の境目 (3, 3) → (4, 0)、(01, 10) → `1001`） | `cheatsheat/README.md`「2〜6」の 4 |
+| 13 | `cheatsheet_gray_morton.png` | QuaditGrayMorton | 2 桁の反射 Gray 符号 16 語を上の桁を行、下の桁を列に置いたマス目と通り道（隣のマスにしか進まず、最後から最初へは閉じない）。16 × 16 の座標を Morton 順に結んだ折れ線（区画の中の (3, 0) → (0, 1)、区画の境目 (3, 3) → (4, 0)、(01, 10) → `1001`）と、範囲検索の枠（x・y が 3〜4 の 4 点は番号 15・28・67・80、間の 62 個は範囲外） | `cheatsheat/README.md`「2〜6」の 4 |
 | 14 | `cheatsheet_prefix_add.png` | QuaditPrefixAdd | `123 + 213 + 0 = 1002` を先読み加算（Kogge–Stone）で求める段の図。桁ごとの和から G・P を作り、1 桁先・2 桁先の値と合成して 2 段で全桁の桁上げを出す。(G, P) の合成の式、段数が桁数の対数になること | `cheatsheat/README.md`「2〜6」の 6 |
 | 15 | `expression.png` | QuaditExpression | 式評価で式を読む。記号の結び付きの強さ（`~`、`*`、`+`・`-`、`&`、`^`、`|` の順）、`y ^ x & z + x` を読んだ木と 1 つずつの計算（左から読むと答えが変わること）、値が無いときの JavaScript・C#・式評価の扱いと `divideGalois(Y, x)` の表 | `README.md`「値の名前と予約語」、`skills/quadit-logic/scripts/quadit-eval.mjs` |
 | 16 | `catuskoti_dna.png` | QuaditReadings | 読み方の一例。四句分別（有・無・亦有亦無・非有非無）と DNA の塩基（A・C・G・T）を 2 行 2 列に置いた図。桁の意味、`notBelnap`・`not`・`opposite`・`partner` が入れ替える組、置換を続けた結果が `xor` の表になること（K3ST） | `README.md`「値の読み方（解釈の一例）」、`docs/OPERATIONS.md`「四句分別」「DNA の塩基」 |
@@ -28,7 +28,7 @@
 
 図の番号は作った順で、README に出てくる順ではありません（README の冒頭に置いているのは図 2 だけです。図 9 は「値の名前と予約語」の頭にあります）。図 10 は、「詳しく」の章のうち図が無かった「先行する四値論理との対応」に足しました。図 11〜14 は応用例（`cheatsheat/`）の図で、README の「応用例（4 進の桁）」には図 12 だけを置き、ほかは cheatsheat/README.md に置いています。図 15〜17 は、README の「詳しく」のうち文字だけだった「値の名前と予約語」「四句分別と DNA の塩基」「使い方」に足しました。0.3.0 で `impliesSugihara` を足したときに、図 2（一列の演算に 1 つ追加）と図 10（体系の表に Sugihara の行、含意の表を 3 つから 4 つに）を出し直しました。
 
-書き出し: 2026-12-14（文字の下限を 16 px にしてすべて書き出し直し）。図 2・10 は v0.3.0、図 11〜14 は v0.4.0 の `cheatsheat/`、図 15〜17 は v0.4.0、ほかは v0.1.0 に対応（0.2.0 では演算を変えていません）。
+書き出し: 2026-12-14（文字の下限を 16 px にしてすべて書き出し直し）。図 12・13 は 2026-12-15 に、Morton 順の範囲検索（`mortonRanges`）の要点を足して書き出し直し。図 2・10 は v0.3.0、図 11〜14 は v0.4.0 の `cheatsheat/`、図 15〜17 は v0.4.0、ほかは v0.1.0 に対応（0.2.0 では演算を変えていません）。
 
 ## 図の直し方
 
