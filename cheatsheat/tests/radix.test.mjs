@@ -2,7 +2,7 @@ import * as logic from '../../js/quadit.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { b, digits, y, x, k, W, N, high, direct, shiftAdd, nearest, bag, total, trie, bits,
-         compare, nonzero, gray, morton, split, index, prefix } from '../examples/radix.mjs';
+         compare, nonzero, gray, morton, split, mortonRanges, index, prefix } from '../examples/radix.mjs';
 
 const symbols = Array.from({ length: Number(b) }, (_, i) => BigInt(i));
 const value = word => word.reduce((n, a) => n * b + a, 0n);
@@ -111,7 +111,7 @@ test('反射 Gray の順序・復号・隣接性・閉路の端を別々に照�
   assert.deepEqual(distance(codes.at(-1), codes[0]), [changes, BigInt(changes) * (b - 1n)]);
 });
 
-test('Morton は各階層で x+b*y の区画を選ぶ', () => {
+test('Morton は各階層で x+b*y の区画を選び、長方形を連続区間に分ける', () => {
   const grid = words(2);
   for (const X of grid) for (const Y of grid) {
     const code = morton(X, Y);
@@ -119,6 +119,30 @@ test('Morton は各階層で x+b*y の区画を選ぶ', () => {
     assert.equal(value(code), (X[0] + b * Y[0]) * b ** 2n + X[1] + b * Y[1]);
   }
   assert.throws(() => split([0n]), RangeError);
+
+  // キー順に全点を復号し、範囲内が連続する部分を照合する。
+  const points = words(4).map(w => split(w).map(value));
+  function check(x0, y0, x1, y1) {
+    const hits = points.map(([x, y]) => x0 <= x && x <= x1 && y0 <= y && y <= y1);
+    const expected = [];
+    for (let z = 0; z < hits.length; z++) {
+      if (!hits[z]) continue;
+      const first = z;
+      while (hits[z + 1]) z++;
+      expected.push([BigInt(first), BigInt(z)]);
+    }
+    assert.deepEqual(mortonRanges(x0, y0, x1, y1), expected);
+  }
+  const end = b * b - 1n;
+  const ends = b === 3n ? grid.map(value) : [0n, b - 1n, b, end];
+  for (const x0 of ends) for (const x1 of ends) if (x0 <= x1) {
+    for (const y0 of ends) for (const y1 of ends) if (y0 <= y1) check(x0, y0, x1, y1);
+  }
+  for (let i = 0n; i < end; i++) for (let j = 0n; j < end; j++) check(i, j, i + 1n, j + 1n);
+  for (const args of [[-1n, 0n, 0n, 0n], [0n, 0, 1n, 1n], [0n, 0n, end + 1n, 0n],
+                      [0n, 0n, 0n, end + 1n], [1n, 0n, 0n, 0n], [0n, 1n, 0n, 0n]]) {
+    assert.throws(() => mortonRanges(...args), RangeError);
+  }
 });
 
 test('各記号・全区間端・全出現番号を線形走査と比較', () => {

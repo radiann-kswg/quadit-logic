@@ -416,6 +416,8 @@ dotnet add package RadianN.QuaditLogic --source ./artifacts
 | 5 記号列とトライ | 4 種の記号 | `301` で rank(1, 3) = 1、select(1, 0) = 2 | 空を含む 65 列と全接頭辞 |
 | 6 先読み加算 | 加算の桁 | `333 + 000 + 1 = 1000`（桁の和 4 以上で生成、3 で伝播） | 3 桁 × 桁上げ 2 通りの 8192 件 |
 
+[Morton 順で地図の 4 マスを探す例](cheatsheat/README.md#morton-range)では、4 進の区画の角をまたぐと、両隅の番号を含む 66 個のうち 62 個が範囲外になります。
+
 ```sh
 node cheatsheat/examples/demo.mjs
 node --test cheatsheat/tests/radix.test.mjs

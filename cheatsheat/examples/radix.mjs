@@ -104,6 +104,37 @@ export function split(word) {
   return axes;
 }
 
+// 各軸 2 桁。閉長方形に含まれるキーを、昇順の連続区間 [先頭, 末尾] にまとめる。
+export function mortonRanges(x0, y0, x1, y1) {
+  const side = b * b;
+  for (const v of [x0, y0, x1, y1]) {
+    if (checkInput(v) >= side) throw new RangeError('coordinate');
+  }
+  if (x0 > x1 || y0 > y1) throw new RangeError('rectangle');
+
+  const ranges = [];
+  function visit(x, y, size, first) {
+    if (x0 <= x && x + size - 1n <= x1 && y0 <= y && y + size - 1n <= y1) {
+      const last = first + size * size - 1n;
+      const prev = ranges.at(-1);
+      if (prev && prev[1] + 1n === first) prev[1] = last;
+      else ranges.push([first, last]);
+      return;
+    }
+    // 交わる子区画だけを、次の桁対 (j, i) の順にたどる。
+    const step = size / b;
+    const i0 = x0 > x ? (x0 - x) / step : 0n;
+    const j0 = y0 > y ? (y0 - y) / step : 0n;
+    for (let j = j0; j < b && y + j * step <= y1; j++) {
+      for (let i = i0; i < b && x + i * step <= x1; i++) {
+        visit(x + i * step, y + j * step, step, first + (j * b + i) * step * step);
+      }
+    }
+  }
+  visit(0n, 0n, side, 0n);
+  return ranges;
+}
+
 // 記号ごとに出現位置だけを持つ。i は半開区間の終端、k は 0 始まり。
 // 位置 i・k は配列の添字なので、桁と違って Number で受ける。
 export function index(word) {

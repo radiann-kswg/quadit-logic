@@ -209,6 +209,36 @@ namespace RadianN.Cheatsheat
                 Eq(Value(code), (X[0] + b * Y[0]) * b * b + X[1] + b * Y[1], "morton value");
             }
             Throws<ArgumentException>(() => R.Split(new BigInteger[] { 0 }), "split odd");
+
+            // キー順に全点を復号し、範囲内が連続する部分を照合する。
+            var points = Words(4).Select(w => R.Split(w).Select(Value).ToArray()).ToArray();
+            BigInteger end = b * b - 1;
+            var ends = b == 3 ? grid.Select(Value).ToArray() : new BigInteger[] { 0, b - 1, b, end };
+            foreach (BigInteger x0 in ends) foreach (BigInteger x1 in ends) if (x0 <= x1)
+                foreach (BigInteger y0 in ends) foreach (BigInteger y1 in ends) if (y0 <= y1)
+                    CheckRectangle(points, x0, y0, x1, y1);
+            for (BigInteger i = 0; i < end; i++) for (BigInteger j = 0; j < end; j++)
+                CheckRectangle(points, i, j, i + 1, j + 1);
+            Throws<ArgumentOutOfRangeException>(() => R.MortonRanges(-1, 0, 0, 0), "negative");
+            Throws<ArgumentOutOfRangeException>(() => R.MortonRanges(0, 0, end + 1, 0), "x width");
+            Throws<ArgumentOutOfRangeException>(() => R.MortonRanges(0, 0, 0, end + 1), "y width");
+            Throws<ArgumentOutOfRangeException>(() => R.MortonRanges(1, 0, 0, 0), "x reversed");
+            Throws<ArgumentOutOfRangeException>(() => R.MortonRanges(0, 1, 0, 0), "y reversed");
+        }
+
+        private static void CheckRectangle(BigInteger[][] points, BigInteger x0, BigInteger y0, BigInteger x1, BigInteger y1)
+        {
+            var hits = points.Select(p => x0 <= p[0] && p[0] <= x1 && y0 <= p[1] && p[1] <= y1).ToArray();
+            var ranges = R.MortonRanges(x0, y0, x1, y1);
+            int count = 0;
+            for (int z = 0; z < hits.Length; z++)
+            {
+                if (!hits[z]) continue;
+                int first = z;
+                while (z + 1 < hits.Length && hits[z + 1]) z++;
+                Same(ranges[count++], new BigInteger[] { first, z }, "Morton range");
+            }
+            Eq(ranges.Length, count, "Morton range count");
         }
 
         private static void RankSelectAll()

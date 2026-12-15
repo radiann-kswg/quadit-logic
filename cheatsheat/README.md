@@ -68,6 +68,16 @@ dotnet run --project cheatsheat/tests/QuaditRadix.Tests.csproj
 
 [2〜7 進の比較表と調査資料](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) に他基数での検査と採用例をまとめた。
 
+<a id="morton-range"></a>
+
+### Morton 順で地図の 4 マスを探す
+
+各軸で `03₄` から `10₄` へ繰り上がる 2×2 マスは、4 つの別々の 4×4 区画に入る。上位から `y₁ x₁ y₀ x₀` と並べると、キーは `0033₄`、`0130₄`、`1003₄`、`1100₄`（十進で 15、28、67、80）。**15〜80 の両端を含めた 66 個のうち、62 個は範囲外**になる。
+
+`mortonRanges(3n, 3n, 4n, 4n)`（C# は `QuaditRadix.MortonRanges(3, 3, 4, 4)`）は上の 4 点を 1 点ずつの区間で返す。引数は `(x0, y0, x1, y1)`、各軸 2 桁（十進 0〜15）の整数で両端を含む。下限が上限を超える入力は拒否する。交わる区画だけを番号順にたどり、丸ごと入る区画をまとめ、連続するキーを `[先頭, 末尾]` の配列にして返す。16×16 の格子で 2×2 の全 225 か所と、端点を 0、3、4、15 から選ぶ 100 長方形を全点の復号と照合した。
+
+[Tropf・Herzog の図9](https://www.vision-tools.com/h-tropf/multidimensionalrangequery.pdf#page=4)（2026-12-15 確認）は二進の探索木で候補を絞る例。ここでの 4 進の区間分割は独自の応用。
+
 ## 4 進の先行例
 
 関連する原典がどこまで進んでいるかを、[比較表](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) の 4 進の行から写した（2026-12-14 確認）。**実装**は公開コード、**報告**は著者による実験、**案**は論文・特許の設計やシミュレーション、**式**は一般の定義を当てはめたもの。このデモがそのまま製品に使われているという意味ではない。
