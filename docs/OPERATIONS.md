@@ -73,7 +73,7 @@ quadit-logic が持つすべての演算の表です。値は 0〜3 の 4 つ（
 
 ## 2×2 の演算
 
-![1 つの値を取る演算の表と、桁ごとの and・or・xor、一列の min・max の表。and と min、or と max で結果が違うのは X と Y の組だけ](design/images/and_or.png)
+![1 つの値を取る演算の表と、桁ごとの and・or・xor・nand、一列の min・max・nmin の表。and と min、or と max、nand と nmin で結果が違うのは X と Y の組だけ](design/images/and_or.png)
 
 | x | 0 W | 1 X | 2 Y | 3 Z |
 | --- | --- | --- | --- | --- |

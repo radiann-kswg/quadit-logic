@@ -95,7 +95,7 @@ ${fig('six_views.png', '同じ 4 つの値の 5 つの見方（2×2・一列・�
 
 ## 2×2 の演算
 
-${fig('and_or.png', '1 つの値を取る演算の表と、桁ごとの and・or・xor、一列の min・max の表。and と min、or と max で結果が違うのは X と Y の組だけ')}
+${fig('and_or.png', '1 つの値を取る演算の表と、桁ごとの and・or・xor・nand、一列の min・max・nmin の表。and と min、or と max、nand と nmin で結果が違うのは X と Y の組だけ')}
 
 ${unary(['high', 'low', 'partner', 'opposite', 'not'])}
 

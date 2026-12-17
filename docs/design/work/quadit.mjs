@@ -169,7 +169,7 @@ function views() {
     sub: '並べ方を変えると、その上で決まる演算が変わる。最後の四元数の基底は、論理の外の読み方（解釈の一例）',
     body: rowS(20,
       one('2×2', '桁ごとの二値', 'W を下、Z を上、X と Y を左右に置いた菱形', g.hasse, ['not', 'and', 'or', 'xor', 'nand', 'nor', 'xnor', 'implies', 'high', 'low', 'partner', 'opposite'], 'X と Y は比べられない'),
-      one('一列', '大小', 'W、X、Y、Z を小さい順に一列に並べた図', g.chain, ['min', 'max', 'median', 'impliesLukasiewicz', 'andLukasiewicz', 'orLukasiewicz', 'impliesGodel', 'impliesSugihara'], '否定は not（3 − x）'),
+      one('一列', '大小', 'W、X、Y、Z を小さい順に一列に並べた図', g.chain, ['min', 'max', 'nmin', 'nmax', 'median', 'impliesLukasiewicz', 'andLukasiewicz', 'orLukasiewicz', 'impliesGodel', 'impliesSugihara'], '否定は not（3 − x）'),
       one('輪', '4 で割った余り', 'W、X、Y、Z を輪に並べ、1 つ先へ進む矢印を描いた図', g.ring, ['turn', 'turnBack', 'add', 'subtract', 'negate', 'multiply'], '半回転は opposite'))
       + rowS(20,
       one('Belnap', '2 つの順序', '縦が真理の順序、横が情報の順序の菱形', g.belnap, ['notBelnap', 'conflate', 'consensus', 'gullibility'], '∧・∨ は and・or'),
@@ -181,6 +181,13 @@ function views() {
 
 // ---- 図3 and・or と min・max ----
 const xy = [[X, Y], [Y, X]];
+// 否定付きの nand・nor と nmin・nmax も、違うのは X と Y の組だけ
+for (const a of V) for (const b of V) {
+  assert.equal(Q.nmin(a, b), Q.not(Q.min(a, b))); assert.equal(Q.nmax(a, b), Q.not(Q.max(a, b)));
+  const xyPair = xy.some(([p, q]) => p === a && q === b);
+  assert.equal(Q.nmin(a, b) !== Q.nand(a, b), xyPair); assert.equal(Q.nmax(a, b) !== Q.nor(a, b), xyPair);
+}
+assert.deepEqual([Q.nand(X, Y), Q.nmin(X, Y), Q.nor(X, Y), Q.nmax(X, Y)], [Z, Y, W, X]);
 const boolean = page({
   title: 'and・or は桁ごと、min・max は一列',
   sub: '2 つの桁をそれぞれ二値として計算するのが and・or・xor。W &lt; X &lt; Y &lt; Z の大小で選ぶのが min・max',
@@ -188,8 +195,10 @@ const boolean = page({
       card(col(10, serifH('否定で動かない値が無い', 17), note(`${code('not')} は両方の桁を反転する。${code('or(a, not(a))')} はいつも Z、${code('and(a, not(a))')} はいつも W で、排中律と矛盾律が成り立つ。三値の ${code('null')} や五値の土のような、否定で動かない真ん中の値は無い。`)), 598))
     + row(36, unit('and(a, b)', '桁ごとの論理積', Q.and, `${code('and(X, Y)')} は 01 と 10 の論理積で W`, { ring: xy }), unit('or(a, b)', '桁ごとの論理和', Q.or, `${code('or(X, Y)')} は Z`, { ring: xy }), unit('xor(a, b)', '桁ごとの排他的論理和', Q.xor, '同じ値どうしは W。体の和、四元数の積の軸でもある'))
     + row(36, unit('min(a, b)', '一列の小さい方', Q.min, `${code('min(X, Y)')} は X`, { ring: xy }), unit('max(a, b)', '一列の大きい方', Q.max, `${code('max(X, Y)')} は Y`, { ring: xy }),
-      card(col(10, serifH('違うのは X と Y の組だけ', 17), note(`太い輪郭のマスが、${code('and')} と ${code('min')}、${code('or')} と ${code('max')} で結果の違うところ。2×2 では X と Y を比べられないので、下限は W、上限は Z になる。一列では X が小さい方、Y が大きい方。`), small('trit-logic・quint-logic の and・or は一列のもの（ここでの min・max）')), 288)),
-  foot: `表は行が a、列が b。${code('nand')}・${code('nor')}・${code('xnor')} は ${code('not(and)')}・${code('not(or)')}・${code('not(xor)')}、${code('implies(a, b)')} は ${code('or(not(a), b)')}。`,
+      card(col(10, serifH('違うのは X と Y の組だけ', 17), note(`太い輪郭のマスが、${code('and')} と ${code('min')}、${code('or')} と ${code('max')} で結果の違うところ。2×2 では X と Y を比べられないので、下限は W、上限は Z になる。一列では X が小さい方、Y が大きい方。`), small('trit-logic・quint-logic の and・or は一列のもの（ここでの min・max）')), 288))
+    + row(36, unit('nand(a, b)', '桁ごとの否定付き論理積', Q.nand, `${code('nand(X, Y)')} は Z`, { ring: xy }), unit('nmin(a, b)', '一列の小さい方の否定', Q.nmin, `${code('nmin(X, Y)')} は Y`, { ring: xy }),
+      card(col(10, serifH('否定付きも X と Y の組だけ', 17), note(`${code('nmin')}・${code('nmax')} は ${code('not(min)')}・${code('not(max)')}。${code('nor(X, Y)')} は W、${code('nmax(X, Y)')} は X。一列の否定付き論理積・論理和（回路の NMIN・NMAX など）と照らすときは ${code('nmin')}・${code('nmax')} を使う。`)), 288)),
+  foot: `表は行が a、列が b。${code('nand')}・${code('nor')}・${code('xnor')} は ${code('not(and)')}・${code('not(or)')}・${code('not(xor)')}、${code('nmax')} は ${code('not(max)')}、${code('implies(a, b)')} は ${code('or(not(a), b)')}。`,
 });
 
 // ---- 図4 Belnap ----

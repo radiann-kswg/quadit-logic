@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | 1 | `two_bits.png` | QuaditPairs | 4 つの値を 2 つの桁で書いた配置。上の桁が組（WX・YZ）、下の桁が組の中の位置。値・2 桁・`high`・`low`・Belnap の名前の表 | `README.md`「2 つの桁と 3 通りの組分け」、`docs/OPERATIONS.md`「4 つの値と 2 つの桁」 |
 | 2 | `six_views.png` | QuaditViews | 同じ 4 つの値の 5 つの見方（2×2・一列・輪・Belnap・体）と、それぞれに属する演算。6 枚目は読み方の一例である四元数の基底 | `README.md`「演算の早見表」、`docs/OPERATIONS.md`「5 つの見方」 |
-| 3 | `and_or.png` | QuaditBoolean | 1 つの値を取る演算（`partner`・`opposite`・`not`・`high`・`low`）の表と、桁ごとの `and`・`or`・`xor`、一列の `min`・`max` の表。`and` と `min`、`or` と `max` で結果が違うのは X と Y の組だけであること | `README.md`「2×2 の論理と、一列の論理」、`docs/OPERATIONS.md`「2×2 の演算」「一列の論理」 |
+| 3 | `and_or.png` | QuaditBoolean | 1 つの値を取る演算（`partner`・`opposite`・`not`・`high`・`low`）の表と、桁ごとの `and`・`or`・`xor`・`nand`、一列の `min`・`max`・`nmin` の表。`and` と `min`、`or` と `max`、否定付きの `nand` と `nmin`（`nor` と `nmax`）で結果が違うのは X と Y の組だけであること | `README.md`「2×2 の論理と、一列の論理」、`docs/OPERATIONS.md`「2×2 の演算」「一列の論理」 |
 | 4 | `belnap.png` | QuaditBelnap | Belnap の四値論理。真理の順序と情報の順序、3 つの否定、`consensus`・`gullibility` の表、Verilog の値との割り当て、三値論理が 2 通りに入ること | `README.md`「Belnap の四値論理」、`docs/OPERATIONS.md`「Belnap の四値論理」「先行する四値論理との対応」 |
 | 5 | `arithmetic.png` | QuaditArithmetic | 輪の和 `add` と体の和 `xor`、輪の積 `multiply` と体の積 `multiplyGalois`、体の商 `divideGalois` の表 | `README.md`「輪と体の計算」、`docs/OPERATIONS.md`「輪の演算」「体 GF(4)」 |
 | 6 | `only_four.png` | QuaditOnlyFour | 4 つの値だからこそ成り立つこと。3 通りの組分けとその四半回転、3 つの否定、演算の組から作れる 1 入力の関数の数 | `README.md`「4 つの値だからこそ」、`docs/OPERATIONS.md`「4 つの値だからこそ」 |

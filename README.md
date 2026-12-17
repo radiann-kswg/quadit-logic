@@ -128,7 +128,7 @@ Unity C#・.NET・Claude Code プラグインでの入れ方は、下の「使�
 <details>
 <summary><b>2×2 の論理と、一列の論理</b>　<code>and</code>・<code>or</code> と <code>min</code>・<code>max</code> の違い</summary>
 
-![1 つの値を取る演算の表と、桁ごとの and・or・xor、一列の min・max の表。and と min、or と max で結果が違うのは X と Y の組だけ](docs/design/images/and_or.png)
+![1 つの値を取る演算の表と、桁ごとの and・or・xor・nand、一列の min・max・nmin の表。and と min、or と max、nand と nmin で結果が違うのは X と Y の組だけ](docs/design/images/and_or.png)
 
 ```js
 import { X, Y, not, and, or, nand, min, max, nmin, implies } from '@radiann-kswg/quadit-logic';
