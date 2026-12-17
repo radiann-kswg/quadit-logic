@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quadit-logic"
+version = "0.4.0"
+description = "Four-valued logic and arithmetic modulo 4"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+
+[tool.setuptools]
+package-dir = {"" = "python"}
+py-modules = ["quadit_logic"]

@@ -1,0 +1,8 @@
+Markdown を PDF にする pdf.mjs を足す（sext-logic と同じ方式）
+
+pandoc で HTML にし、図と同じ書体と色で Chrome から印刷する。
+折りたたんだ章も開き、図は PDF に埋め込む。出力は work/out/pdf/（Git 管轄外）。
+あわせて図の一覧の「12 枚すべて」を 14 枚に直す。
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_018GigKW9xwcSrxS296mz5SQ

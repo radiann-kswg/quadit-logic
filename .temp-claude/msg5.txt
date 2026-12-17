@@ -1,0 +1,6 @@
+cheatsheat: 入力検査の書き方を兄弟リポジトリに揃える
+
+checkWord を Array.from(word, checkDigit) にし（穴は undefined として checkDigit が弾く）、テスト名と検査項目を sext-logic と同じにする。配列以外（Set など）、Number の桁、rank・select の位置に BigInt・小数・NaN を渡した場合の拒否もテストに足す。cheatsheat/README に RangeError になる入力を書く。
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_018GigKW9xwcSrxS296mz5SQ

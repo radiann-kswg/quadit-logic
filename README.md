@@ -2,7 +2,7 @@
 
 **W・X・Y・Z（0〜3）の 4 つの値で、論理演算（否定・連言・選言・含意など）と、4 で割った余りの計算、4 つの元の体の四則を計算する、依存ライブラリなしの四値論理です。**
 
-JavaScript・Unity C#・.NET C#・Claude Code プラグインで使えます。三値論理の [trit-logic](https://github.com/radiann-kswg/trit-logic)、五値論理の [quint-logic](https://github.com/radiann-kswg/quint-logic)、六値論理の [sext-logic](https://github.com/radiann-kswg/sext-logic)、七値論理の [sept-logic](https://github.com/radiann-kswg/sept-logic)、平衡 n 進の算術の [balanced-radix](https://github.com/radiann-kswg/balanced-radix) の兄弟パッケージです。
+JavaScript・Python・Unity C#・.NET C#・Claude Code プラグインで使えます。三値論理の [trit-logic](https://github.com/radiann-kswg/trit-logic)、五値論理の [quint-logic](https://github.com/radiann-kswg/quint-logic)、六値論理の [sext-logic](https://github.com/radiann-kswg/sext-logic)、七値論理の [sept-logic](https://github.com/radiann-kswg/sept-logic)、平衡 n 進の算術の [balanced-radix](https://github.com/radiann-kswg/balanced-radix) の兄弟パッケージです。
 
 ## 4 つの値
 
@@ -17,6 +17,8 @@ JavaScript・Unity C#・.NET C#・Claude Code プラグインで使えます。�
 - 2 桁の上の桁が「どちらの組か（WX か YZ か）」、下の桁が「組の中のどちらか」です。`and`・`or`・`xor` は、2 つの桁をそれぞれ二値として計算します。
 
 ## まず試す
+
+[Python](#python) はリポジトリ直下で `python -m pip install .` を実行し、`import quadit_logic` で使えます。
 
 ```sh
 npm install git+https://github.com/radiann-kswg/quadit-logic.git#v0.4.0
@@ -69,7 +71,7 @@ Unity C#・.NET・Claude Code プラグインでの入れ方は、下の「使�
 | 2 | `Y`・`BOTH`・`WATER` | `Quadit.Y`・`QuaditTruth.Both`・`QuaditElement.Water` | `2`・`y`・`both`・`water`・`水` |
 | 3 | `Z`・`TRUE`・`BRICK` | `Quadit.Z`・`QuaditTruth.True`・`QuaditElement.Brick` | `3`・`z`・`true`・`brick`・`形` |
 
-- JavaScript の値は整数そのもので、独自の型は足していません。C# の型は `enum Quadit { W, X, Y, Z }` です。
+- JavaScript と Python の値は整数そのもので、独自の型は足していません。C# の型は `enum Quadit { W, X, Y, Z }` です。
 - 式評価は、大文字と小文字を区別しません。w・x・y・z は値として読むので、変数の名前には a・b・c などを使います。
 - Verilog の x・z は、このパッケージの `X`・`Z` とは別の値なので、名前にしていません（下の「先行する四値論理との対応」）。
 
@@ -330,9 +332,32 @@ not(FIRE);      // 3 (BRICK): 乾湿を保って、熱と冷を入れ替える
 </details>
 
 <details>
-<summary><b>使い方</b>　JavaScript／Unity C#／.NET／Claude Code プラグイン</summary>
+<summary><b>使い方</b>　JavaScript／Python／Unity C#／.NET／Claude Code プラグイン</summary>
 
 ![ファイルの地図。JavaScript の実装 js/quadit.js と C# の実装 unity/Runtime/QuaditLogic.cs を、JavaScript・Unity・.NET・Claude Code の 4 つの場所で使い、npm test・Test-QuaditLogic.ps1・作図の assert で確かめる](docs/design/images/file_map.png)
+
+#### Python
+
+Python 3.10 以上で、リポジトリ直下から `python -m pip install .` で導入します。[実装](python/quadit_logic.py)の実行には標準ライブラリだけを使います。
+
+```python
+import quadit_logic as L
+
+assert L.and_(L.X, L.Y) == L.W
+assert L.min(L.X, L.Y) == L.X
+```
+
+値は整数 0〜3。`and_`・`or_` はビットごと、`min`・`max` は一列の順序です。
+
+| 項目 | Python での扱い |
+| --- | --- |
+| 論理演算の予約語 | `and_`・`or_`・`not_` |
+| 関数名 | snake_case（`multiplyGalois → multiply_galois`） |
+| 整数以外（`bool` を含む） | `TypeError` |
+| 範囲外の値 | `ValueError` |
+| 0 での除算 | `ZeroDivisionError` |
+
+リポジトリ直下で `python -m unittest discover -s tests` を実行します。Node.js があるときは、JavaScript の全公開関数について値の全組み合わせも照合します。[位取りの例](cheatsheat/examples/radix.py)はパッケージに含めません。
 
 #### JavaScript (ES modules)
 
@@ -383,7 +408,7 @@ dotnet add package RadianN.QuaditLogic --source ./artifacts
 
 #### Claude Code プラグイン
 
-このリポジトリは Claude Code のプラグイン兼マーケットプレイスでもあります。演算表、式の評価、上の 3 言語での使い方をまとめたスキル `quadit-logic` が入ります。
+このリポジトリは Claude Code のプラグイン兼マーケットプレイスでもあります。演算表、式の評価、JavaScript・Python・C# での使い方をまとめたスキル `quadit-logic` が入ります。
 
 ```text
 /plugin marketplace add radiann-kswg/quadit-logic
@@ -424,6 +449,7 @@ node --test cheatsheat/tests/radix.test.mjs
 ```
 
 - このテストは `npm test` にも含まれています。
+- [Python 版](cheatsheat/examples/radix.py)は `python -m unittest discover -s tests -p test_radix.py` で確認できます。
 - Unity・.NET 向けの C# 版（パッケージには入れていない見本）は [cheatsheat/csharp/QuaditRadix.cs](cheatsheat/csharp/QuaditRadix.cs) です。そのテストは `tests/Test-QuaditLogic.ps1` が続けて実行します。
 - デモはすべて二値 CPU 上の JavaScript です。4 値の物理信号で動く回路と、処理速度は確かめていません。
 - 4 進の先行例の区分（実装・報告・案・式）と、一次資料で確かめていない点は [cheatsheat/README.md](cheatsheat/README.md) の「4 進の先行例」に、2〜7 進の比較は [bit-logic-cheatsheat の比較表](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) にあります。

@@ -1,6 +1,6 @@
 ---
 name: quadit-logic
-description: Four-valued logic over W, X, Y, Z (0..3) read as two bits (W 00, X 01, Y 10, Z 11) — the Boolean algebra 2×2 (NOT / AND / OR / XOR / NAND / NOR / XNOR / implication, partner, opposite), the chain W<X<Y<Z (min, max, Łukasiewicz Ł4, Gödel G4, Sugihara chain, median), arithmetic mod 4 (turn, add, subtract, negate, multiply), Belnap's FOUR (false / neither / both / true, notBelnap, conflate, consensus, gullibility), the field GF(4) (multiplyGalois, inverseGalois, divideGalois, conjugate) and, as example readings outside the logic, the quaternion units 1, i, j, k (axis = xor, sign = quaternionSign) and the four classical elements (fire, air, water, brick — form is the classical earth — in the order of Aristotle's cycle). Use when evaluating or explaining 4値論理・四値論理・WXYZ・quadit・quaternary logic・Belnap の四値論理・FDE・双束・Verilog の 0/1/x/z・四値の NAND/NOR/XOR/含意・GF(4)・mod 4・WX／YZ の二元性, the example readings of the four values (偽・どちらでもない・両方・真 / 四元数の基底の積 / 四元素 火・風・水・形 と熱冷・乾湿), building operation tables, or writing JavaScript / Unity C# / .NET C# code with the @radiann-kswg/quadit-logic npm package, the com.radiann-kswg.quadit-logic Unity package or the RadianN.QuaditLogic NuGet package.
+description: Four-valued logic over W, X, Y, Z (0..3) read as two bits (W 00, X 01, Y 10, Z 11) — the Boolean algebra 2×2 (NOT / AND / OR / XOR / NAND / NOR / XNOR / implication, partner, opposite), the chain W<X<Y<Z (min, max, Łukasiewicz Ł4, Gödel G4, Sugihara chain, median), arithmetic mod 4 (turn, add, subtract, negate, multiply), Belnap's FOUR (false / neither / both / true, notBelnap, conflate, consensus, gullibility), the field GF(4) (multiplyGalois, inverseGalois, divideGalois, conjugate) and, as example readings outside the logic, the quaternion units 1, i, j, k (axis = xor, sign = quaternionSign) and the four classical elements (fire, air, water, brick — form is the classical earth — in the order of Aristotle's cycle). Use when evaluating or explaining 4値論理・四値論理・WXYZ・quadit・quaternary logic・Belnap の四値論理・FDE・双束・Verilog の 0/1/x/z・四値の NAND/NOR/XOR/含意・GF(4)・mod 4・WX／YZ の二元性, the example readings of the four values (偽・どちらでもない・両方・真 / 四元数の基底の積 / 四元素 火・風・水・形 と熱冷・乾湿), building operation tables, or writing Python / JavaScript / Unity C# / .NET C# code with the @radiann-kswg/quadit-logic npm package, the com.radiann-kswg.quadit-logic Unity package or the RadianN.QuaditLogic NuGet package.
 argument-hint: "[expression] [name=0..3|W..Z|false..true|fire..brick|火風水形 ...]"
 ---
 
@@ -101,6 +101,19 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/quadit-logic/scripts/quadit-eval.mjs" "Y * Y"
 
 ## コードを書くとき
 
+### Python
+
+Python 3.10 以上。リポジトリ直下で `python -m pip install .`。関数は snake_case（multiplyGalois → multiply_galois）。予約語には `_` を付ける。値は整数 0〜3。`and_`・`or_` はビットごと、`min`・`max` は一列の順序です。
+
+```python
+import quadit_logic as L
+
+assert L.and_(L.X, L.Y) == L.W
+assert L.min(L.X, L.Y) == L.X
+```
+
+符号なしの位取りは [cheatsheat/examples/radix.py](../../cheatsheat/examples/radix.py) の例を参照する。本体の公開 API には含めない。
+
 ### JavaScript（ES modules）
 
 ```sh
@@ -155,5 +168,7 @@ Quadit agreed = QuaditTruth.False.Consensus(QuaditTruth.True);      // X（Neith
 最初の積の上位が商。下位 k 桁に除数を掛け、二度目の積の上位が余り。`Ne < B` を先に確かめ、等号を含め条件を外れたら直接法は使わない。商は合うのに直接余りが外れる例（除数 10、入力 11）も示す。
 
 ## テスト
+
+Python はリポジトリ直下で `python -m unittest discover -s tests`。
 
 リポジトリのルートで `npm test`。Windows では `powershell -NoProfile -File tests/Test-QuaditLogic.ps1` で C# 側の 443 ケースも確認できる。

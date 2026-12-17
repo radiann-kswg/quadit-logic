@@ -1,0 +1,6 @@
+応用例のテストを npm test に含める
+
+package.json の test に cheatsheat/tests/radix.test.mjs を足し、README・AGENTS.md・cheatsheat/README.md の「別に実行する」という記述を直す。
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_018GigKW9xwcSrxS296mz5SQ

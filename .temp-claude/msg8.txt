@@ -1,0 +1,7 @@
+docs/OPERATIONS.md に、既存の図 9 枚を節の頭に入れる
+
+図は operations.mjs から差し込み、表を手で写さない仕組みはそのまま。
+図は閲覧用で、表と食い違ったら表を正とすることを冒頭に書いた。
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_018GigKW9xwcSrxS296mz5SQ

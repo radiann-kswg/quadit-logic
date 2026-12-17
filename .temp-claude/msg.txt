@@ -1,0 +1,9 @@
+応用例の図を既存の図と同じ書体で書き出し直し、余りの条件の節を言い換える
+
+- 図 11・12 を Cascadia Mono のある環境で書き出し直し、既存の図と等幅書体をそろえる
+- 図 11 の「余りは下位 3 桁から」で、式が行の途中で折り返さないよう改行を入れる
+- cheatsheat/README の「十分条件の限界」を「商の条件と余りの条件の違い」に改め、
+  Ne < B が十分条件であること、崩れるのは下位桁から直接読む余りであることを書く
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_018GigKW9xwcSrxS296mz5SQ

@@ -6,3 +6,10 @@ cheatsheat/tests/obj/
 artifacts/
 docs/design/work/canvas/
 docs/design/work/out/
+
+# Python
+__pycache__/
+.venv/
+/build/
+/dist/
+/python/*.egg-info/

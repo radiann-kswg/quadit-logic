@@ -22,7 +22,7 @@ const fig = (file, alt) => `![${alt}](design/images/${file})`;
 
 const text = `# 演算の仕様
 
-quadit-logic が持つすべての演算の表です。値は 0〜3 の 4 つ（W 0・X 1・Y 2・Z 3）です。JavaScript（\`js/quadit.js\`）と C#（\`unity/Runtime/QuaditLogic.cs\`）は、どちらもこの表と同じ結果を返します。
+quadit-logic が持つすべての演算の表です。値は 0〜3 の 4 つ（W 0・X 1・Y 2・Z 3）です。JavaScript（\`js/quadit.js\`）・Python（\`python/quadit_logic.py\`）・C#（\`unity/Runtime/QuaditLogic.cs\`）は、共通の入力範囲でこの表と同じ結果を返します。
 
 - 主役は四値論理そのもの（値と演算と、先行する四値論理との対応）です。4 つの値が何を表すかは決めていません。四元数の成分や四元素などは、どれも読み方の一例で、最後の「値の読み方（解釈の一例）」の節にまとめています。
 - このファイルの表が正本です。表のマスは \`js/quadit.js\` の実行結果から生成しています。
