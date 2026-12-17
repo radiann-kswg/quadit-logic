@@ -459,10 +459,31 @@ const bar = `<span style="margin: 0 4px; color: ${SUB}; font-family: ${MONO}; fo
   for (let n = 0n; n <= N; n++) { const h = A.high(n); assert.deepEqual([h.q, h.r, A.direct(n)], [n / y, n % y, n % y]); }
   // 範囲を変えたときの崩れ方（README「範囲を変えるとき」「商の条件と余りの条件の違い」と同じ数）
   assert.deepEqual([64n * x / B, 64n / y], [13n, 12n]);
+  assert.deepEqual([q4(64n), q4(63n)], ['1000', '333']); // 64 は 4 桁の入力。3 桁の上限は 63
   assert.deepEqual([4n * 4n / 16n, 4n / y], [1n, 0n]); assert.equal((16n + y - 1n) / y, 4n);
   assert.ok(15n * (7n * 10n - B) >= B); assert.equal(7n, (B + 9n) / 10n);
   for (let n = 0n; n <= 15n; n++) assert.equal(n * 7n / B, n / 10n);
   assert.deepEqual([(11n * 7n % B) * 10n / B, 11n % 10n], [2n, 1n]);
+}
+// 固定除算の二度掛け。色の役割は 6 リポジトリの除算の図で共通: 商＝紺、余りの材料 L＝淡い琥珀、余り＝濃い琥珀、使わない桁＝白
+const DV = {
+  q: { bg: '#1f4e8c', fg: '#ffffff', bd: '#1f4e8c', ink: '#1f4e8c' },
+  l: { bg: '#fbe6c8', fg: '#7a4210', bd: '#e8bf86', ink: '#8a4b14' },
+  r: { bg: '#e0973a', fg: '#2b1700', bd: '#c27a1f', ink: '#8a4b14' },
+  x: { bg: '#ffffff', fg: '#9aa0a6', bd: RULE, ink: SUB },
+};
+const dvCell = (d, role) => `<span style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 30px; box-sizing: border-box; border-radius: 5px; border: 1px solid ${DV[role].bd}; background: ${DV[role].bg}; color: ${DV[role].fg}; font-family: ${MONO}; font-size: 16px; font-weight: 700">${d}</span>`;
+const dvGroup = (s, role) => `<span style="display: inline-flex; gap: 3px">${[...s].map(d => dvCell(d, role)).join('')}</span>`;
+// 二度掛けの 2 行。各行は [見出し, 左の桁, 右の桁, 左の役, 右の役, 結果]。縦線の位置を揃える
+const twoStep = rows => `<div style="display: grid; grid-template-columns: auto auto 2px auto auto; justify-content: start; align-items: center; gap: 8px 6px">${rows.map(([lab, l, r, lr, rr, res]) => `<span style="font-family: ${MONO}; font-size: 16px; color: ${SUB}; white-space: nowrap">${lab}</span><span style="justify-self: end">${dvGroup(l, lr)}</span><span style="width: 2px; height: 34px; background: ${INK}"></span>${dvGroup(r, rr)}<span style="margin-left: 8px; font-size: 16px; font-weight: 700; color: ${DV[lr].ink}; white-space: nowrap">${res}</span>`).join('')}</div>`;
+// 二度掛けの例は d + 1 の行（n = 6）。二度目の積は全域で 5 桁要る
+{
+  const h6 = A.high(6n), L6 = BigInt(parseInt(h6.low, 4));
+  assert.deepEqual([h6.top, h6.low, h6.q, h6.r, L6], ['1', '032', 1n, 1n, 14n]);
+  assert.equal(q4(L6 * A.y, 5), '01012'); assert.equal(L6 * A.y / 64n, A.direct(6n)); assert.equal(A.direct(6n), 1n);
+  let maxLy = 0n;
+  for (let n = 0n; n <= A.N; n++) { const L = BigInt(parseInt(A.high(n).low, 4)); if (L * A.y > maxLy) maxLy = L * A.y; assert.equal(L * A.y / 64n, n % A.y); }
+  assert.deepEqual([maxLy, q4(maxLy)], [270n, '10032']);
 }
 function divTable() {
   const { y, N, high } = A, h = 30;
@@ -484,8 +505,8 @@ const division = page({
     col(12, h2('n ÷ 5', '16 入力すべて'), divTable(), small(`太線は商が 1 つ増える行（n = 5・10・15）。桁の色は本体の W〜Z と同じ`)),
     col(20,
       card(col(8, serifH('なぜ補正なしで合うか', 16), note(`${code('B = 4³ = 64', 16)}、${code('x = ⌈B / 5⌉ = 13', 16)}。<br>${code('e = 5x − B = 1', 16)} で、${code('15 × e = 15 &lt; 64', 16)}。<br>この条件なら、切り捨ての誤差が次の整数まで届かない。`), small('Lemire ほか（2021）§4.1–4.2 の条件を 4 進に当てはめた')), 470),
-      card(col(8, serifH('余りは下位 3 桁から', 16), note(`下位 L に 5 を掛けて上位を読むと余り。<br>${code('L × 5 = r × 64 + n × e', 16)} なので、<br>上の条件のもとで ${code('⌊5L / 64⌋ = r', 16)}。<br>例: n = 9 は下位 ${dg('311', 16)}（53）で、${code('⌊265 / 64⌋ = 4', 16)}。`)), 470),
-      card(col(8, serifH('範囲を変えると崩れる', 16), note(`入力を 3 桁に広げると、n = 64 で 13（正解 12）。<br>下位 2 桁だけ落とす（x = 4）と、n = 4 で 1（正解 0）。<br>10 で割る（x = 7）と ${code('15 × 6 = 90 ≥ 64', 16)} で条件を外れる。<br>商は全件合うが、n = 11 の下位からの余りは 2（正解 1）。`), small('条件は十分条件。崩れる例もテストで確かめている')), 470),
+      card(col(8, serifH('余りは下位 3 桁 L を 5 倍して', 16), note(`${code('L × 5 = r × 64 + n × e', 16)} なので、<br>上の条件のもとで ${code('⌊5L / 64⌋ = r', 16)}。例は n = 6:`), twoStep([['一度目 n × 13 =', '1', '032', 'q', 'l', '商 1'], ['二度目 L × 5 =', '01', '012', 'r', 'x', '余り 1']]), small('紺が商、淡い琥珀が余りの材料 L、濃い琥珀が余り。二度目の積は全域で 5 桁要る（最大 270 = 10032₄）')), 470),
+      card(col(8, serifH('範囲を変えると崩れる', 16), note(`入力と積の幅を広げると、n = 64 で商 13（正解 12）。<br>下位 2 桁だけ落とす（x = 4）と、n = 4 で商 1（正解 0）。<br>10 で割る（x = 7）と ${code('15 × 6 = 90 ≥ 64', 16)} で条件を外れる。<br>商は全件合うが、n = 11 の下位からの余りは 2（正解 1）。`), small('条件は十分条件。崩れる例もテストで確かめている')), 470),
     )),
   foot: `二値 CPU 上の JavaScript（BigInt）で全入力を照合した計算例。4 値の物理信号で動く回路や、処理速度は確かめていない。式と照合は ${code('cheatsheat/examples/radix.mjs')} と ${code('cheatsheat/tests/radix.test.mjs')}。`,
 });
