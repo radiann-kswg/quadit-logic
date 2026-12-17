@@ -147,6 +147,13 @@ Quadit agreed = QuaditTruth.False.Consensus(QuaditTruth.True);      // X（Neith
 - **Unity**: Package Manager の **Install package from git URL** に `https://github.com/radiann-kswg/quadit-logic.git?path=/unity#v0.4.0` を入力する。アセンブリ定義は `RadianN.QuaditLogic`（`noEngineReferences: true`）。
 - **.NET（C#）**: `dotnet/RadianN.QuaditLogic.csproj`（.NET Standard 2.0、PackageId `RadianN.QuaditLogic`）を使う。リポジトリを手元に置いて `ProjectReference` で参照するか、`dotnet pack dotnet -c Release -o artifacts` で作った `.nupkg` をローカルソースとして `dotnet add package RadianN.QuaditLogic --source ./artifacts` で追加する。nuget.org への公開は、所有者が行うまでは前提にしない。
 
+## 固定値で割る・積の下位桁から余りを求める
+
+符号なし 4 進の質問では、[定数で割る例と反例](../../cheatsheat/README.md#fixed-divmod)を開く。四値の真理値や GF(4) の除算とは区別する。
+`SKILL.md` の 2 階層上（Claude Code では `${CLAUDE_PLUGIN_ROOT}`）で `node cheatsheat/examples/demo.mjs` を実行する。教材がない場合は[ソース一式](https://github.com/radiann-kswg/quadit-logic/tree/main/cheatsheat)を参照する。
+
+最初の積の上位が商。下位 k 桁に除数を掛け、二度目の積の上位が余り。`Ne < B` を先に確かめ、等号を含め条件を外れたら直接法は使わない。商は合うのに直接余りが外れる例（除数 10、入力 11）も示す。
+
 ## テスト
 
 リポジトリのルートで `npm test`。Windows では `powershell -NoProfile -File tests/Test-QuaditLogic.ps1` で C# 側の 443 ケースも確認できる。

@@ -2,6 +2,13 @@
 export const b = 4n, digits = 2, y = 5n, x = 13n, k = 3, W = 4;
 export const N = b ** BigInt(digits) - 1n;
 
+// 教材の定数を差し替えても、商だけが合う設定で直接余りを返さない。
+const scale = b ** BigInt(k);
+if (b < 2n || b > 7n || y < 1n || k < 1 || W <= k || N * x >= b ** BigInt(W)
+    || x !== (scale + y - 1n) / y || N * (x * y - scale) >= scale) {
+  throw new RangeError('fixed division');
+}
+
 function checkDigit(a) {
   if (typeof a !== 'bigint' || a < 0n || a >= b) throw new RangeError('digit');
   return a;
@@ -32,7 +39,6 @@ export function high(n) {
 // 低位から余りだけを得る。商だけの正しさでは保証できない。
 export function direct(n) {
   checkInput(n);
-  const scale = b ** BigInt(k);
   return ((n * x) % scale) * y / scale;
 }
 

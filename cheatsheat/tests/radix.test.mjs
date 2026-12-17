@@ -18,11 +18,16 @@ test('上位桁・余り・丸め・11倍を全数照合し、桁不足と範囲
   const B = b ** BigInt(k);
   assert.equal(x, (B + y - 1n) / y);
   assert.ok(N * (x * y - B) < B);
+  const boundary = ['0│310', '1│001', '1│032'];
   for (let n = 0n; n <= N; n++) {
     const { top, low, q, r } = high(n);
     assert.equal(q, n / y);
     assert.equal(r, n % y);
     assert.equal(direct(n), n % y);
+    const second = value([...low].map(BigInt)) * y;
+    assert.ok(second < b ** 5n);
+    assert.equal(second / B, n % y);
+    if (n >= y - 1n && n <= y + 1n) assert.equal(top + '│' + low, boundary[Number(n - y + 1n)]);
     assert.equal(nearest(n), (2n * n + y) / (2n * y));
     assert.equal(shiftAdd(n), (b + 1n) * n);
     // 右から割り出し、文字列で切り出した積の全桁と独立に比較。

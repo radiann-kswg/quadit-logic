@@ -80,6 +80,15 @@ namespace RadianN.Cheatsheat
         public static readonly int Bits = BitLength(B - 1);
         private static readonly BigInteger Stride = BigInteger.One << (Bits + 1);
 
+        private static readonly BigInteger Scale = BigInteger.Pow(B, K);
+
+        static QuaditRadix()
+        {
+            if (B < 2 || B > 7 || Y < 1 || K < 1 || W <= K || N * X >= BigInteger.Pow(B, W)
+                || X != (Scale + Y - 1) / Y || N * (X * Y - Scale) >= Scale)
+                throw new InvalidOperationException("fixed division");
+        }
+
         private static int BitLength(BigInteger v)
         {
             int n = 0;
@@ -130,8 +139,7 @@ namespace RadianN.Cheatsheat
         public static BigInteger Direct(BigInteger n)
         {
             CheckInput(n);
-            BigInteger scale = BigInteger.Pow(B, K);
-            return (n * X % scale) * Y / scale;
+            return (n * X % Scale) * Y / Scale;
         }
 
         /// <summary>11（B 進）倍。</summary>

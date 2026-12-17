@@ -1,13 +1,22 @@
-import { b, y, x, N, high, bag, total, trie, compare, nonzero, gray, morton, mortonRanges, index, prefix,
+import { b, y, x, k, W, N, high, bag, total, trie, compare, nonzero, gray, morton, mortonRanges, index, prefix,
          nearest, shiftAdd } from './radix.mjs';
 
 const show = n => n.toString(Number(b));
-console.log('基数', Number(b), '除数', show(y), '乗数', show(x));
-console.log('n(十進)  積(上位│下位)  商・余り・最近整数(十進)');
+const scale = b ** BigInt(k);
+const width = Math.max(W, show((scale - 1n) * y).length);
+const ink = (color, text) => process.stdout.isTTY && !process.env.NO_COLOR ? `\x1b[${color}m${text}\x1b[0m` : text;
+console.log(`基数 ${b}　除数 ${y}　乗数 ${x}（十進）　右 ${k} 桁で区切る`);
+console.log('最初の左が商、右の L を除数倍した積の左が余り。差は n−商×除数、丸めは最近整数。');
+console.log(` n  ${'n×x'.padEnd(W + 1)}  ${'L×y'.padEnd(width + 1)}  商  余り  差  丸め`);
 for (let n = 0n; n <= N; n++) {
-  if (n === N || n % y === 0n || n % y === y - 1n) {
+  if (n === N || n === y + 1n || n % y === 0n || n % y === y - 1n) {
     const { top, low, q, r } = high(n);
-    console.log(`${n}  ${top}│${low}  ${q}  ${r}  ${nearest(n)}`);
+    const L = [...low].reduce((v, a) => v * b + BigInt(a), 0n);
+    const second = L * y;
+    const digits = show(second).padStart(width, '0');
+    const first = `${ink(36, top)}│${ink(33, low)}`;
+    const next = `${ink(33, digits.slice(0, -k))}│${digits.slice(-k)}`;
+    console.log(`${String(n).padStart(2)}  ${first}  ${next}  ${String(q).padStart(2)}  ${second / scale}     ${r}   ${nearest(n)}`);
   }
 }
 const A = [b - 1n, 0n, 1n], C = [1n, 1n, 1n];

@@ -84,12 +84,19 @@ namespace RadianN.Cheatsheat
             Ok(R.B == 4 && R.Digits == 2 && R.Y == 5 && R.X == 13 && R.K == 3 && R.W == 4 && R.N == 15, "constants");
             Eq(R.X, (B + R.Y - 1) / R.Y, "x = ceil(B / y)");
             Ok(R.N * (R.X * R.Y - B) < B, "N e < B");
+            string[] boundary = { "0│310", "1│001", "1│032" };
             for (BigInteger n = 0; n <= R.N; n++)
             {
                 HighResult h = R.High(n);
                 Eq(h.Q, n / R.Y, "q " + n);
                 Eq(h.R, n % R.Y, "r " + n);
                 Eq(R.Direct(n), n % R.Y, "direct " + n);
+                BigInteger low = 0;
+                foreach (char digit in h.Low) low = low * b + (digit - '0');
+                Ok(low * R.Y < BigInteger.Pow(b, 5), "second width " + n);
+                Eq(low * R.Y / B, n % R.Y, "low digits " + n);
+                if (n >= R.Y - 1 && n <= R.Y + 1)
+                    Eq(h.Top + "│" + h.Low, boundary[(int)(n - R.Y + 1)], "boundary " + n);
                 Eq(R.Nearest(n), (2 * n + R.Y) / (2 * R.Y), "nearest " + n);
                 Eq(R.ShiftAdd(n), (b + 1) * n, "shiftAdd " + n);
                 // 右から割り出し、文字列で切り出した積の全桁と独立に比較。
