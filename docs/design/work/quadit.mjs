@@ -2,6 +2,8 @@
 // 図のマスと計算例は js/quadit.js を実行して作る。図に書く文は下の assert で確かめる。
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import * as Q from '../../../js/quadit.js';
 import { valueTable, parse, evaluate, QuaditSyntaxError, label as evalLabel } from '../../../skills/quadit-logic/scripts/quadit-eval.mjs';
 import { code, h2, note, small, col, row, panel, card, page, serifH, svg, arrow, link, label, ngon, MONO, SERIF, SANS, SUB, INK, PANEL, RULE } from './lib.mjs';
@@ -840,34 +842,46 @@ const TESTS = ['tests/quadit.test.js', 'tests/quadit-eval.test.js', 'tests/readm
   assert.ok(readFileSync(repo('tests/Test-QuaditLogic.ps1'), 'utf8').includes('Test-QuaditRadix.ps1'));
   assert.ok(readFileSync(repo('docs/design/work/operations.mjs'), 'utf8').includes("'../../../js/quadit.js'"));
   const readme = readFileSync(repo('README.md'), 'utf8');
-  for (const s of [`quadit-logic.git#v${pkg.version}`, `quadit-logic.git?path=/unity#v${pkg.version}`, '/plugin install quadit-logic@quadit-logic']) assert.ok(readme.includes(s), s);
+  for (const s of [`quadit-logic.git#v${pkg.version}`, `quadit-logic.git?path=/unity#v${pkg.version}`, '/plugin install quadit-logic@quadit-logic', 'python -m pip install .', 'import quadit_logic']) assert.ok(readme.includes(s), s);
+  const py = readFileSync(repo('pyproject.toml'), 'utf8');
+  assert.ok(py.includes(`version = "${pkg.version}"`) && py.includes('py-modules = ["quadit_logic"]') && py.includes('requires-python = ">=3.10"'));
 }
+// Python の実装を実際に呼んで、図に書く値（X・Y のビット積と一列の小）を JavaScript と突き合わせる
+const PY_TESTS = ['tests/test_quadit.py', 'tests/test_radix.py'];
+const pyOut = spawnSync('python', ['-c', 'import sys; sys.path.insert(0, "python"); import quadit_logic as L; print(L.and_(L.X, L.Y), L.min(L.X, L.Y))'], { cwd: fileURLToPath(repo('')), encoding: 'utf8' });
+assert.equal(pyOut.status, 0, pyOut.stderr);
+assert.deepEqual(pyOut.stdout.trim().split(' ').map(Number), [Q.and(Q.X, Q.Y), Q.min(Q.X, Q.Y)]);
+for (const t of PY_TESTS) readFileSync(repo(t));
+const BLUE = '#1e4f8f';
 const nw = s => `<span style="white-space: nowrap; font-family: ${MONO}; font-size: 16px">${s}</span>`;
 const fileBox = (path, what, accent = INK) => `<div style="padding: 10px 12px; border-radius: 8px; background: #ffffff; border-left: 3px solid ${accent}">${path.split('/').map((p, i, a) => `<span style="white-space: nowrap">${mono(p + (i < a.length - 1 ? '/' : ''), 16, INK, 700)}</span>`).join('<wbr>')}<div style="margin-top: 3px; font-size: 16px; line-height: 24px; color: ${SUB}">${what}</div></div>`;
 const colBox = (title, w, ...xs) => `<div style="box-sizing: border-box; width: ${w}px; padding: 16px; border-radius: 12px; background: ${PANEL}; display: flex; flex-direction: column; gap: 10px">${serifH(title, 16)}${xs.join('')}</div>`;
 const arrowCol = `<div style="align-self: center; font-size: 22px; color: ${SUB}">→</div>`;
 const use = (where, how, call) => `<div style="padding: 10px 12px; border-radius: 8px; background: #ffffff"><div style="display: flex; justify-content: space-between; gap: 8px"><b style="font-size: 16px">${where}</b>${mono(esc(call), 16, C[Q.and(X, Y)].fg, 700)}</div><div style="margin-top: 4px; font-size: 16px; line-height: 24px; color: ${SUB}">${how}</div></div>`;
 const map = page({
-  title: '2 つの実装を 4 つの場所で使い、表で確かめる',
-  sub: `JavaScript と C# の実装は 1 本ずつ。どこで使っても同じ表になり、それをテストと作図の assert が確かめる（v${pkg.version}）`,
+  title: '3 つの実装を 5 つの場所で使い、表で確かめる',
+  sub: `JavaScript・Python・C# の実装は 1 本ずつ。どこで使っても同じ表になり、それをテストと作図の assert が確かめる（v${pkg.version}）`,
   body: `<div style="display: flex; gap: 10px; align-items: stretch">`
     + colBox('実装と正本', 280,
       fileBox('js/quadit.js', 'JavaScript の実装。依存なし', GREEN),
+      fileBox('python/quadit_logic.py', 'Python の実装。標準ライブラリのみ', BLUE),
       fileBox('unity/Runtime/QuaditLogic.cs', 'C# の実装。Unity と .NET で同じファイルをビルドする', PURPLE),
       fileBox('docs/OPERATIONS.md', '演算表の正本。operations.mjs が js/quadit.js の実行結果から組み立てる'))
     + arrowCol
     + colBox('使う場所', 330,
       use('JavaScript', `npm の git URL（${nw('#v' + pkg.version)}）で入れる`, 'and(X, Y) → 0'),
+      use('Python', `リポジトリ直下で ${nw('pip install .')}（Python 3.10 以上）`, `and_(X, Y) → ${Q.and(Q.X, Q.Y)}`),
       use('Unity', `Package Manager の git URL（${nw('?path=/unity')}）`, 'Quadit.X.And(Quadit.Y)'),
       use('.NET', `${nw('dotnet/')}<wbr>${nw('RadianN.QuaditLogic.csproj')}<br>.NET Standard 2.0。.cs は Unity と共通`, 'Quadit.X.And(Quadit.Y)'),
       use('Claude Code', `プラグインのスキル。式評価 ${code('quadit-eval.mjs', 16)} が js/quadit.js を読む`, 'x & y → 0 W'))
     + arrowCol
     + colBox('確かめ', 300,
       fileBox('npm test', `${TESTS.map(t => t.split('/').pop()).join('・')}。定義から作った表との照合、式評価、README の例とリンク、応用例`),
+      fileBox('python -m unittest', `${PY_TESTS.map(t => t.split('/').pop()).join('・')}。Node.js があれば JavaScript の全公開関数と値の全組み合わせで照合`),
       fileBox('tests/Test-QuaditLogic.ps1', `Windows。C# の実装を表と照合し、続けて応用例の C# 版（${nw('Test-QuaditRadix.ps1')}）`),
       fileBox('docs/design/work/', '図は quadit.mjs の assert を通ったものだけ書き出す。pdf.mjs で Markdown を PDF に'))
     + '</div>',
-  foot: `矢印は「この実装を、ここで使う」。Unity と .NET は同じ ${code('QuaditLogic.cs')} をビルドするので API は同じ。C# のメソッド名は JavaScript の関数名の先頭を大文字にしたもの。図の中の関係（テストの一覧、読み込むファイル、README の入れ方）は作図時にリポジトリのファイルから確かめている。`,
+  foot: `矢印は「この実装を、ここで使う」。Unity と .NET は同じ ${code('QuaditLogic.cs')} をビルドするので API は同じ。C# のメソッド名は JavaScript の関数名の先頭を大文字に、Python は snake_case にしたもの（予約語は and_・or_・not_）。図の中の関係（テストの一覧、読み込むファイル、README の入れ方）は作図時にリポジトリのファイルから確かめている。`,
 });
 
 export const figures = {

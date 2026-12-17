@@ -24,11 +24,11 @@
 | 14 | `cheatsheet_prefix_add.png` | QuaditPrefixAdd | `123 + 213 + 0 = 1002` を先読み加算（Kogge–Stone）で求める段の図。桁ごとの和から G・P を作り、1 桁先・2 桁先の値と合成して 2 段で全桁の桁上げを出す。(G, P) の合成の式、段数が桁数の対数になること | `cheatsheat/README.md`「2〜6」の 6 |
 | 15 | `expression.png` | QuaditExpression | 式評価で式を読む。記号の結び付きの強さ（`~`、`*`、`+`・`-`、`&`、`^`、`|` の順）、`y ^ x & z + x` を読んだ木と 1 つずつの計算（左から読むと答えが変わること）、値が無いときの JavaScript・C#・式評価の扱いと `divideGalois(Y, x)` の表 | `README.md`「値の名前と予約語」、`skills/quadit-logic/scripts/quadit-eval.mjs` |
 | 16 | `catuskoti_dna.png` | QuaditReadings | 読み方の一例。四句分別（有・無・亦有亦無・非有非無）と DNA の塩基（A・C・G・T）を 2 行 2 列に置いた図。桁の意味、`notBelnap`・`not`・`opposite`・`partner` が入れ替える組、置換を続けた結果が `xor` の表になること（K3ST） | `README.md`「値の読み方（解釈の一例）」、`docs/OPERATIONS.md`「四句分別」「DNA の塩基」 |
-| 17 | `file_map.png` | QuaditMap | ファイルの地図。JavaScript と C# の実装、演算表の正本、4 つの使う場所（JavaScript・Unity・.NET・Claude Code）、確かめ方（`npm test`・`Test-QuaditLogic.ps1`・作図の `assert`） | `README.md`「使い方」「テストと図」、`package.json`、`dotnet/RadianN.QuaditLogic.csproj` |
+| 17 | `file_map.png` | QuaditMap | ファイルの地図。JavaScript・Python・C# の実装、演算表の正本、5 つの使う場所（JavaScript・Python・Unity・.NET・Claude Code）、確かめ方（`npm test`・`python -m unittest`・`Test-QuaditLogic.ps1`・作図の `assert`） | `README.md`「使い方」「テストと図」、`package.json`、`pyproject.toml`、`dotnet/RadianN.QuaditLogic.csproj` |
 
 図の番号は作った順で、README に出てくる順ではありません（README の冒頭に置いているのは図 2 だけです。図 9 は「値の名前と予約語」の頭にあります）。図 10 は、「詳しく」の章のうち図が無かった「先行する四値論理との対応」に足しました。図 11〜14 は応用例（`cheatsheat/`）の図で、README の「応用例（4 進の桁）」には図 12 だけを置き、ほかは cheatsheat/README.md に置いています。図 15〜17 は、README の「詳しく」のうち文字だけだった「値の名前と予約語」「四句分別と DNA の塩基」「使い方」に足しました。0.3.0 で `impliesSugihara` を足したときに、図 2（一列の演算に 1 つ追加）と図 10（体系の表に Sugihara の行、含意の表を 3 つから 4 つに）を出し直しました。
 
-書き出し: 2026-12-14（文字の下限を 16 px にしてすべて書き出し直し）。図 12・13 は 2026-12-15 に、Morton 順の範囲検索（`mortonRanges`）の要点を足して書き出し直し。図 2・10 は v0.3.0、図 11〜14 は v0.4.0 の `cheatsheat/`、図 15〜17 は v0.4.0、ほかは v0.1.0 に対応（0.2.0 では演算を変えていません）。
+書き出し: 2026-12-14（文字の下限を 16 px にしてすべて書き出し直し）。図 12・13 は 2026-12-15 に、Morton 順の範囲検索（`mortonRanges`）の要点を足して書き出し直し。図 2・10 は v0.3.0、図 11〜14 は v0.4.0 の `cheatsheat/`、図 15〜17 は v0.4.0、ほかは v0.1.0 に対応（0.2.0 では演算を変えていません）。図 17 は 2026-12-17 に Python 版（`python/quadit_logic.py`）を足して書き出し直し。図の `and_(X, Y)` の値は作図時に Python の実装を呼んで JavaScript と突き合わせます。
 
 ## 図の直し方
 

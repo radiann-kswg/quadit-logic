@@ -334,7 +334,7 @@ not(FIRE);      // 3 (BRICK): 乾湿を保って、熱と冷を入れ替える
 <details>
 <summary><b>使い方</b>　JavaScript／Python／Unity C#／.NET／Claude Code プラグイン</summary>
 
-![ファイルの地図。JavaScript の実装 js/quadit.js と C# の実装 unity/Runtime/QuaditLogic.cs を、JavaScript・Unity・.NET・Claude Code の 4 つの場所で使い、npm test・Test-QuaditLogic.ps1・作図の assert で確かめる](docs/design/images/file_map.png)
+![ファイルの地図。JavaScript の実装 js/quadit.js、Python の実装 python/quadit_logic.py、C# の実装 unity/Runtime/QuaditLogic.cs を、JavaScript・Python・Unity・.NET・Claude Code の 5 つの場所で使い、npm test・python -m unittest・Test-QuaditLogic.ps1・作図の assert で確かめる](docs/design/images/file_map.png)
 
 #### Python
 
