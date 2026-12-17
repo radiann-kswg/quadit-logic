@@ -23,6 +23,15 @@ def max(a, b):
     return _builtins.max(_value(a), _value(b))
 
 
+# 一列の否定付き。nand・nor（桁ごと）とは X と Y の組だけ違う。
+def nmin(a, b):
+    return not_(min(a, b))
+
+
+def nmax(a, b):
+    return not_(max(a, b))
+
+
 def not_(x):
     return 3 - _value(x)
 

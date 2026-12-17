@@ -29,6 +29,8 @@ namespace RadianN.Logic
             int[,] implies = { { 3, 3, 3, 3 }, { 2, 3, 2, 3 }, { 1, 1, 3, 3 }, { 0, 1, 2, 3 } };
             int[,] min = { { 0, 0, 0, 0 }, { 0, 1, 1, 1 }, { 0, 1, 2, 2 }, { 0, 1, 2, 3 } };
             int[,] max = { { 0, 1, 2, 3 }, { 1, 1, 2, 3 }, { 2, 2, 2, 3 }, { 3, 3, 3, 3 } };
+            int[,] nmin = { { 3, 3, 3, 3 }, { 3, 2, 2, 2 }, { 3, 2, 1, 1 }, { 3, 2, 1, 0 } };
+            int[,] nmax = { { 3, 2, 1, 0 }, { 2, 2, 1, 0 }, { 1, 1, 1, 0 }, { 0, 0, 0, 0 } };
             int[,] impliesLukasiewicz = { { 3, 3, 3, 3 }, { 2, 3, 3, 3 }, { 1, 2, 3, 3 }, { 0, 1, 2, 3 } };
             int[,] andLukasiewicz = { { 0, 0, 0, 0 }, { 0, 0, 0, 1 }, { 0, 0, 1, 2 }, { 0, 1, 2, 3 } };
             int[,] orLukasiewicz = { { 0, 1, 2, 3 }, { 1, 2, 3, 3 }, { 2, 3, 3, 3 }, { 3, 3, 3, 3 } };
@@ -70,6 +72,8 @@ namespace RadianN.Logic
                     Check("Implies", i, j, a.Implies(b), implies[i, j]);
                     Check("Min", i, j, a.Min(b), min[i, j]);
                     Check("Max", i, j, a.Max(b), max[i, j]);
+                    Check("Nmin", i, j, a.Nmin(b), nmin[i, j]);
+                    Check("Nmax", i, j, a.Nmax(b), nmax[i, j]);
                     Check("ImpliesLukasiewicz", i, j, a.ImpliesLukasiewicz(b), impliesLukasiewicz[i, j]);
                     Check("AndLukasiewicz", i, j, a.AndLukasiewicz(b), andLukasiewicz[i, j]);
                     Check("OrLukasiewicz", i, j, a.OrLukasiewicz(b), orLukasiewicz[i, j]);
@@ -127,6 +131,8 @@ namespace RadianN.Logic
                 Rejects(delegate { Quadit.X.Implies((Quadit)bad); });
                 Rejects(delegate { ((Quadit)bad).Min(Quadit.X); });
                 Rejects(delegate { Quadit.X.Max((Quadit)bad); });
+                Rejects(delegate { ((Quadit)bad).Nmin(Quadit.X); });
+                Rejects(delegate { Quadit.X.Nmax((Quadit)bad); });
                 Rejects(delegate { ((Quadit)bad).ImpliesLukasiewicz(Quadit.X); });
                 Rejects(delegate { Quadit.X.AndLukasiewicz((Quadit)bad); });
                 Rejects(delegate { ((Quadit)bad).OrLukasiewicz(Quadit.X); });

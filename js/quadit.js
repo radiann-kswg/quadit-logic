@@ -38,6 +38,9 @@ export function implies(a, b) { return or(not(a), b); }
 // 一列: 数の並び W<X<Y<Z を偽から真への段階として読む。否定は not と共通
 export function min(a, b) { return Math.min(quadit(a), quadit(b)); }
 export function max(a, b) { return Math.max(quadit(a), quadit(b)); }
+// 一列の否定付き: not(min)・not(max)。nand・nor（桁ごと）とは X と Y の組だけ違う
+export function nmin(a, b) { return 3 - min(a, b); }
+export function nmax(a, b) { return 3 - max(a, b); }
 // Łukasiewicz (Ł4): 含意、強い連言 ⊗、強い選言 ⊕。⊕ は 3 で止まる足し算
 export function impliesLukasiewicz(a, b) { return Math.min(3, 3 - quadit(a) + quadit(b)); }
 export function andLukasiewicz(a, b) { return Math.max(0, quadit(a) + quadit(b) - 3); }

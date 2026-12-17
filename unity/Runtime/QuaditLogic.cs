@@ -94,6 +94,14 @@ namespace RadianN.Logic
         {
             return (Quadit)System.Math.Max(Check(left, "left"), Check(right, "right"));
         }
+        /// <summary>
+        /// Not(Min(left, right)). Differs from Nand (bitwise) only for the pairs of X and Y.
+        /// </summary>
+        public static Quadit Nmin(this Quadit left, Quadit right) { return left.Min(right).Not(); }
+        /// <summary>
+        /// Not(Max(left, right)). Differs from Nor (bitwise) only for the pairs of X and Y.
+        /// </summary>
+        public static Quadit Nmax(this Quadit left, Quadit right) { return left.Max(right).Not(); }
         /// <summary>Lukasiewicz implication: min(3, 3 - left + right).</summary>
         public static Quadit ImpliesLukasiewicz(this Quadit left, Quadit right)
         {

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import {
   W, X, Y, Z, FALSE, NEITHER, BOTH, TRUE, BRICK, WATER, FIRE, AIR,
   high, low, partner, opposite, not, and, or, xor, nand, nor, xnor, implies,
-  min, max, impliesLukasiewicz, andLukasiewicz, orLukasiewicz, impliesGodel, impliesSugihara, median,
+  min, max, nmin, nmax, impliesLukasiewicz, andLukasiewicz, orLukasiewicz, impliesGodel, impliesSugihara, median,
   turn, turnBack, add, subtract, negate, multiply,
   notBelnap, conflate, consensus, gullibility,
   multiplyGalois, inverseGalois, divideGalois, conjugate, quaternionSign,
@@ -67,6 +67,8 @@ const binaryTables = {
   implies: [implies, [[3, 3, 3, 3], [2, 3, 2, 3], [1, 1, 3, 3], [0, 1, 2, 3]]],
   min: [min, [[0, 0, 0, 0], [0, 1, 1, 1], [0, 1, 2, 2], [0, 1, 2, 3]]],
   max: [max, [[0, 1, 2, 3], [1, 1, 2, 3], [2, 2, 2, 3], [3, 3, 3, 3]]],
+  nmin: [nmin, [[3, 3, 3, 3], [3, 2, 2, 2], [3, 2, 1, 1], [3, 2, 1, 0]]],
+  nmax: [nmax, [[3, 2, 1, 0], [2, 2, 1, 0], [1, 1, 1, 0], [0, 0, 0, 0]]],
   impliesLukasiewicz: [impliesLukasiewicz, [[3, 3, 3, 3], [2, 3, 3, 3], [1, 2, 3, 3], [0, 1, 2, 3]]],
   andLukasiewicz: [andLukasiewicz, [[0, 0, 0, 0], [0, 0, 0, 1], [0, 0, 1, 2], [0, 1, 2, 3]]],
   orLukasiewicz: [orLukasiewicz, [[0, 1, 2, 3], [1, 2, 3, 3], [2, 3, 3, 3], [3, 3, 3, 3]]],
@@ -168,6 +170,12 @@ test('chain: the order W < X < Y < Z', () => {
       // 2×2 の and・or と違うのは、X と Y の組だけ
       equal(min(a, b) !== and(a, b), a + b === 3 && a * b === 2);
       equal(max(a, b) !== or(a, b), a + b === 3 && a * b === 2);
+      equal(nmin(a, b), not(min(a, b)));                                 // 一列の否定付き
+      equal(nmax(a, b), not(max(a, b)));
+      equal(nmin(a, b), max(not(a), not(b)));                             // ド・モルガン則
+      equal(nmax(a, b), min(not(a), not(b)));
+      equal(nmin(a, b) !== nand(a, b), a + b === 3 && a * b === 2);       // nand・nor と違うのも X と Y の組だけ
+      equal(nmax(a, b) !== nor(a, b), a + b === 3 && a * b === 2);
       for (const c of states) {
         equal(andLukasiewicz(a, b) <= c, a <= impliesLukasiewicz(b, c));  // 随伴
         equal(min(a, b) <= c, a <= impliesGodel(b, c));

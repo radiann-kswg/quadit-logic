@@ -17,6 +17,10 @@ class LogicTests(unittest.TestCase):
     def test_bitwise_chain_and_field(self):
         self.assertEqual(L.and_(L.X, L.Y), L.W)
         self.assertEqual(L.min(L.X, L.Y), L.X)
+        self.assertEqual(L.nmin(L.X, L.Y), L.Y)
+        self.assertEqual(L.nand(L.X, L.Y), L.Z)
+        self.assertEqual(L.nmax(L.X, L.Y), L.X)
+        self.assertEqual(L.nor(L.X, L.Y), L.W)
         self.assertEqual(L.not_belnap(L.X), L.X)
         self.assertEqual(L.multiply(L.Y, L.Y), L.W)
         self.assertEqual(L.multiply_galois(L.Y, L.Y), L.Z)
