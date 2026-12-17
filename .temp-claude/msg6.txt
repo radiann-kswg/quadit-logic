@@ -1,9 +1,0 @@
-応用例の図を 2 枚足す（Gray 符号・Morton 順、先読み加算）
-
-- 図 13 cheatsheet_gray_morton.png: 2 桁の反射 Gray 符号 16 語をマス目に置いた通り道と、16 × 16 の座標を Morton 順に結んだ折れ線。
-- 図 14 cheatsheet_prefix_add.png: 123 + 213 + 0 = 1002 を Kogge–Stone 型の先読み加算で求める段の図。
-- 並べ方と段の値は cheatsheat/examples/radix.mjs を実行して作り、図の文を assert で確かめる。図 1〜12 は書き出し直しても変わらない。
-- cheatsheat/README と README の応用例の章に図 11〜14 を入れ、図の一覧（docs/design/images/README.md）とキャンバスの索引（応用例の頁）に足す。
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_018GigKW9xwcSrxS296mz5SQ

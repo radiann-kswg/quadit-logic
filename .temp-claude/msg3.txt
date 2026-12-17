@@ -1,9 +1,0 @@
-cheatsheat: 計算式の入力検査を強める
-
-- high・direct・shiftAdd・nearest は 0〜N の BigInt だけを受け取り、ほかは RangeError にする（shiftAdd は検査なしで掛け算していた）。
-- 語（桁の配列）を受け取る関数は、配列であること、穴が無いこと、各桁が 0〜3 の BigInt であることを確かめる。穴のある配列は map・reduce が穴を飛ばしてレーンがずれるため拒否する。
-- gray の inverse は真偽値だけを受け取る。
-- 範囲外・型違い・穴のある配列・inverse の型違いを拒否するテストを足す。
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_018GigKW9xwcSrxS296mz5SQ

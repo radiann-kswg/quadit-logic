@@ -1,8 +1,0 @@
-図をリポジトリ別のキャンバス「quadit-logic README 図解」へ移し、索引の書き足しを頁ごとにする
-
-- canvas-index.mjs: すでにある枠は頁と位置を保ち、新しい枠だけを頁ごとに、その頁の既存の枠の下へ並べる。
-  図 11・12 は頁「応用例」（quadit-apps）に置く。すでにある頁の名前は書き換えない
-- AGENTS.md・CLAUDE.md・図の README のキャンバス名と URL を新しいキャンバスに改める。元のキャンバスには書き込まない
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_018GigKW9xwcSrxS296mz5SQ
