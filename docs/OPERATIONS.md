@@ -31,7 +31,7 @@ quadit-logic が持つすべての演算の表です。値は 0〜3 の 4 つ（
 | 見方 | 並べ方 | 演算 |
 | --- | --- | --- |
 | 2×2 | 2 つの桁をそれぞれ二値として扱う。W が下、Z が上で、X と Y は比べられない | `not` `and` `or` `xor` `nand` `nor` `xnor` `implies` `high` `low` `partner` `opposite` |
-| 一列 | W < X < Y < Z と一列にする | `min` `max` `impliesLukasiewicz` `andLukasiewicz` `orLukasiewicz` `impliesGodel` `impliesSugihara` `median`（否定は `not`） |
+| 一列 | W < X < Y < Z と一列にする | `min` `max` `nmin` `nmax` `impliesLukasiewicz` `andLukasiewicz` `orLukasiewicz` `impliesGodel` `impliesSugihara` `median`（否定は `not`） |
 | 輪 | W→X→Y→Z→W と輪にする。4 で割った余りの計算 | `turn` `turnBack` `add` `subtract` `negate` `multiply`（半回転は `opposite`） |
 | Belnap | 真理の順序（2×2 と同じ）と、情報の順序 X < W, Z < Y の 2 つ | `notBelnap` `conflate` `consensus` `gullibility`（∧・∨ は `and`・`or`） |
 | 体 | 4 つの元の体 GF(4) の四則 | `multiplyGalois` `inverseGalois` `divideGalois` `conjugate`（和と差は `xor`） |
@@ -52,6 +52,7 @@ quadit-logic が持つすべての演算の表です。値は 0〜3 の 4 つ（
 | `nand`／`nor`／`xnor` | `not(and)`／`not(or)`／`not(xor)` | |
 | `implies` | `or(not(a), b)` | 含意 |
 | `min`／`max` | | 一列の小さい方・大きい方 |
+| `nmin`／`nmax` | `not(min)`／`not(max)` | 一列の否定付き。`nand`／`nor` と違うのは X と Y の組だけ |
 | `impliesLukasiewicz` | `min(3, 3−a+b)` | Łukasiewicz（Ł₄）の含意 |
 | `andLukasiewicz`／`orLukasiewicz` | `max(0, a+b−3)`／`min(3, a+b)` | Ł₄ の強い連言・強い選言。3 で止まる足し算と、その裏返し |
 | `impliesGodel` | `a ≤ b` なら 3、そうでなければ `b` | Gödel（G₄）の含意 |
@@ -157,7 +158,22 @@ quadit-logic が持つすべての演算の表です。値は 0〜3 の 4 つ（
 | **2 Y** | 2 | 2 | 2 | 3 |
 | **3 Z** | 3 | 3 | 3 | 3 |
 
+| `nmin(a, b)` | 0 W | 1 X | 2 Y | 3 Z |
+| --- | --- | --- | --- | --- |
+| **0 W** | 3 | 3 | 3 | 3 |
+| **1 X** | 3 | 2 | 2 | 2 |
+| **2 Y** | 3 | 2 | 1 | 1 |
+| **3 Z** | 3 | 2 | 1 | 0 |
+
+| `nmax(a, b)` | 0 W | 1 X | 2 Y | 3 Z |
+| --- | --- | --- | --- | --- |
+| **0 W** | 3 | 2 | 1 | 0 |
+| **1 X** | 2 | 2 | 1 | 0 |
+| **2 Y** | 1 | 1 | 1 | 0 |
+| **3 Z** | 0 | 0 | 0 | 0 |
+
 - `min`・`max` が 2×2 の `and`・`or` と違うのは、X と Y の組だけです。`min(X, Y) = X`、`and(X, Y) = W`、`max(X, Y) = Y`、`or(X, Y) = Z` です。
+- `nmin`・`nmax` は `not(min)`・`not(max)` です。桁ごとの `nand`・`nor` と違うのも X と Y の組だけで、`nmin(X, Y) = Y`、`nand(X, Y) = Z`、`nmax(X, Y) = X`、`nor(X, Y) = W` です。ド・モルガンの法則で `nmin(a, b) = max(not(a), not(b))`、`nmax(a, b) = min(not(a), not(b))` です。
 - `not`・`min`・`max` は交換律・結合律・分配律・ド・モルガンの法則を満たします。排中律と矛盾律は成り立ちません（`max(X, not(X)) = Y`）。
 
 ### Łukasiewicz（Ł₄）

@@ -7,7 +7,7 @@ the position inside the pair.
 The operations fall into five views of the same four values:
 
 - **Two by two**: `Not`, `And`, `Or`, `Xor`, `Nand`, `Nor`, `Xnor`, `Implies`, `High`, `Low`, `Partner`, `Opposite`
-- **The chain** W < X < Y < Z: `Min`, `Max`, `Median`, and the Lukasiewicz, Goedel and Sugihara connectives
+- **The chain** W < X < Y < Z: `Min`, `Max`, `Nmin`, `Nmax`, `Median`, and the Lukasiewicz, Goedel and Sugihara connectives
 - **The ring mod 4**: `Turn`, `TurnBack`, `Add`, `Subtract`, `Negate`, `Multiply`
 - **Belnap's four-valued logic**: `NotBelnap`, `Conflate`, `Consensus`, `Gullibility`
 - **The field GF(4)**: `MultiplyGalois`, `InverseGalois`, `DivideGalois`, `Conjugate` (the sum is `Xor`; dividing by `W` throws `DivideByZeroException`)

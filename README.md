@@ -42,7 +42,7 @@ Unity C#・.NET・Claude Code プラグインでの入れ方は、下の「使�
 | 見方 | 決め手 | 演算 |
 | --- | --- | --- |
 | 2×2 | 2 つの桁をそれぞれ二値として扱う | `not`・`and`・`or`・`xor`・`nand`・`nor`・`xnor`・`implies`・`high`・`low`・`partner`・`opposite` |
-| 一列 | W < X < Y < Z の大小 | `min`・`max`・`median`・`impliesLukasiewicz`・`andLukasiewicz`・`orLukasiewicz`・`impliesGodel`・`impliesSugihara` |
+| 一列 | W < X < Y < Z の大小 | `min`・`max`・`nmin`・`nmax`・`median`・`impliesLukasiewicz`・`andLukasiewicz`・`orLukasiewicz`・`impliesGodel`・`impliesSugihara` |
 | 輪 | 4 で割った余り | `turn`・`turnBack`・`add`・`subtract`・`negate`・`multiply` |
 | Belnap | 真理の順序と、情報の順序 | `notBelnap`・`conflate`・`consensus`・`gullibility` |
 | 体 | 4 つの元の体 GF(4) の四則 | `multiplyGalois`・`inverseGalois`・`divideGalois`・`conjugate` |
@@ -131,16 +131,19 @@ Unity C#・.NET・Claude Code プラグインでの入れ方は、下の「使�
 ![1 つの値を取る演算の表と、桁ごとの and・or・xor、一列の min・max の表。and と min、or と max で結果が違うのは X と Y の組だけ](docs/design/images/and_or.png)
 
 ```js
-import { X, Y, not, and, or, min, max, implies } from '@radiann-kswg/quadit-logic';
+import { X, Y, not, and, or, nand, min, max, nmin, implies } from '@radiann-kswg/quadit-logic';
 and(X, Y);     // 0 (W): 01 と 10 の論理積
 or(X, Y);      // 3 (Z)
 min(X, Y);     // 1 (X): W < X < Y < Z の小さい方
 max(X, Y);     // 2 (Y)
 not(X);        // 2 (Y): 両方の桁の反転
 implies(Y, X); // 1 (X): or(not(Y), X)
+nand(X, Y);    // 3 (Z): not(and(X, Y))
+nmin(X, Y);    // 2 (Y): not(min(X, Y))
 ```
 
 - `and` と `min`、`or` と `max` で結果が違うのは、X と Y の組だけです。2×2 では X と Y を比べられないので、下限は W、上限は Z になります。
+- 否定を付けても同じです。桁ごとの `nand`・`nor` と、一列の `nmin`・`nmax`（`not(min)`・`not(max)`）は X と Y の組だけ違います。一列の否定付き論理積・論理和（回路の NMIN・NMAX など）と照らすときは `nmin`・`nmax` を使います。
 - `not`・`and`・`or` はブール代数になります。排中律 `or(a, not(a)) = Z` と矛盾律 `and(a, not(a)) = W` も成り立ちます。
 - `not` で動かない値はありません。三値の `null`、五値の 2 のような、否定で動かない真ん中の値が無いのが、四値の特徴です。
 - 一列の論理には、Łukasiewicz の四値版（`impliesLukasiewicz`・`andLukasiewicz`・`orLukasiewicz`）、Gödel の四値版（`impliesGodel`）、4 要素の Sugihara 鎖の含意（`impliesSugihara`）、3 つの値の真ん中 `median` もあります。否定は `not` です。
@@ -312,6 +315,7 @@ not(FIRE);      // 3 (BRICK): 乾湿を保って、熱と冷を入れ替える
 | `nand`／`nor`／`xnor` | | `not(and)`／`not(or)`／`not(xor)` |
 | `implies` | `or(not(a), b)` | 2×2 の含意 |
 | `min`／`max` | | 一列 `W<X<Y<Z` の小さい方・大きい方 |
+| `nmin`／`nmax` | | `not(min)`／`not(max)`。`nand`／`nor` と違うのは X と Y の組だけ |
 | `impliesLukasiewicz` | `min(3, 3−a+b)` | Łukasiewicz（Ł₄）の含意 |
 | `andLukasiewicz`／`orLukasiewicz` | `max(0, a+b−3)`／`min(3, a+b)` | Ł₄ の強い連言・選言。選言は 3 で止まる足し算 |
 | `impliesGodel` | `a≤b` なら 3、ほかは `b` | Gödel（G₄）の含意 |
