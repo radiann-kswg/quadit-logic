@@ -21,20 +21,22 @@ assert.equal(back, 2 * Number(sum));
 
 const blue = '#18548a', green = '#116652', amber = '#994616';
 const span = Number(sum);
+// 節点の半径は段の間隔に合わせ、7 進のように詰まる図でも矢印が見える長さを残す
+const gap = 516 / span, r = Math.min(26, Math.floor(gap * 0.26));
 const points = path.map(([a, c]) => [48 + 516 * (Number(c) + Number(a) / 2) / span, 62 + 432 * Number(a) / span]);
 let drawing = '';
 for (let i = 1; i < points.length; i++) {
   const delta = path[i].map((a, j) => a - path[i - 1][j]);
   assert.deepEqual(delta.sort(), [-1n, 0n, 1n]);
-  drawing += link(points[i - 1], points[i], 30, { color: blue, width: 3 });
+  drawing += link(points[i - 1], points[i], r + 4, { color: blue, width: 3 });
 }
 points.forEach(([x, y], i) => {
   const end = i === points.length - 1;
   const color = i === 0 ? green : end ? amber : blue;
   const fill = i === 0 ? '#d9efe6' : end ? '#ffead9' : '#edf4fb';
-  drawing += `<circle cx="${x}" cy="${y}" r="26" fill="${fill}" stroke="${color}" stroke-width="2"/>`;
-  drawing += label(words[i], x, y + 6, { fs: 20, color, weight: 600, mono: true });
-  if (i === 0 || end) drawing += label(end ? '停止' : '開始', x, y + (end ? 51 : -38), { color, fs: 18, weight: 700 });
+  drawing += `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${color}" stroke-width="2"/>`;
+  drawing += label(words[i], x, y + 6, { fs: r < 26 ? 18 : 20, color, weight: 600, mono: true });
+  if (i === 0 || end) drawing += label(end ? '停止' : '開始', x, y + (end ? r + 25 : -r - 12), { color, fs: 18, weight: 700 });
 });
 
 function step(title, i, j, color) {
@@ -52,7 +54,7 @@ const html = page({
   body: `<div style="display:flex;align-items:center;gap:28px">
     ${svg(612, 552, '桁和を保つ順序', drawing)}
     <div style="width:360px;display:grid;gap:24px;font-size:18px;line-height:1.75">
-      <div>下の段へ進むと左の桁が 1 増える。<br>同じ段で右へ進むと中央の桁が 1 増え、右の桁が 1 減る。</div>
+      <div>下の段へ進むと左の桁が 1 増える。<br>同じ段で右へ進むと中央の桁が 1 増え、<br>右の桁が 1 減る。</div>
       ${step('最初の 1 歩', 0, 1, green)}
       ${step('先頭に戻すと', words.length - 1, 0, amber)}
       <div>戻るには ${back / 2} 単位を移す必要がある。<br>この順では ${words.at(-1)} で止める。</div>
