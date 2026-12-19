@@ -100,6 +100,18 @@ def nonzero(a):
     return compare(a, [1] * len(_word(a))).bit_count()
 
 
+def fixed_sum(target):
+    """3 桁の反射順から、整数の桁和が一致する語だけを残す。"""
+    if type(target) is not int:
+        raise TypeError("expected an integer sum")
+    path = []
+    for i in range(b**3):
+        word = gray([i // (b*b), i // b % b, i % b])
+        if total(word) == target:
+            path.append(word)
+    return path
+
+
 def gray(word, inverse=False):
     if type(inverse) is not bool:
         raise TypeError("expected a boolean")

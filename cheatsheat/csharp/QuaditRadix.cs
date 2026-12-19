@@ -197,6 +197,18 @@ namespace RadianN.Cheatsheat
             return count;
         }
 
+        /// <summary>3 桁の反射順から、整数の桁和が一致する語だけを残す。</summary>
+        internal static BigInteger[][] FixedSum(BigInteger sum)
+        {
+            var path = new List<BigInteger[]>();
+            for (BigInteger i = 0; i < B * B * B; i++)
+            {
+                var word = Gray(new[] { i / (B * B), i / B % B, i % B });
+                if (Total(word) == sum) path.Add(word);
+            }
+            return path.ToArray();
+        }
+
         /// <summary>反射 Gray 符号。反射方向は、それまでの Gray 桁の和の偶奇で決まる。</summary>
         public static BigInteger[] Gray(BigInteger[] word, bool inverse = false)
         {

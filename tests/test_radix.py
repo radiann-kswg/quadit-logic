@@ -23,7 +23,26 @@ class RadixTests(unittest.TestCase):
             self.assertEqual(r.nearest(n), (2*n + r.y) // (2*r.y))
             self.assertEqual(r.shift_add(n), (r.b + 1) * n)
 
+    def check_fixed_sum(self):
+        end = r.b - 1
+        triples = list(product(range(r.b), repeat=3))
+        for target in range(-1, 3*end + 2):
+            path = r.fixed_sum(target)
+            self.assertEqual(sorted(map(tuple, path)), [t for t in triples if sum(t) == target])
+            ranks = [r.gray(w, True) for w in path]
+            self.assertEqual(ranks, sorted(ranks))
+            for a, b in zip(path, path[1:]):
+                self.assertEqual(sorted(y-x for x, y in zip(a, b)), [-1, 0, 1])
+        path = r.fixed_sum(end)
+        self.assertEqual(len(path), r.b * (r.b + 1) // 2)
+        self.assertEqual((path[0], path[-1]), ([0, 0, end], [end, 0, 0]))
+        self.assertEqual(sum(abs(x-y) for x, y in zip(path[-1], path[0])), 2*end)
+        for bad in (True, "1", 1.0):
+            with self.assertRaises(TypeError):
+                r.fixed_sum(bad)
+
     def test_counts_gray_and_index(self):
+        self.check_fixed_sum()
         previous = None
         for word in product(range(r.b), repeat=3):
             self.assertEqual(r.total(word), sum(word))

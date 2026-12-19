@@ -2,7 +2,7 @@ import * as logic from '../../js/quadit.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { b, digits, y, x, k, W, N, high, direct, shiftAdd, nearest, bag, total, trie, bits,
-         compare, nonzero, gray, morton, split, mortonRanges, index, prefix } from '../examples/radix.mjs';
+         compare, nonzero, gray, fixedSum, morton, split, mortonRanges, index, prefix } from '../examples/radix.mjs';
 
 const symbols = Array.from({ length: Number(b) }, (_, i) => BigInt(i));
 const value = word => word.reduce((n, a) => n * b + a, 0n);
@@ -105,7 +105,7 @@ function distance(A, C) {
   return [steps.filter(Boolean).length, steps.reduce((s, v) => s + v, 0n)];
 }
 
-test('反射 Gray の順序・復号・隣接性・閉路の端を別々に照合', () => {
+test('反射 Gray の順序・復号・隣接性と桁和を固定したときの移動・端を照合', () => {
   const codes = triples.map(t => gray(t));
   assert.deepEqual(codes, reflected(3));
   codes.forEach((word, i) => {
@@ -114,7 +114,36 @@ test('反射 Gray の順序・復号・隣接性・閉路の端を別々に照�
   });
   const changes = b % 2n ? 3 : 1;
   assert.deepEqual(distance(codes.at(-1), codes[0]), [changes, BigInt(changes) * (b - 1n)]);
+  checkFixedSum();
 });
+
+function checkFixedSum() {
+  const target = b - 1n;
+  const order = reflected(3);
+  for (let sum = -1n; sum <= 3n * target + 1n; sum++) {
+    const matches = ([a, c, d]) => a + c + d === sum;
+    const path = fixedSum(sum);
+    assert.deepEqual(path, order.filter(matches));
+    const keys = new Set(path.map(value));
+    assert.equal(keys.size, path.length);
+    assert.deepEqual(keys, new Set(triples.filter(matches).map(value)));
+    for (let i = 1; i < path.length; i++) {
+      const delta = path[i].map((a, j) => a - path[i - 1][j]);
+      assert.deepEqual(delta.sort(), [-1n, 0n, 1n]);
+      assert.deepEqual(distance(path[i - 1], path[i]), [2, 2n]);
+    }
+  }
+  const path = fixedSum(target);
+  assert.equal(BigInt(path.length), b * (b + 1n) / 2n);
+  assert.equal(path.slice(0, 6).map(w => w.join('')).join(' '), '003 012 021 030 120 111');
+  assert.deepEqual(path.at(-1), [target, 0n, 0n]);
+  assert.deepEqual(distance(path.at(-1), path[0]), [2, 2n * target]);
+  const pop = word => word.map(d => d.toString(2)).join('').replaceAll('0', '').length;
+  assert.deepEqual(path.slice(4, 6).map(pop), [2, 3]);
+  assert.deepEqual(fixedSum(0n), [[0n, 0n, 0n]]);
+  assert.deepEqual(fixedSum(3n * target), [[target, target, target]]);
+  for (const bad of [1, true, '1', null]) assert.throws(() => fixedSum(bad), RangeError);
+}
 
 test('Morton は各階層で x+b*y の区画を選び、長方形を連続区間に分ける', () => {
   const grid = words(2);

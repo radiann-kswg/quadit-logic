@@ -200,8 +200,34 @@ namespace RadianN.Cheatsheat
                 Same(R.Gray(codes[i], true), triples[i], "inverse " + i);
                 if (i > 0) Same(Distance(codes[i - 1], codes[i]), new BigInteger[] { 1, 1 }, "adjacent " + i);
             }
+            CheckFixedSum(reflected);
             int changes = b.IsEven ? 1 : 3;
             Same(Distance(codes[codes.Count - 1], codes[0]), new BigInteger[] { changes, changes * (b - 1) }, "cycle end");
+        }
+
+        private static void CheckFixedSum(List<BigInteger[]> reflected)
+        {
+            BigInteger end = b - 1;
+            for (BigInteger sum = -1; sum <= 3 * end + 1; sum++)
+            {
+                Func<BigInteger[], bool> matches = t => t[0] + t[1] + t[2] == sum;
+                var path = R.FixedSum(sum);
+                var order = reflected.Where(matches).ToArray();
+                Eq(path.Length, order.Length, "fixed sum count");
+                Ok(path.Select(Value).OrderBy(n => n).SequenceEqual(triples.Where(matches).Select(Value)), "fixed sum set");
+                for (int i = 0; i < path.Length; i++)
+                {
+                    Same(path[i], order[i], "fixed sum order");
+                    if (i == 0) continue;
+                    var delta = path[i].Select((a, j) => a - path[i - 1][j]);
+                    Same(delta.OrderBy(v => v).ToArray(), new BigInteger[] { -1, 0, 1 }, "one unit");
+                }
+            }
+            var words = R.FixedSum(end);
+            Eq(new BigInteger(words.Length), b * (b + 1) / 2, "triangle");
+            Same(words.First(), new BigInteger[] { 0, 0, end }, "first");
+            Same(words.Last(), new BigInteger[] { end, 0, 0 }, "last");
+            Same(Distance(words.Last(), words.First()), new BigInteger[] { 2, 2 * end }, "no wrap");
         }
 
         private static void MortonOrder()

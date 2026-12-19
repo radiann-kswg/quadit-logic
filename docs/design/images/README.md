@@ -3,7 +3,7 @@
 四値論理の値と演算（値と名前、式評価の読み方、2 つの桁、5 つの見方、Belnap の四値論理、輪と体の計算）と、論理の外の読み方（四元数の基底、四元素、四句分別と DNA の塩基）、0〜3 の桁の応用例（`cheatsheat/`）、ファイルの地図を人が読み取るための図です。作図スクリプトで HTML を組み立て、PNG に書き出しました。同じ図を Claude Design のキャンバス「quadit-logic README 図解」にも置いています。
 
 - 正本ではありません。内容の正本は下の表の「対応する箇所」です。食い違ったら正本を正とし、図を直します。
-- 図の中の表のマスと計算例は、作図時に `js/quadit.js` の関数（図 11〜14 は `cheatsheat/examples/radix.mjs`）を実行して得た値です。図に書いた文（「2 回で `not` になる」「256 個すべてが作れる」など）は、作図スクリプトの `assert` で確かめています。確かめに失敗すると図は書き出されません。
+- 図の中の表のマスと計算例は、作図時に `js/quadit.js` の関数（図 11〜14・18 は `cheatsheat/examples/radix.mjs`）を実行して得た値です。図に書いた文（「2 回で `not` になる」「256 個すべてが作れる」など）は、作図スクリプトの `assert` で確かめています。確かめに失敗すると図は書き出されません。
 - 図を直すときは、作図スクリプトを直して書き出し直します。この PNG を画像編集で直しません。
 
 | 図 | ファイル | アートボード | 内容 | 対応する箇所 |
@@ -25,8 +25,11 @@
 | 15 | `expression.png` | QuaditExpression | 式評価で式を読む。記号の結び付きの強さ（`~`、`*`、`+`・`-`、`&`、`^`、`|` の順）、`y ^ x & z + x` を読んだ木と 1 つずつの計算（左から読むと答えが変わること）、値が無いときの JavaScript・C#・式評価の扱いと `divideGalois(Y, x)` の表 | `README.md`「値の名前と予約語」、`skills/quadit-logic/scripts/quadit-eval.mjs` |
 | 16 | `catuskoti_dna.png` | QuaditReadings | 読み方の一例。四句分別（有・無・亦有亦無・非有非無）と DNA の塩基（A・C・G・T）を 2 行 2 列に置いた図。桁の意味、`notBelnap`・`not`・`opposite`・`partner` が入れ替える組、置換を続けた結果が `xor` の表になること（K3ST） | `README.md`「値の読み方（解釈の一例）」、`docs/OPERATIONS.md`「四句分別」「DNA の塩基」 |
 | 17 | `file_map.png` | QuaditMap | ファイルの地図。JavaScript・Python・C# の実装、演算表の正本、5 つの使う場所（JavaScript・Python・Unity・.NET・Claude Code）、確かめ方（`npm test`・`python -m unittest`・`Test-QuaditLogic.ps1`・作図の `assert`） | `README.md`「使い方」「テストと図」、`package.json`、`pyproject.toml`、`dotnet/RadianN.QuaditLogic.csproj` |
+| 18 | `fixed_sum.png` | QuaditFixedSum | 桁和 3 の 10 語を三角形に並べる。9 回の移動と、折返しの L1 距離 6 | `cheatsheat/README.md`「多重集合と反射 Gray」、`cheatsheat/examples/radix.mjs` |
 
-図の番号は作った順で、README に出てくる順ではありません（README の冒頭に置いているのは図 2 だけです。図 9 は「値の名前と予約語」の頭にあります）。図 10 は、「詳しく」の章のうち図が無かった「先行する四値論理との対応」に足しました。図 11〜14 は応用例（`cheatsheat/`）の図で、README の「応用例（4 進の桁）」には図 12 だけを置き、ほかは cheatsheat/README.md に置いています。図 15〜17 は、README の「詳しく」のうち文字だけだった「値の名前と予約語」「四句分別と DNA の塩基」「使い方」に足しました。0.3.0 で `impliesSugihara` を足したときに、図 2（一列の演算に 1 つ追加）と図 10（体系の表に Sugihara の行、含意の表を 3 つから 4 つに）を出し直しました。
+図 18 は 2026-12-19 にローカルで生成した。キャンバスには未反映。単独での再生成には `node docs/design/work/build.mjs quadit QuaditFixedSum` を使う。定義は `work/fixed-sum.mjs` にある。
+
+図の番号は作った順で、README に出てくる順ではありません（README の冒頭に置いているのは図 2 だけです。図 9 は「値の名前と予約語」の頭にあります）。図 10 は、「詳しく」の章のうち図が無かった「先行する四値論理との対応」に足しました。図 11〜14・18 は応用例（`cheatsheat/`）の図で、README の「応用例（4 進の桁）」には図 12 だけを置き、ほかは cheatsheat/README.md に置いています。図 15〜17 は、README の「詳しく」のうち文字だけだった「値の名前と予約語」「四句分別と DNA の塩基」「使い方」に足しました。0.3.0 で `impliesSugihara` を足したときに、図 2（一列の演算に 1 つ追加）と図 10（体系の表に Sugihara の行、含意の表を 3 つから 4 つに）を出し直しました。
 
 書き出し: 2026-12-14（文字の下限を 16 px にしてすべて書き出し直し）。図 12・13 は 2026-12-15 に、Morton 順の範囲検索（`mortonRanges`）の要点を足して書き出し直し。図 2・10 は v0.3.0、図 11〜14 は v0.4.0 の `cheatsheat/`、図 15〜17 は v0.4.0、ほかは v0.1.0 に対応（0.2.0 では演算を変えていません）。図 17 は 2026-12-17 に Python 版（`python/quadit_logic.py`）を足して書き出し直し。図の `and_(X, Y)` の値は作図時に Python の実装を呼んで JavaScript と突き合わせます。
 
@@ -35,16 +38,16 @@
 作図スクリプトは `docs/design/work/` にあります。Node.js 18 以上と Google Chrome が要ります（Chrome の場所が既定と違うときは環境変数 `CHROME` で指定します）。
 
 ```sh
-node docs/design/work/build.mjs quadit              # 17 枚すべて
+node docs/design/work/build.mjs quadit              # 18 枚すべて
 node docs/design/work/build.mjs quadit QuaditBelnap # 1 枚だけ
 ```
 
 | ファイル | 役割 |
 |---|---|
-| `work/quadit.mjs` | 17 枚の図の定義。`js/quadit.js`（図 11〜14 は `cheatsheat/examples/radix.mjs`）を実行して表を作り、図の文を `assert` で確かめる。図 9 の名前は C# の実装と式評価スクリプトとも照合する。図 15 は式評価スクリプトの `parse`・`evaluate` で木と結び付きを確かめ、図 17 は書いた関係（テストの一覧、読み込むファイル、README の入れ方）をリポジトリのファイルから確かめる |
+| `work/quadit.mjs` | 18 枚の図の定義。`js/quadit.js`（図 11〜14・18 は `cheatsheat/examples/radix.mjs`）を実行して表を作り、図の文を `assert` で確かめる。図 9 の名前は C# の実装と式評価スクリプトとも照合する。図 15 は式評価スクリプトの `parse`・`evaluate` で木と結び付きを確かめ、図 17 は書いた関係（テストの一覧、読み込むファイル、README の入れ方）をリポジトリのファイルから確かめる |
 | `work/lib.mjs` | 図の共通部品（書体、表、カード、矢印） |
 | `work/build.mjs` | 高さを測り、PNG を 2 倍の解像度で撮って `docs/design/images/` へ写す。キャンバス用の `.dc.html` を `work/canvas/` に、撮影用の HTML を `work/out/quadit/` に書く（どちらも Git には入れない） |
-| `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` に、17 枚の枠（高さと名前）を書き足す。すでにある枠は頁と位置を保ち、新しい枠だけを `pageOf` の頁（図 11〜14 は「応用例」、図 16 は「論理の外の読み方」、図 17 は「使い方と確かめ方」、ほかは `quadit`）に並べる |
+| `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` に、18 枚の枠（高さと名前）を書き足す。すでにある枠は頁と位置を保ち、新しい枠だけを `pageOf` の頁（図 11〜14・18 は「応用例」、図 16 は「論理の外の読み方」、図 17 は「使い方と確かめ方」、ほかは `quadit`）に並べる |
 | `work/operations.mjs` | `docs/OPERATIONS.md` を `js/quadit.js` の実行結果から組み立てる（図ではなく仕様書の生成） |
 | `work/pdf.mjs` | Markdown を PDF にする（pandoc で HTML にし、図と同じ書体と色で Chrome から印刷）。折りたたんだ章も開いて印刷し、図は PDF に埋め込む。出力は `work/out/pdf/`（Git には入れない） |
 

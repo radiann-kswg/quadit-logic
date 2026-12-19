@@ -83,6 +83,17 @@ export function nonzero(A) {
   return count;
 }
 
+// 3 桁だけの教材。全順位を反射順に変換し、整数の桁和で絞る。
+export function fixedSum(sum) {
+  if (typeof sum !== 'bigint') throw new RangeError('sum');
+  const path = [];
+  for (let i = 0n; i < b ** 3n; i++) {
+    const word = gray([i / (b * b), i / b % b, i % b]);
+    if (total(word) === sum) path.push(word);
+  }
+  return path;
+}
+
 // 反射方向は、それまでの Gray 桁の和の偶奇で決まる。
 export function gray(word, inverse = false) {
   checkWord(word);

@@ -91,6 +91,26 @@ dotnet run --project cheatsheat/tests/QuaditRadix.Tests.csproj
 
 [2〜7 進の比較表と調査資料](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) に他基数での検査と採用例をまとめた。
 
+<a id="fixed-sum"></a>
+
+### 多重集合と反射 Gray　桁和 3 を保って 1 単位ずつ移す
+
+3 種類の個数を左・中央・右の桁に書き、合計 3 を配り直す。各桁は 0〜3。固定するのは整数の桁和で、位取りで読んだ値や非ゼロ桁数は変わってよい。
+
+![桁和 3 の 10 語を三角形に並べ、003 から 300 までの 9 回の移動を矢印で示す。先頭へ戻すと L1 は 6](../docs/design/images/fixed_sum.png)
+
+先頭桁を 0 から昇順に取り、残りの桁を再帰的に並べる。先頭桁が奇数のときだけ、残りの並びを逆にする。こうして得た反射 Gray 順の全 64 語から、桁和 3 の **10 語**を残す。最初の 6 語は `003 → 012 → 021 → 030 → 120 → 111`。
+
+- 連続する 9 対はすべて、ある桁が 1 増え、別の桁が 1 減る。1 桁だけ変えると合計も変わるため、変更桁数と L1 距離（各桁の差の絶対値の和）はともに最小の 2 になる。
+- **300 で停止する。** `300 → 003` の L1 は 6。この順の両端についての反例であり、別の順で周回できるかは扱わない。
+- 桁和 0 なら `000`、最大の 9 なら `333` だけで、移動は 0 回。負の桁和や 9 を超える桁和には該当する語がない。
+
+`120 → 111` を各桁 2 ビットで書くと `01 10 00 → 01 01 01`。桁和は 3 のままでも、立ったビットは 2 個から 3 個に増える。W・X・Y・Z の論理演算や GF(4) の加法は使わない。
+
+リポジトリ直下で `node cheatsheat/examples/demo.mjs` を実行すると全順序と折返しの差を表示する。[JavaScript](examples/radix.mjs) の `fixedSum(3n)`、[Python](examples/radix.py) の `fixed_sum(3)`、[C#](csharp/QuaditRadix.cs) の `FixedSum(3)` は、数値順の各順位を既存の Gray 符号に変換してから絞り込む。二値 CPU 上で 3 桁を確かめる教材用の全走査で、物理回路や処理速度は未検証。
+
+[Vajnovszki・Vernay の命題 1(ii) と定理 1](https://v.vincent.u-bourgogne.fr/0ABS/0ART/bound_comp_rev2.pdf#page=5) を固定和に適用した。上の件数と順序は[全数テスト](tests/radix.test.mjs)で再帰生成と照合する。[二進の 3 灯固定との比較](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md#fixed-sum)
+
 <a id="morton-range"></a>
 
 ### Morton 順で地図の 4 マスを探す

@@ -1,6 +1,7 @@
 // node build.mjs quadit [図の名前...]
 // 図のマスと計算例は js/quadit.js を実行して作る。図に書く文は下の assert で確かめる。
 import assert from 'node:assert/strict';
+import { figures as fixedSumFigures } from './fixed-sum.mjs';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -894,6 +895,7 @@ const map = page({
 });
 
 export const figures = {
+  ...fixedSumFigures,
   QuaditPairs: { title: 'QuaditPairs', png: 'two_bits.png', html: pairs },
   QuaditViews: { title: 'QuaditViews', png: 'six_views.png', html: views() },
   QuaditBoolean: { title: 'QuaditBoolean', png: 'and_or.png', html: boolean },

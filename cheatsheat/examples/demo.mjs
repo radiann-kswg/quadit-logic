@@ -1,4 +1,4 @@
-import { b, y, x, k, W, N, high, bag, total, trie, compare, nonzero, gray, morton, mortonRanges, index, prefix,
+import { b, y, x, k, W, N, high, bag, total, trie, compare, nonzero, gray, fixedSum, morton, mortonRanges, index, prefix,
          nearest, shiftAdd } from './radix.mjs';
 
 const show = n => n.toString(Number(b));
@@ -24,6 +24,11 @@ console.log('11 (基数内表記) 倍', show(shiftAdd(y)), '多重集合', bag(A
 console.log('総数', total(A), '先頭が0の語数', trie([[0n, 1n], [0n, 2n], [1n, 0n]])([0n]));
 console.log('各桁 A≥C (二進)', compare(A, C).toString(2), '非ゼロ数', nonzero(A));
 console.log('Gray', gray(A).join(''), 'Morton', morton(A, C).join(''));
+const path = fixedSum(b - 1n);
+console.log(`桁和 ${b - 1n}　全 ${b ** 3n} 語のうち ${path.length} 語（${path.length - 1} 回の ±1 移動）`);
+console.log(path.map(word => word.join('')).join(' → '), 'で停止');
+const back = path[0].map((a, i) => a - path.at(-1)[i]);
+console.log(`折返しは差 [${back}]、L1 = ${back.reduce((s, a) => s + (a < 0n ? -a : a), 0n)}`);
 // 各軸で 0(b−1) → 10 と繰り上がる 2×2 マス。区間の両端を含めて数える。
 const ranges = mortonRanges(b - 1n, b - 1n, b, b);
 const span = ranges.at(-1)[1] - ranges[0][0] + 1n;
