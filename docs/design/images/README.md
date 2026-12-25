@@ -27,11 +27,11 @@
 | 17 | `file_map.png` | QuaditMap | ファイルの地図。JavaScript・Python・C# の実装、演算表の正本、5 つの使う場所（JavaScript・Python・Unity・.NET・Claude Code）、確かめ方（`npm test`・`python -m unittest`・`Test-QuaditLogic.ps1`・作図の `assert`） | `README.md`「使い方」「テストと図」、`package.json`、`pyproject.toml`、`dotnet/RadianN.QuaditLogic.csproj` |
 | 18 | `fixed_sum.png` | QuaditFixedSum | 桁和 3 の 10 語を三角形に並べる。9 回の移動と、折返しの L1 距離 6 | `cheatsheat/README.md`「多重集合と反射 Gray」、`cheatsheat/examples/radix.mjs` |
 
-図 18 は 2026-12-19 にローカルで生成した。キャンバスには未反映。単独での再生成には `node docs/design/work/build.mjs quadit QuaditFixedSum` を使う。定義は `work/fixed-sum.mjs` にある。
+図 18 は 2026-12-19 に書き出し、キャンバスの応用例の頁にも置いた。単独での再生成には `node docs/design/work/build.mjs quadit QuaditFixedSum` を使う。定義は `work/fixed-sum.mjs` にある。
 
 図の番号は作った順で、README に出てくる順ではありません（README の冒頭に置いているのは図 2 だけです。図 9 は「値の名前と予約語」の頭にあります）。図 10 は、「詳しく」の章のうち図が無かった「先行する四値論理との対応」に足しました。図 11〜14・18 は応用例（`cheatsheat/`）の図で、README の「応用例（4 進の桁）」には図 12 だけを置き、ほかは cheatsheat/README.md に置いています。図 15〜17 は、README の「詳しく」のうち文字だけだった「値の名前と予約語」「四句分別と DNA の塩基」「使い方」に足しました。0.3.0 で `impliesSugihara` を足したときに、図 2（一列の演算に 1 つ追加）と図 10（体系の表に Sugihara の行、含意の表を 3 つから 4 つに）を出し直しました。
 
-書き出し: 2026-12-14（文字の下限を 16 px にしてすべて書き出し直し）。図 12・13 は 2026-12-15 に、Morton 順の範囲検索（`mortonRanges`）の要点を足して書き出し直し。図 2・10 は v0.3.0、図 11〜14 は v0.4.0 の `cheatsheat/`、図 15〜17 は v0.4.0、ほかは v0.1.0 に対応（0.2.0 では演算を変えていません）。図 17 は 2026-12-17 に Python 版（`python/quadit_logic.py`）を足して書き出し直し。図の `and_(X, Y)` の値は作図時に Python の実装を呼んで JavaScript と突き合わせます。
+書き出し: 2026-12-14（文字の下限を 16 px にしてすべて書き出し直し）。図 12・13 は 2026-12-15 に、Morton 順の範囲検索（`mortonRanges`）の要点を足して書き出し直し。図 2・10 は v0.3.0、図 11〜14 は v0.4.0 の `cheatsheat/`、図 15〜17 は v0.4.0、ほかは v0.1.0 に対応（0.2.0 では演算を変えていません）。図 17 は 2026-12-17 に Python 版（`python/quadit_logic.py`）を足して書き出し直し。図 2・3 は 2026-12-17 に `nmin`・`nmax` を足して書き出し直し。図 17 の `and_(X, Y)` の値は作図時に Python の実装を呼んで JavaScript と突き合わせます。
 
 ## 図の直し方
 
