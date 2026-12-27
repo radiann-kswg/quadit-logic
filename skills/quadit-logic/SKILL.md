@@ -118,7 +118,7 @@ assert L.min(L.X, L.Y) == L.X
 ### JavaScript（ES modules）
 
 ```sh
-npm install git+https://github.com/radiann-kswg/quadit-logic.git#v0.4.0
+npm install git+https://github.com/radiann-kswg/quadit-logic.git#v0.5.0
 ```
 
 ```js
@@ -158,7 +158,7 @@ Quadit agreed = QuaditTruth.False.Consensus(QuaditTruth.True);      // X（Neith
 
 導入方法:
 
-- **Unity**: Package Manager の **Install package from git URL** に `https://github.com/radiann-kswg/quadit-logic.git?path=/unity#v0.4.0` を入力する。アセンブリ定義は `RadianN.QuaditLogic`（`noEngineReferences: true`）。
+- **Unity**: Package Manager の **Install package from git URL** に `https://github.com/radiann-kswg/quadit-logic.git?path=/unity#v0.5.0` を入力する。アセンブリ定義は `RadianN.QuaditLogic`（`noEngineReferences: true`）。
 - **.NET（C#）**: `dotnet/RadianN.QuaditLogic.csproj`（.NET Standard 2.0、PackageId `RadianN.QuaditLogic`）を使う。リポジトリを手元に置いて `ProjectReference` で参照するか、`dotnet pack dotnet -c Release -o artifacts` で作った `.nupkg` をローカルソースとして `dotnet add package RadianN.QuaditLogic --source ./artifacts` で追加する。nuget.org への公開は、所有者が行うまでは前提にしない。
 
 ## 桁和を保って 1 単位ずつ移す

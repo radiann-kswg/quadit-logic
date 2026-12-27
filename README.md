@@ -23,7 +23,7 @@ JavaScript・Python・Unity C#・.NET C#・Claude Code プラグインで使え�
 [Python](#python) はリポジトリ直下で `python -m pip install .` を実行し、`import quadit_logic` で使えます。
 
 ```sh
-npm install git+https://github.com/radiann-kswg/quadit-logic.git#v0.4.0
+npm install git+https://github.com/radiann-kswg/quadit-logic.git#v0.5.0
 ```
 
 ```js
@@ -368,7 +368,7 @@ assert L.min(L.X, L.Y) == L.X
 #### JavaScript (ES modules)
 
 ```sh
-npm install git+https://github.com/radiann-kswg/quadit-logic.git#v0.4.0
+npm install git+https://github.com/radiann-kswg/quadit-logic.git#v0.5.0
 ```
 
 ```js
@@ -386,7 +386,7 @@ add(Y, 3);                // 1 (X): 2 + 3 = 5 → 1
 Package Manager の **Install package from git URL** に次を入力します（[Unity公式手順](https://docs.unity3d.com/jp/current/Manual/upm-git.html)）。
 
 ```text
-https://github.com/radiann-kswg/quadit-logic.git?path=/unity#v0.4.0
+https://github.com/radiann-kswg/quadit-logic.git?path=/unity#v0.5.0
 ```
 
 ```csharp
