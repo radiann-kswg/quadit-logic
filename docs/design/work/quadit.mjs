@@ -596,12 +596,14 @@ function graySvg() {
   });
   return svg(ox + 4 * (s + g), oy + 4 * (s + g), '2 桁の Gray 符号 16 語を、上の桁を行、下の桁を列にして置いたマス目。0 番から 15 番まで、隣のマスへ 1 つずつ進む蛇行の道になる', inner);
 }
-// Morton: 座標 (x, y) は 4 進 2 桁ずつ。番号は y0 x0 y1 x1 の 4 桁
+// Morton: 座標 (x, y) は 4 進 2 桁ずつ。番号は上位から y₁ x₁ y₀ x₀ の 4 桁（添字 1 が上の桁）
 const mval = (x, y) => Number(A.morton(two(x), two(y)).reduce((n, a) => n * 4n + a, 0n));
 const morder = [];
+const MORTON_KEY = 'y₁ x₁ y₀ x₀';
 for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) morder[mval(x, y)] = [x, y];
 {
   assert.equal(morder.filter(Boolean).length, 256);
+  assert.equal(A.morton([0n, 1n], [2n, 3n]).map(k => ['x₁', 'x₀', 'y₁', 'y₀'][k]).join(' '), MORTON_KEY);
   assert.equal(A.morton([0n, 1n], [1n, 0n]).join(''), '1001'); assert.equal(mval(1, 4), 65);
   assert.deepEqual([morder[3], morder[4], morder[15], morder[16]], [[3, 0], [0, 1], [3, 3], [4, 0]]);
   for (let x = 0; x < 16; x++) for (let y = 0; y < 16; y++) assert.deepEqual(A.split(A.morton(two(x), two(y))).map(w => Number(w[0] * 4n + w[1])), [x, y]);
@@ -636,7 +638,7 @@ const grayMorton = page({
     col(12, h2('Gray 符号', '2 桁 16 語'), graySvg(), note(`上の桁を行、下の桁を列に置くと、通り道は隣のマスにしか進まない。<br>#k は元の番号 k。#4 は ${code('10', 16)} → ${code('13', 16)}（上の桁が奇数なので下の桁を逆に読む）。`, 420),
       small(`3 桁の例: ${code('301', 16)} → ${code('331', 16)}。最後の #15 ${code('30', 16)} から #0 へは 1 桁が 3 変わるので、閉じた輪にはならない`)),
     col(12, h2('Morton 順', '座標 (x, y) は 4 進 2 桁ずつ'), mortonSvg(),
-      note(`番号は ${code('y₀ x₀ y₁ x₁', 16)}。上の 2 桁で区画を、下の 2 桁で区画の中の点を選ぶ。`, 440),
+      note(`番号は上位から ${code(MORTON_KEY, 20)}。上の 2 桁で区画を、下の 2 桁で区画の中の点を選ぶ。`, 440),
       small(`太線: 区画の中の (3, 0) → (0, 1)。破線: 区画の境目 (3, 3) → (4, 0)。<br>丸: (x, y) = (${code('01', 16)}, ${code('10', 16)}) の番号は ${code('1001', 16)}（十進 65）<br>四角の枠: x・y が 3〜4 の 4 点。番号は ${MR.map(r => r[0]).join('・')} で、${MR[0][0]}〜${MR.at(-1)[1]} の ${MR_ALL} 個のうち ${MR_OUT} 個は範囲外（${code('mortonRanges', 16)} は 4 区間を返す）`)),
   ),
   foot: `並べ方は ${code('cheatsheat/examples/radix.mjs')} の ${code('gray')}・${code('morton')} を実行して作り、隣接と往復をこの図を作るときに確かめている。全数の照合は ${code('cheatsheat/tests/radix.test.mjs')}。二値 CPU 上の計算例で、4 値の物理信号では確かめていない。`,
