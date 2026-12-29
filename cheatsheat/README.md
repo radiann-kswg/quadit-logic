@@ -29,7 +29,7 @@ node --test cheatsheat/tests/radix.test.mjs
 
 **本体の演算との違い**　[本体](../README.md)の W・X・Y・Z も 0〜3 だが、`and(1, 2) = 0` は桁ごとの連言で `min(1, 2) = 1` と異なり、`multiply(2, 2) = 0` は 4 で割った余り、`multiplyGalois`・`divideGalois` は GF(4) の演算。ここでは本体の演算を使わず、多桁の整数を BigInt で計算する（[実装](../js/quadit.js)・[演算表](../docs/OPERATIONS.md)）。
 
-[デモ](examples/demo.mjs)と[計算式](examples/radix.mjs)は単独で動く。[テスト](tests/radix.test.mjs)だけが本体の JavaScript も読み、上記の違いを確認する（リポジトリ直下の `npm test` にも含まれる）。値は BigInt、添字と桁数は小さい整数（Number）。範囲外の値、BigInt 以外の桁、穴のある配列は `RangeError` になる。すべて二値 CPU 上で行う bit-logic-cheatsheat の調査のデモで、物理的な 4 値信号の実験や速度測定は含まない。
+[デモ](examples/demo.mjs)と[計算式](examples/radix.mjs)は単独で動く。[テスト](tests/radix.test.mjs)だけが本体の JavaScript も読み、上記の違いを確認する（リポジトリ直下の `npm test` にも含まれる）。値は BigInt、添字と桁数は小さい整数（Number）。範囲外の値、BigInt 以外の桁、穴のある配列は `RangeError` になる。すべて二値 CPU 上で行う bit-logic-cheatsheet の調査のデモで、物理的な 4 値信号の実験や速度測定は含まない。
 
 [C# 版](csharp/QuaditRadix.cs)（`RadianN.Cheatsheat.QuaditRadix`）は、同じ計算を Unity と .NET で使える形にした見本で、パッケージには入れていない。関数は JavaScript と 1 対 1（`high` → `High` など）。値は `System.Numerics.BigInteger`、位置と長さは `int`。範囲外は `ArgumentOutOfRangeException`、null は `ArgumentNullException`、長さの違いは `ArgumentException` になる。[C# のテスト](tests/QuaditRadixTests.cs)は JavaScript のテストと同じ 12 項目を照合し、Windows PowerShell と .NET のどちらでも走る。
 
@@ -65,7 +65,7 @@ dotnet run --project cheatsheat/tests/QuaditRadix.Tests.csproj
 | 14 | `32 × 31 = 2│312` | 2 | 4 |
 | 15 | `33 × 31 = 3│003` | 3 | 0 |
 
-**範囲を変えるとき**　入力と積の幅を広げて同じ式を使うと、商の最初の不一致は n=64（13、正解 12）。下位を 2 桁だけ落とす設定で乗数を 4 に選び直すと n=4 で商が 1 になる（正しい商は 0）。4 進では主例の ÷11₄ がそのまま共通課題の十進 ÷5 にあたり、[比較表](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) の k=3、x=13、積 4 桁と同じ設定になる。2 進でも同じ乗数 13 を使い（2⁶ = 4³）、落とす桁数だけが変わる。
+**範囲を変えるとき**　入力と積の幅を広げて同じ式を使うと、商の最初の不一致は n=64（13、正解 12）。下位を 2 桁だけ落とす設定で乗数を 4 に選び直すと n=4 で商が 1 になる（正しい商は 0）。4 進では主例の ÷11₄ がそのまま共通課題の十進 ÷5 にあたり、[比較表](https://github.com/radiann-kswg/bit-logic-cheatsheet/blob/main/docs/radix.md) の k=3、x=13、積 4 桁と同じ設定になる。2 進でも同じ乗数 13 を使い（2⁶ = 4³）、落とす桁数だけが変わる。
 
 **商の条件と余りの条件の違い**　N=15、y=10、B=64、x=7 に変えると Ne=90 で、`Ne < B` を外れる。それでも商は全件一致する（`Ne < B` は十分条件で、必要条件ではない）。一方、下位桁から直接読む余りは n=11 で 2（正解 1）になり、こちらは崩れる。このときは商 q から `r = n−qy` で余りを求め直す。
 
@@ -89,7 +89,7 @@ dotnet run --project cheatsheat/tests/QuaditRadix.Tests.csproj
 
 ![123 + 213 を先読み加算で求める図。桁ごとの和 3・3・6 から P・P・G を作り、1 桁先、2 桁先と合成すると 2 段で全桁の桁上げが決まり、答えは 1002。(G, P) の合成の式と、段数が桁数の対数になること](../docs/design/images/cheatsheet_prefix_add.png)
 
-[2〜7 進の比較表と調査資料](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) に他基数での検査と採用例をまとめた。
+[2〜7 進の比較表と調査資料](https://github.com/radiann-kswg/bit-logic-cheatsheet/blob/main/docs/radix.md) に他基数での検査と採用例をまとめた。
 
 <a id="fixed-sum"></a>
 
@@ -109,7 +109,7 @@ dotnet run --project cheatsheat/tests/QuaditRadix.Tests.csproj
 
 リポジトリ直下で `node cheatsheat/examples/demo.mjs` を実行すると全順序と折返しの差を表示する。[JavaScript](examples/radix.mjs) の `fixedSum(3n)`、[Python](examples/radix.py) の `fixed_sum(3)`、[C#](csharp/QuaditRadix.cs) の `FixedSum(3)` は、数値順の各順位を既存の Gray 符号に変換してから絞り込む。二値 CPU 上で 3 桁を確かめる教材用の全走査で、物理回路や処理速度は未検証。
 
-[Vajnovszki・Vernay の命題 1(ii) と定理 1](https://v.vincent.u-bourgogne.fr/0ABS/0ART/bound_comp_rev2.pdf#page=5) を固定和に適用した。上の件数と順序は[全数テスト](tests/radix.test.mjs)で再帰生成と照合する。[二進の 3 灯固定との比較](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md#fixed-sum)
+[Vajnovszki・Vernay の命題 1(ii) と定理 1](https://v.vincent.u-bourgogne.fr/0ABS/0ART/bound_comp_rev2.pdf#page=5) を固定和に適用した。上の件数と順序は[全数テスト](tests/radix.test.mjs)で再帰生成と照合する。[二進の 3 灯固定との比較](https://github.com/radiann-kswg/bit-logic-cheatsheet/blob/main/docs/radix.md#fixed-sum)
 
 <a id="morton-range"></a>
 
@@ -123,7 +123,7 @@ dotnet run --project cheatsheat/tests/QuaditRadix.Tests.csproj
 
 ## 4 進の先行例
 
-関連する原典がどこまで進んでいるかを、[比較表](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) の 4 進の行から写した（2026-12-14 確認）。**実装**は公開コード、**報告**は著者による実験、**案**は論文・特許の設計やシミュレーション、**式**は一般の定義を当てはめたもの。このデモがそのまま製品に使われているという意味ではない。
+関連する原典がどこまで進んでいるかを、[比較表](https://github.com/radiann-kswg/bit-logic-cheatsheet/blob/main/docs/radix.md) の 4 進の行から写した（2026-12-14 確認）。**実装**は公開コード、**報告**は著者による実験、**案**は論文・特許の設計やシミュレーション、**式**は一般の定義を当てはめたもの。このデモがそのまま製品に使われているという意味ではない。
 
 | 用途 | 区分 | 先行例 | 確かめていないこと |
 |---|---|---|---|
@@ -134,7 +134,7 @@ dotnet run --project cheatsheat/tests/QuaditRadix.Tests.csproj
 | 5 記号列 | 報告 | Gottlieb・Reinert 表 2（4 記号を含む rank の実験） | 記憶は二値のビット面。4 値の物理記憶は対象外 |
 | 6 先読み加算 | 案 | [Borgström ほか §4.1](https://www.sjalander.com/research/pdf/sjalander-cf2016.pdf#page=3)（Kogge–Stone 型、局所和 3 で伝播。誤り注入の機能モデル） | 製造した回路の測定ではない。4 値信号で動く先読み加算器の実測は未確認 |
 
-各資料の節・頁と探索語は [調査資料](https://github.com/radiann-kswg/bit-logic-cheatsheat/tree/main/docs/sources) にある。
+各資料の節・頁と探索語は [調査資料](https://github.com/radiann-kswg/bit-logic-cheatsheet/tree/main/docs/sources) にある。
 
 ## 出典と適用範囲
 
@@ -142,6 +142,6 @@ dotnet run --project cheatsheat/tests/QuaditRadix.Tests.csproj
 
 - 整数は [Lemire ほか §4.1–4.2（arXiv v3）](https://arxiv.org/pdf/2012.12369v3#page=6) の商と余りの条件を参照。シフト加算と丸めは位取りと余りから導出。
 - 集合は [Girish & John §2](https://www.uav.ro/jour/index.php/tamcs/article/download/2146/1930#page=3) の上限付き多重集合、ワードは [Vigna §4](https://vigna.di.unimi.it/ftp/papers/Broadword.pdf) の二進フィールド比較を参照。
-- [Bouyuklieva ほか §2・Algorithm 7](https://www.mdpi.com/1999-4893/17/7/311) の反射 Gray と [Dick §2.3](https://arxiv.org/pdf/1007.0842v4#page=10) の桁交互配置を参照。格子の読み方は bit-logic-cheatsheat の調査での一般化。
+- [Bouyuklieva ほか §2・Algorithm 7](https://www.mdpi.com/1999-4893/17/7/311) の反射 Gray と [Dick §2.3](https://arxiv.org/pdf/1007.0842v4#page=10) の桁交互配置を参照。格子の読み方は bit-logic-cheatsheet の調査での一般化。
 - [Ferragina ほか §3.1–3.2](https://www.cs.helsinki.fi/u/vmakinen/papers/talg07.pdf) の多記号列への問い合わせを、ここでは位置列で実装。論文の圧縮木は実装していない。トライは [Sedgewick・Wayne §5.2 の TrieST](https://github.com/kevin-wayne/algs4/blob/master/src/main/java/edu/princeton/cs/algs4/TrieST.java#L47-L162) の256分岐と keysWithPrefix を参考に、キーを桁列に変え、接頭辞に一致する語数を保持する。
 - [Weinberger の米国特許 US3983382A](https://patents.google.com/patent/US3983382A/en) の基数 r の出力キャリーの式と、[Brent & Kung §§3–4](https://maths-people.anu.edu.au/brent/pd/rpb060.pdf) の結合的な演算子 (G, P) を参照。`prefix` の段の組み方は、各段ですべての位置が前段を読む Kogge–Stone 型で、Brent–Kung の木ではない。ここでは区間長を倍にする論理シミュレーションを行い、特定回路の配線や遅延は再現しない。

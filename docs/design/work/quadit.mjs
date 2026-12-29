@@ -523,7 +523,7 @@ const division = page({
   foot: `二値 CPU 上の JavaScript（BigInt）で全入力を照合した計算例。4 値の物理信号で動く回路や、処理速度は確かめていない。式と照合は ${code('cheatsheat/examples/radix.mjs')} と ${code('cheatsheat/tests/radix.test.mjs')}。`,
 });
 
-// 6 系統。区分は bit-logic-cheatsheat の docs/radix.md（4 進の行、2026-12-14 確認）
+// 6 系統。区分は bit-logic-cheatsheet の docs/radix.md（4 進の行、2026-12-14 確認）
 {
   const Aw = [3n, 0n, 1n], Cw = [1n, 1n, 1n], s = w => w.join('');
   assert.equal(A.high(15n).top, '3'); assert.equal(A.high(15n).low, '003');
@@ -561,7 +561,7 @@ const applications = page({
       system('5', '記号列とトライ', '4 種の記号の出現位置と、4 分岐の木', eq(dg('301'), t('rank(1, 3) = 1・select(1, 0) = 2')) + eq(dg('01'), t('・'), dg('02'), t('・'), dg('10'), t('のうち先頭が 0 は 2 語')), '65 列（空を含む）と全接頭辞', '報告', 'Gottlieb・Reinert 表 2（4 記号の rank の実測）'),
       system('6', '先読み加算', '桁の和 4 以上で生成 G、3 で伝播 P', eq(dg('333'), '+', dg('000'), '+ 1 =', dg('1000')), '3 桁 × 桁上げ 2 通りの 8192 件', '案', 'Borgström ほか §4.1（Kogge–Stone 型の機能モデル）'))
     + `<div style="display: flex; gap: 18px; flex-wrap: wrap; align-items: center">${Object.entries(KIND).map(([k, v]) => `<span style="display: inline-flex; gap: 8px; align-items: center">${tag(k)}<span style="font-size: 16px; color: ${SUB}">${v.text}</span></span>`).join('')}</div>`,
-  foot: `区分は、関連する先行例がどこまで進んでいるか（bit-logic-cheatsheat の docs/radix.md、2026-12-14 確認）。このデモがそのまま製品に使われているという意味ではない。<br>デモはすべて二値 CPU 上の JavaScript。4 値の物理信号で動く回路と、処理速度は確かめていない。`,
+  foot: `区分は、関連する先行例がどこまで進んでいるか（bit-logic-cheatsheet の docs/radix.md、2026-12-14 確認）。このデモがそのまま製品に使われているという意味ではない。<br>デモはすべて二値 CPU 上の JavaScript。4 値の物理信号で動く回路と、処理速度は確かめていない。`,
 });
 
 // ---- 図13・14 応用例（cheatsheat/）の続き ----

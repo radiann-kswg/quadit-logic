@@ -460,7 +460,7 @@ node --test cheatsheat/tests/radix.test.mjs
 - [Python 版](cheatsheat/examples/radix.py)は `python -m unittest discover -s tests -p test_radix.py` で確認できます。
 - Unity・.NET 向けの C# 版（パッケージには入れていない見本）は [cheatsheat/csharp/QuaditRadix.cs](cheatsheat/csharp/QuaditRadix.cs) です。そのテストは `tests/Test-QuaditLogic.ps1` が続けて実行します。
 - デモはすべて二値 CPU 上の JavaScript です。4 値の物理信号で動く回路と、処理速度は確かめていません。
-- 4 進の先行例の区分（実装・報告・案・式）と、一次資料で確かめていない点は [cheatsheat/README.md](cheatsheat/README.md) の「4 進の先行例」に、2〜7 進の比較は [bit-logic-cheatsheat の比較表](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) にあります。
+- 4 進の先行例の区分（実装・報告・案・式）と、一次資料で確かめていない点は [cheatsheat/README.md](cheatsheat/README.md) の「4 進の先行例」に、2〜7 進の比較は [bit-logic-cheatsheet の比較表](https://github.com/radiann-kswg/bit-logic-cheatsheet/blob/main/docs/radix.md) にあります。
 
 </details>
 
